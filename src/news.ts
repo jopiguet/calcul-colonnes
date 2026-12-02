@@ -23,6 +23,21 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "9.4.0",
+    fr: [
+      "🐙 Le cours GitHub s'agrandit : dix parties, dont « Les applications à installer » (GitHub Desktop, la CLI, GitHub Mobile, les GitHub Apps) et « Autour du code » (Pages, Packages, Codespaces, Copilot), et des sections nouvelles ou mises à jour dans les autres parties.",
+      "Le test GitHub suit : un groupe « Outils et plateforme » avec 32 nouvelles questions.",
+    ],
+    es: [
+      "🐙 El curso de GitHub crece: diez partes, entre ellas «Las aplicaciones que se instalan» (GitHub Desktop, la CLI, GitHub Mobile, las GitHub Apps) y «Alrededor del código» (Pages, Packages, Codespaces, Copilot), y secciones nuevas o actualizadas en las demás partes.",
+      "El test de GitHub lo sigue: un grupo «Herramientas y plataforma» con 32 preguntas nuevas.",
+    ],
+    en: [
+      "🐙 The GitHub course grows: ten parts, including \"Apps you can install\" (GitHub Desktop, the CLI, GitHub Mobile, GitHub Apps) and \"Around the code\" (Pages, Packages, Codespaces, Copilot), and new or updated sections in the other parts.",
+      "The GitHub test follows: a \"Tools and platform\" group with 32 new questions.",
+    ],
+  },
+  {
     version: "9.3.0",
     fr: ["⌨️ Sous une réponse à écrire, des boutons pour les lettres absentes du clavier dans chaque langue : ł en inuktitut, š en bulgare, ḥ en égyptien, ʿ en araméen…"],
     es: ["⌨️ Bajo una respuesta escrita, botones para las letras que faltan en el teclado en cada idioma: ł en inuktitut, š en búlgaro, ḥ en egipcio, ʿ en arameo…"],

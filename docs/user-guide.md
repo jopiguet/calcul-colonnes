@@ -597,18 +597,21 @@ independent programs.
 ## GitHub
 
 Activity **🐙 GitHub**, in the *Informatique* group: multiple-choice tests
-on GitHub at four levels, *Débutant* to *Expert*, in two groups, *Travailler
+on GitHub at four levels, *Débutant* to *Expert*, in three groups, *Travailler
 ensemble* (repositories, issues and Projects, pull requests, organisations
-and process) and *Automatisation et sécurité* (branch protection and
-rulesets, Actions, secrets and OIDC, Dependabot and code scanning). They
-follow the written course *GitHub — a complete course*, part by part.
+and process), *Automatisation et sécurité* (branch protection and
+rulesets, Actions, secrets and OIDC, Dependabot and code scanning) and,
+since 9.4.0, *Outils et plateforme* (the apps to install: GitHub Desktop,
+github.dev, the CLI, GitHub Apps; and Pages, Packages, Codespaces, Copilot).
+They follow the written course *GitHub — a complete course*, part by part
+(ten parts).
 
 | Level | Topics |
 |---|---|
-| Débutant | commits, branches, clones and forks, issues and labels, opening and reviewing a pull request, organisations and roles, protecting `main`, workflows and triggers, secrets and `GITHUB_TOKEN`, Dependabot alerts and updates |
-| Intermédiaire | remotes, syncing a fork, releases, issue forms, Projects, Discussions, merge methods, suggestions, CODEOWNERS, GitHub flow, SemVer, required checks, matrices, artifacts and cache, `permissions`, environments, `dependabot.yml` |
-| Avancé | rebase and force-push, LFS, signed commits, sub-issues, the merge queue, stacked pull requests, nested teams, rulesets and bypass lists, reusable workflows, concurrency, runners, OIDC, pinning by SHA, script injection, CodeQL, secret scanning, dependency review |
-| Expert | Git objects, rewriting history, search and GraphQL, CODEOWNERS precedence, bisect, Enterprise, SSO and SCIM, the audit log, layered rulesets, status functions, dynamic matrices, OIDC conditions, `pull_request_target`, SBOMs, attestations, advisories |
+| Débutant | commits, branches, clones and forks, issues and labels, opening and reviewing a pull request, organisations and roles, protecting `main`, workflows and triggers, secrets and `GITHUB_TOKEN`, Dependabot alerts and updates, GitHub Desktop, github.dev, `gh`, installing an app, Pages, codespaces, Copilot's pull requests |
+| Intermédiaire | remotes, syncing a fork, releases, issue forms, Projects, Discussions, merge methods, suggestions, CODEOWNERS, GitHub flow, SemVer, required checks, matrices, artifacts and cache, `permissions`, environments, `dependabot.yml`, GitHub Apps and OAuth apps, who installs an app, deploying Pages, `ghcr.io`, core hours, AI credits |
+| Avancé | rebase and force-push, LFS, signed commits, sub-issues, the merge queue, stacked pull requests, nested teams, rulesets and bypass lists, reusable workflows, concurrency, runners, OIDC, pinning by SHA, script injection, CodeQL, secret scanning, dependency review, app and user tokens, webhook signatures, custom domains, the cloud agent's workflows, dev containers |
+| Expert | Git objects, rewriting history, search and GraphQL, CODEOWNERS precedence, bisect, Enterprise, SSO and SCIM, the audit log, layered rulesets, status functions, dynamic matrices, OIDC conditions, `pull_request_target`, SBOMs, attestations, advisories, the app JWT, stateless tokens, rate limits, narrowed tokens, Pages limits, Copilot billing and code review |
 
 ## Déploiement
 

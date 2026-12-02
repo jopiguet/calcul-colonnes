@@ -139,7 +139,7 @@ const TOPIC_SECTION: Record<string, number> = {
   marxReproduction: 10,
   marxProfit: 11,
   marxCredit: 12,
-  // GitHub: 0 how to use, 1–8 the parts, 9 exercises, 10 sources.
+  // GitHub: 0 how to use, 1–10 the parts, 11 exercises, 12 sources.
   ghRepos: 1,
   ghIssues: 2,
   ghPulls: 3,
@@ -148,6 +148,8 @@ const TOPIC_SECTION: Record<string, number> = {
   ghActions: 6,
   ghSecurity: 7,
   ghSupply: 8,
+  ghApps: 9,
+  ghPlatform: 10,
   // Deployment systems: 0 how to use, 1–8 the parts, 9 exercises, 10 sources.
   depBasics: 1,
   depContainers: 2,

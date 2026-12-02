@@ -383,6 +383,110 @@ const supplyAdvanced: GithubQuestion[] = [
   },
 ];
 
+/** Since version 6: apps you can install (GitHub Desktop, github.dev, the CLI, GitHub Apps and OAuth apps, their tokens). */
+const appsAdvanced: GithubQuestion[] = [
+  {
+    id: "gh-apps-09",
+    since: 6,
+    q: ["How long is a GitHub App installation access token valid?", "Combien de temps un jeton d'accès d'installation de GitHub App est-il valable ?", "¿Cuánto tiempo es válido un token de acceso de instalación de una GitHub App?"],
+    a: ["One hour", "Une heure", "Una hora"],
+    w: [["10 minutes", "10 minutes", "10 minutos"], ["8 hours", "8 heures", "8 horas"], ["Until it is revoked", "Jusqu'à sa révocation", "Hasta que se revoca"]],
+    e: [
+      "Installation tokens last one hour. The JWT that requests them lasts at most 10 minutes, and user access tokens 8 hours, renewable with a 6-month refresh token. SDKs and `actions/create-github-app-token` make new ones as needed.",
+      "Les jetons d'installation durent une heure. Le JWT qui les demande dure au plus 10 minutes, et les jetons d'accès utilisateur 8 heures, renouvelables avec un jeton de rafraîchissement de 6 mois. Les SDK et `actions/create-github-app-token` en créent de nouveaux au besoin.",
+      "Los tokens de instalación duran una hora. El JWT que los pide dura como máximo 10 minutos, y los tokens de acceso de usuario 8 horas, renovables con un token de actualización de 6 meses. Los SDK y `actions/create-github-app-token` crean otros nuevos cuando hace falta.",
+    ],
+  },
+  {
+    id: "gh-apps-10",
+    since: 6,
+    q: ["A workflow pushes a tag with the `GITHUB_TOKEN`, but the deploy workflow on tag pushes never starts. What fixes it?", "Un workflow pousse un tag avec le `GITHUB_TOKEN`, mais le workflow de déploiement sur les push de tags ne démarre jamais. Qu'est-ce qui règle le problème ?", "Un workflow sube un tag con el `GITHUB_TOKEN`, pero el workflow de despliegue en los push de tags nunca arranca. ¿Qué lo arregla?"],
+    a: ["Pushing with a GitHub App installation token, for example from `actions/create-github-app-token`", "Pousser avec un jeton d'installation de GitHub App, par exemple venant de `actions/create-github-app-token`", "Subir con un token de instalación de una GitHub App, por ejemplo de `actions/create-github-app-token`"],
+    w: [["Adding `contents: write` to the permissions", "Ajouter `contents: write` aux permissions", "Añadir `contents: write` a los permisos"], ["Pushing the tag twice", "Pousser le tag deux fois", "Subir el tag dos veces"], ["Switching the deploy workflow to `pull_request_target`", "Passer le workflow de déploiement à `pull_request_target`", "Cambiar el workflow de despliegue a `pull_request_target`"]],
+    e: [
+      "Events made with the `GITHUB_TOKEN` start no new runs, to avoid loops (only `workflow_dispatch` and `repository_dispatch` are exceptions). An app token is another actor: its push starts workflows, shows the app in the history, and can be on a tag ruleset's bypass list.",
+      "Les événements faits avec le `GITHUB_TOKEN` ne lancent aucune nouvelle exécution, pour éviter les boucles (seuls `workflow_dispatch` et `repository_dispatch` font exception). Un jeton d'application est un autre acteur : son push lance les workflows, montre l'application dans l'historique, et peut figurer dans la liste de contournement d'un ruleset de tags.",
+      "Los eventos hechos con el `GITHUB_TOKEN` no lanzan ejecuciones nuevas, para evitar bucles (solo `workflow_dispatch` y `repository_dispatch` son excepciones). Un token de aplicación es otro actor: su push lanza workflows, muestra la aplicación en el historial y puede estar en la lista de omisión de un ruleset de tags.",
+    ],
+  },
+  {
+    id: "gh-apps-11",
+    since: 6,
+    q: ["What can a GitHub App's user access token do?", "Que peut faire le jeton d'accès utilisateur d'une GitHub App ?", "¿Qué puede hacer el token de acceso de usuario de una GitHub App?"],
+    a: ["Only what both the app and the user are allowed to do", "Seulement ce que l'application et l'utilisateur ont tous deux le droit de faire", "Solo lo que pueden hacer a la vez la aplicación y el usuario"],
+    w: [["Everything the user can do, whatever the app's permissions", "Tout ce que l'utilisateur peut faire, quelles que soient les permissions de l'application", "Todo lo que puede hacer el usuario, sean cuales sean los permisos de la aplicación"], ["Everything the app can do, whatever the user's access", "Tout ce que l'application peut faire, quel que soit l'accès de l'utilisateur", "Todo lo que puede hacer la aplicación, sea cual sea el acceso del usuario"], ["Only read public data", "Seulement lire des données publiques", "Solo leer datos públicos"]],
+    e: [
+      "The token is the intersection: if the app may write contents but the user may only read, the token reads. It lasts 8 hours, comes from the web or device flow, and actions taken with it show the app acting for the user.",
+      "Le jeton est l'intersection : si l'application peut écrire le contenu mais que l'utilisateur ne peut que lire, le jeton lit. Il dure 8 heures, vient du flux web ou du flux appareil, et les actions faites avec lui montrent l'application agissant pour l'utilisateur.",
+      "El token es la intersección: si la aplicación puede escribir el contenido pero el usuario solo puede leerlo, el token lee. Dura 8 horas, viene del flujo web o del de dispositivo, y las acciones hechas con él muestran la aplicación actuando en nombre del usuario.",
+    ],
+  },
+  {
+    id: "gh-apps-12",
+    since: 6,
+    q: ["Your app's webhook URL receives a POST that claims to be an `issues` event. What must it check before acting?", "L'URL de webhook de ton application reçoit un POST qui se dit événement `issues`. Que doit-elle vérifier avant d'agir ?", "La URL de webhook de tu aplicación recibe un POST que dice ser un evento `issues`. ¿Qué debe comprobar antes de actuar?"],
+    a: ["The `X-Hub-Signature-256` header, an HMAC of the body computed with the webhook secret", "L'en-tête `X-Hub-Signature-256`, un HMAC du corps calculé avec le secret du webhook", "La cabecera `X-Hub-Signature-256`, un HMAC del cuerpo calculado con el secreto del webhook"],
+    w: [["The `User-Agent` header", "L'en-tête `User-Agent`", "La cabecera `User-Agent`"], ["Only that the body is valid JSON", "Seulement que le corps est du JSON valide", "Solo que el cuerpo es JSON válido"], ["The `X-GitHub-Event` header alone", "L'en-tête `X-GitHub-Event` seul", "La cabecera `X-GitHub-Event` sola"]],
+    e: [
+      "Anyone can POST to your URL, and every header can be forged except a signature made with a shared secret. Compute the HMAC-SHA256 of the raw body, compare in constant time, then answer within 10 seconds and do the work from a queue.",
+      "N'importe qui peut envoyer un POST à ton URL, et tout en-tête peut être falsifié, sauf une signature faite avec un secret partagé. Calcule le HMAC-SHA256 du corps brut, compare en temps constant, puis réponds en moins de 10 secondes et fais le travail depuis une file d'attente.",
+      "Cualquiera puede enviar un POST a tu URL, y cualquier cabecera se puede falsificar, salvo una firma hecha con un secreto compartido. Calcula el HMAC-SHA256 del cuerpo en bruto, compara en tiempo constante, luego responde en menos de 10 segundos y haz el trabajo desde una cola.",
+    ],
+  },
+];
+
+/** Since version 6: the platform around the code (Pages, Packages, Codespaces, Copilot). */
+const platformAdvanced: GithubQuestion[] = [
+  {
+    id: "gh-platform-09",
+    since: 6,
+    q: ["Why verify your custom domain for GitHub Pages in the account or organization settings?", "Pourquoi vérifier ton domaine personnalisé pour GitHub Pages dans les réglages du compte ou de l'organisation ?", "¿Por qué verificar tu dominio personalizado para GitHub Pages en los ajustes de la cuenta o de la organización?"],
+    a: ["So that nobody else can publish a site on it while your DNS still points to GitHub", "Pour que personne d'autre ne puisse y publier un site tant que ton DNS pointe encore vers GitHub", "Para que nadie más pueda publicar un sitio en él mientras tu DNS siga apuntando a GitHub"],
+    w: [["Verification makes the site load faster", "La vérification accélère le chargement du site", "La verificación hace que el sitio cargue más rápido"], ["Without it, Pages cannot serve HTTPS at all", "Sans elle, Pages ne peut pas du tout servir en HTTPS", "Sin ella, Pages no puede servir HTTPS en absoluto"], ["It doubles the site's bandwidth limit", "Elle double la limite de bande passante du site", "Duplica el límite de ancho de banda del sitio"]],
+    e: [
+      "A DNS record left pointing at GitHub after a site is removed lets another account claim the domain: a takeover. Verification ties the domain to your account. Remove the DNS records when you take a site down.",
+      "Un enregistrement DNS qui pointe encore vers GitHub après la suppression d'un site permet à un autre compte de réclamer le domaine : une prise de contrôle. La vérification lie le domaine à ton compte. Supprime les enregistrements DNS quand tu retires un site.",
+      "Un registro DNS que sigue apuntando a GitHub tras borrar un sitio permite que otra cuenta reclame el dominio: una toma de control. La verificación vincula el dominio a tu cuenta. Borra los registros DNS cuando retires un sitio.",
+    ],
+  },
+  {
+    id: "gh-platform-10",
+    since: 6,
+    q: ["A pull request from Copilot's cloud agent changes `.github/workflows/deploy.yml`. What do you do before clicking Approve and run workflows?", "Une pull request de l'agent cloud de Copilot modifie `.github/workflows/deploy.yml`. Que fais-tu avant de cliquer sur Approve and run workflows ?", "Una pull request del agente en la nube de Copilot cambia `.github/workflows/deploy.yml`. ¿Qué haces antes de pulsar Approve and run workflows?"],
+    a: ["Read the workflow changes: once they run, workflows can reach the repository's secrets", "Lire les changements du workflow : une fois lancés, les workflows peuvent atteindre les secrets du dépôt", "Leer los cambios del workflow: una vez en marcha, los workflows pueden llegar a los secretos del repositorio"],
+    w: [["Nothing: Copilot cannot edit workflow files", "Rien : Copilot ne peut pas modifier les fichiers de workflow", "Nada: Copilot no puede editar archivos de workflow"], ["Click at once, so the checks can report", "Cliquer tout de suite, pour que les vérifications rendent compte", "Pulsar enseguida, para que las comprobaciones informen"], ["Merge first and run the workflows afterwards", "Fusionner d'abord et lancer les workflows ensuite", "Fusionar primero y ejecutar los workflows después"]],
+    e: [
+      "By default the workflows do not run on Copilot's pushes; approving runs them with whatever the workflows can reach. Treat an agent's changes to `.github/workflows/` like a stranger's: review them before they run.",
+      "Par défaut, les workflows ne tournent pas sur les push de Copilot ; approuver les lance avec tout ce que les workflows peuvent atteindre. Traite les changements d'un agent dans `.github/workflows/` comme ceux d'un inconnu : relis-les avant qu'ils tournent.",
+      "Por defecto los workflows no se ejecutan con los push de Copilot; aprobar los lanza con todo lo que los workflows alcanzan. Trata los cambios de un agente en `.github/workflows/` como los de un desconocido: revísalos antes de que se ejecuten.",
+    ],
+  },
+  {
+    id: "gh-platform-11",
+    since: 6,
+    q: ["In `devcontainer.json`, what does `\"postCreateCommand\": \"npm ci\"` do?", "Dans `devcontainer.json`, que fait `\"postCreateCommand\": \"npm ci\"` ?", "En `devcontainer.json`, ¿qué hace `\"postCreateCommand\": \"npm ci\"`?"],
+    a: ["It runs once after the container is created, to install the dependencies", "Elle s'exécute une fois après la création du conteneur, pour installer les dépendances", "Se ejecuta una vez tras crear el contenedor, para instalar las dependencias"],
+    w: [["It runs before every commit", "Elle s'exécute avant chaque commit", "Se ejecuta antes de cada commit"], ["It runs on GitHub's servers at every push", "Elle s'exécute sur les serveurs de GitHub à chaque push", "Se ejecuta en los servidores de GitHub en cada push"], ["It deletes the codespace when you close it", "Elle supprime le codespace quand tu le fermes", "Borra el codespace cuando lo cierras"]],
+    e: [
+      "A dev container has lifecycle commands: on creation, after creation, at each start. Prebuilds run the creation steps ahead of time for big repositories, so a new codespace opens with the dependencies already installed.",
+      "Un conteneur de développement a des commandes de cycle de vie : à la création, après la création, à chaque démarrage. Les prebuilds exécutent les étapes de création à l'avance pour les gros dépôts, si bien qu'un nouveau codespace s'ouvre avec les dépendances déjà installées.",
+      "Un contenedor de desarrollo tiene comandos de ciclo de vida: al crearse, después de crearse, en cada arranque. Los prebuilds ejecutan los pasos de creación por adelantado en repositorios grandes, así que un codespace nuevo se abre con las dependencias ya instaladas.",
+    ],
+  },
+  {
+    id: "gh-platform-12",
+    since: 6,
+    q: ["Why connect a container package to its repository?", "Pourquoi relier un paquet de conteneur à son dépôt ?", "¿Por qué vincular un paquete de contenedor a su repositorio?"],
+    a: ["The package inherits the repository's access, so its workflows can publish with the `GITHUB_TOKEN`", "Le paquet hérite des accès du dépôt, et ses workflows peuvent donc publier avec le `GITHUB_TOKEN`", "El paquete hereda los accesos del repositorio, así que sus workflows pueden publicar con el `GITHUB_TOKEN`"],
+    w: [["Otherwise the image cannot be downloaded by anyone", "Sinon personne ne peut télécharger l'image", "Si no, nadie puede descargar la imagen"], ["It makes the package public", "Cela rend le paquet public", "Hace público el paquete"], ["It stores the image in the Git history", "Cela stocke l'image dans l'historique Git", "Guarda la imagen en el historial de Git"]],
+    e: [
+      "A connected package shows on the repository's page and takes its permissions; visibility is still set on the package. Private packages count against the plan's included storage and transfer.",
+      "Un paquet relié apparaît sur la page du dépôt et en prend les permissions ; la visibilité se règle toujours sur le paquet. Les paquets privés comptent dans le stockage et le transfert inclus dans le plan.",
+      "Un paquete vinculado aparece en la página del repositorio y toma sus permisos; la visibilidad se sigue fijando en el paquete. Los paquetes privados cuentan en el almacenamiento y la transferencia incluidos en el plan.",
+    ],
+  },
+];
+
 export const repos = { reposAdvanced };
 export const issues = { issuesAdvanced };
 export const pulls = { pullsAdvanced };
@@ -391,3 +495,5 @@ export const protection = { protectionAdvanced };
 export const actions = { actionsAdvanced };
 export const security = { securityAdvanced };
 export const supply = { supplyAdvanced };
+export const apps = { appsAdvanced };
+export const platform = { platformAdvanced };

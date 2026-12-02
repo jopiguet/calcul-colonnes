@@ -6,18 +6,19 @@ Este curso lleva del primer repositorio a dirigir un equipo en GitHub: colaborac
 
 **Para quién.** Desarrolladores que han usado Git por su cuenta y quieren trabajar bien con otros en GitHub, y responsables de equipo que montan repositorios, reglas y pipelines. Basta con Git básico (commit, rama, fusión) para empezar.
 
-**Organización.** Ocho partes en dos bloques:
+**Organización.** Diez partes en tres bloques:
 
 | Bloque | Partes | Qué sabes hacer después |
 |---|---|---|
 | Trabajar juntos | 1 Repositorios · 2 Issues y Projects · 3 Pull requests · 4 Organizaciones y método | Llevar un proyecto en el que los cambios se proponen, se revisan y se siguen |
 | Automatización y seguridad | 5 Protección de ramas y rulesets · 6 Actions · 7 Proteger los workflows · 8 La cadena de suministro | Garantizar la calidad en `main`, automatizar pruebas y despliegues, y mantener bajo control secretos y dependencias |
+| Herramientas y plataforma | 9 Las aplicaciones que se instalan · 10 Alrededor del código: Pages, Packages, Codespaces, Copilot | Elegir el cliente adecuado para cada tarea, instalar y crear aplicaciones sin riesgo, publicar sitios y paquetes, y trabajar con Copilot con las mismas reglas que las personas |
 
 Cada parte termina con lo que hay que recordar. Los ejercicios del final dan una tarea por parte, con respuestas.
 
-**Con Luma.** El test *🐙 GitHub* del grupo *Informatique* de Luma sigue las mismas ocho partes en cuatro niveles (Principiante a Experto), con 128 preguntas redactadas. Lee una parte y luego haz el test sobre ella: la revisión de errores remite a la parte que necesitas.
+**Con Luma.** El test *🐙 GitHub* del grupo *Informatique* de Luma sigue las mismas diez partes en cuatro niveles (Principiante a Experto), con 160 preguntas redactadas. Lee una parte y luego haz el test sobre ella: la revisión de errores remite a la parte que necesitas.
 
-**Qué necesitas.** Una cuenta de GitHub, Git instalado e idealmente la CLI de GitHub (`gh`). Un repositorio personal basta para las partes 1 a 3 y 5 a 8; la parte 4 es más fácil con una organización gratuita.
+**Qué necesitas.** Una cuenta de GitHub, Git instalado e idealmente la CLI de GitHub (`gh`). Un repositorio personal basta para las partes 1 a 3 y 5 a 10; la parte 4 es más fácil con una organización gratuita.
 
 ## Parte 1 — Los repositorios
 
@@ -77,6 +78,18 @@ Un secreto confirmado por error se queda en el historial aunque un commit nuevo 
 - Los **commits firmados** (claves GPG, SSH o S/MIME) reciben una insignia Verified: el campo autor por sí solo no prueba nada.
 - Los **clones superficiales y parciales** hacen rápida la CI: `actions/checkout` solo descarga el commit que se construye, salvo que fijes `fetch-depth: 0`.
 
+### Tags, releases e inmutabilidad
+
+Una release reúne un tag, notas y archivos. Las **notas de versión generadas** enumeran las pull requests fusionadas y los nuevos colaboradores desde el tag anterior. Desde la línea de comandos:
+
+```sh
+git tag -s v1.4.0 -m "v1.4.0"
+git push origin v1.4.0
+gh release create v1.4.0 --generate-notes dist/app.tar.gz
+```
+
+Con las **releases inmutables** (disponibles para todos desde octubre de 2025), el tag y los archivos de una release publicada ya no se pueden cambiar ni borrar, y GitHub registra una atestación de release que `gh release verify` comprueba. Actívalas para todo lo que otros descargan: un tag movido o un archivo cambiado es justo lo que busca un atacante.
+
 **Para recordar.** Un commit es una instantánea inmutable con nombre de hash; las ramas son nombres baratos; los forks son copias en el servidor; nunca reescribas un historial compartido y considera filtrado cualquier secreto confirmado.
 
 ## Parte 2 — Issues y Projects
@@ -129,6 +142,12 @@ Los calificadores de búsqueda se combinan: `is:issue is:open label:bug no:assig
 
 Los mantenedores pueden bloquear una conversación, ocultar comentarios fuera de tema o abusivos, transferir una issue a otro repositorio del mismo dueño y fijar límites temporales de interacción en un repositorio público lleno de spam. Un código de conducta da las reglas a las que remitir.
 
+### Notificaciones y Markdown
+
+- **Seguir** (*Watch*) un repositorio te envía toda su actividad; *Participating and @mentions* es el ajuste discreto, y el seguimiento personalizado elige los eventos, por ejemplo solo las releases. La bandeja de entrada filtra por motivo (`reason:review-requested`), y GitHub Mobile la lleva a tu teléfono (parte 9).
+- El Markdown de GitHub añade **listas de tareas** (`- [ ]`), tablas, secciones plegadas, alertas como `> [!WARNING]`, diagramas Mermaid y enlaces a líneas de código: pulsa `y` en un archivo para obtener una URL fijada a su commit.
+- Las **respuestas guardadas** contestan las preguntas frecuentes en dos clics, y un **comentario fijado** mantiene el estado actual o la solución provisional arriba de una issue larga.
+
 **Para recordar.** Una issue, una tarea; etiquetas y formularios agilizan el triaje; los Projects planifican entre repositorios con campos y vistas; Discussions mantiene accionable la lista de issues.
 
 ## Parte 3 — Las pull requests
@@ -176,6 +195,13 @@ Un conflicto significa que ambas ramas cambiaron las mismas líneas; fusiona la 
 - El **auto-merge** fusiona en cuanto se cumplen todos los requisitos.
 - Las **pull requests apiladas** dividen un cambio grande en una cadena, cada una con base en la rama anterior, para revisar cada paso por separado.
 
+### Revisar bien
+
+- Lee primero **la descripción y las pruebas**, luego el diff archivo por archivo; marca los archivos como *Viewed* para no perder el sitio, y comenta un rango de líneas cuando un problema abarca varias.
+- **Agrupa tus comentarios** en una sola revisión (*Start a review*): el autor recibe una notificación y un veredicto claro, no veinte avisos.
+- Una **plantilla de pull request** (`.github/pull_request_template.md`) pide el porqué, el plan de pruebas y capturas de pantalla.
+- La **revisión de código de Copilot** se pide como a una persona. Deja comentarios, nunca una aprobación, así que nunca cumple una revisión exigida.
+
 **Para recordar.** Pull requests pequeñas con un porqué claro; squash para un historial de cambios revisados; gana la última línea de `CODEOWNERS` que coincide; revierte mediante una pull request, nunca reescribiendo `main`.
 
 ## Parte 4 — Organizaciones y método
@@ -215,6 +241,13 @@ El **versionado semántico** se lee MAYOR.MENOR.PARCHE: un cambio incompatible s
 - Comenta el código, no a la persona; separa lo imprescindible de las sugerencias.
 - **Inner source**: deja que cualquier equipo lea los repositorios de otro y proponga cambios, con buenos README y guías de contribución.
 
+### La seguridad de las cuentas
+
+- La **autenticación en dos pasos** se exige a toda persona que contribuye código en GitHub.com. Prefiere las **passkeys** o una llave de seguridad al SMS, y guarda los códigos de recuperación en un lugar seguro.
+- Git por HTTPS usa un token, nunca tu contraseña; por SSH, una clave añadida a tu cuenta. Una **deploy key** es una clave SSH para un solo repositorio, para un servidor que solo descarga.
+- **Tokens de acceso personal**: un token de grano fino se limita a los repositorios y permisos elegidos y caduca; un token clásico concede alcances amplios como `repo` en todos los repositorios a los que llegas. Las organizaciones pueden exigir la aprobación de los tokens finos y rechazar los clásicos.
+- Una automatización que debe sobrevivir a la marcha de una persona usa una **GitHub App** (parte 9), nunca el token de alguien.
+
 **Para recordar.** Las organizaciones son dueñas del código, los equipos llevan los accesos y los roles siguen el mínimo privilegio; elige un modelo de ramas que encaje con tu forma de entregar; versiona y describe los cambios para que máquinas y personas los lean.
 
 ## Parte 5 — Protección de ramas y rulesets
@@ -249,6 +282,10 @@ Una comprobación exigida se reconoce por su nombre, así que fija su **origen e
 
 Los despliegues usan **entornos** con sus propias reglas: revisores exigidos, temporizadores, ramas o tags permitidos, y reglas de protección de despliegue personalizadas en las que una app externa aprueba o rechaza el job (por ejemplo, no desplegar durante un incidente).
 
+### Las políticas de Actions
+
+Las reglas protegen las ramas; las **políticas de Actions** protegen los propios workflows. Fijadas a nivel de repositorio, organización o empresa, las **protecciones de ejecución de workflows** enumeran quién puede lanzar workflows (usuarios, roles, apps, Copilot, Dependabot) y qué eventos pueden iniciarlos. Desde el 2 de diciembre de 2026, los repositorios públicos sin una política así bloquean `pull_request_target` por defecto (parte 7). El ajuste de **acciones permitidas**, en todos los planes desde febrero de 2026, limita qué acciones y workflows reutilizables pueden ejecutarse: por ejemplo los de GitHub, los de creadores verificados y una lista corta que tú elijas.
+
 **Para recordar.** Exige en `main` pull requests revisadas, comprobadas y al día; prefiere los rulesets, que se superponen y en los que gana el ajuste más estricto; mantén mínimas las listas de omisión; fija el origen de las comprobaciones exigidas.
 
 ## Parte 6 — Actions
@@ -270,10 +307,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [20, 22]
+        node: [22, 24]
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -317,6 +354,20 @@ Un paso sin `if:` solo se ejecuta si todo lo anterior tuvo éxito. Las funciones
 - Los workflows programados de los repositorios públicos se desactivan tras 60 días sin actividad.
 - Una matriz está limitada a 256 jobs, y una matriz vacía falla.
 
+### Runners, minutos y depuración
+
+| Runner | Etiqueta | Notas |
+|---|---|---|
+| Linux x64 | `ubuntu-latest` | El predeterminado, y el minuto más barato |
+| Linux Arm64 | `ubuntu-24.04-arm` | Builds Arm nativos; gratis en repositorios públicos |
+| Windows | `windows-latest` | Cuesta más por minuto que Linux |
+| macOS | `macos-latest` | El más caro por minuto; necesario para las plataformas de Apple |
+| Runners más grandes | Un nombre que eliges | Más núcleos, GPU o un rango de IP fijo; siempre se facturan |
+
+Los repositorios públicos usan gratis los runners estándar. Los privados tiran de una cuota mensual (2000 minutos en Free, 3000 en Pro y Team, 50 000 en Enterprise Cloud) y luego pagan por minuto: fija un presupuesto para que un bucle desbocado no te sorprenda.
+
+Cuando una ejecución falla, lee el registro del paso que falla, relanza los jobs fallidos con el **registro de depuración** y deja un resumen en Markdown añadiéndolo al archivo indicado por `GITHUB_STEP_SUMMARY`. Los **contenedores de servicio** (`services:`) arrancan una base de datos junto al job. Los **contextos** (`github`, `env`, `vars`, `secrets`, `matrix`, `needs`) dicen de dónde viene cada valor; la configuración que no es secreta va en `vars`.
+
 **Para recordar.** Los workflows son código en el repositorio: los eventos lanzan jobs y los jobs ejecutan pasos en runners nuevos; guarda en caché las entradas y los resultados como artefactos; entiende lo que de verdad significa `if:`; reutiliza con workflows reutilizables y acciones compuestas.
 
 ## Parte 7 — Proteger los workflows
@@ -351,8 +402,8 @@ Un job con `id-token: write` puede pedir a GitHub un token OIDC firmado que desc
   run: echo "New issue: $TITLE"
 ```
 
-- **`pull_request_target`** se ejecuta con los secretos del repositorio base; nunca descargues ni construyas en él el código de la pull request.
-- Las **cachés** creadas en la rama por defecto son visibles para todas las ramas; impide que los jobs poco fiables escriban cachés que restauran los builds de release.
+- **`pull_request_target`** se ejecuta con los secretos del repositorio base; nunca descargues ni construyas en él el código de la pull request. Desde 2026, `actions/checkout` se niega a descargar ahí el código de un fork salvo que fijes `allow-unsafe-pr-checkout`, y desde el 2 de diciembre de 2026 los repositorios públicos bloquean del todo ese disparador salvo que una política de Actions lo permita (parte 5). Prefiere `pull_request`, con un workflow `workflow_run` aparte cuando haya que publicar resultados.
+- Las **cachés** creadas en la rama por defecto son visibles para todas las ramas; impide que los jobs poco fiables escriban cachés que restauran los builds de release. Los disparadores poco fiables tienen ahora una caché de solo lectura por defecto, y `cache-mode` (`read`, `write`, `write-only`, `none`) la fija por workflow o por job.
 - Las **atestaciones de artefacto** (`actions/attest-build-provenance`) firman dónde y cómo se construyó un archivo; `gh attestation verify` lo comprueba.
 
 **Para recordar.** Token con mínimo privilegio, secretos solo donde hacen falta, OIDC en lugar de claves con una condición de confianza estrecha, acciones fijadas por SHA, el texto no fiable mediante variables de entorno y nada de código no fiable en disparadores privilegiados.
@@ -404,7 +455,162 @@ Los repositorios públicos tienen estas funciones gratis; los privados de los pl
 
 La gravedad describe el paquete, no tu uso. Una dependencia de desarrollo vulnerable que nunca se entrega suele suponer menos riesgo, aunque una que corre en la CI con secretos puede importar. Descarta indicando el motivo, para que la decisión quede registrada.
 
+### Ayudas más recientes
+
+- El **análisis de alcanzabilidad** (octubre de 2026) marca las alertas de Dependabot cuyo código vulnerable usa de verdad tu proyecto, para atenderlas primero.
+- **Copilot Autofix** propone una corrección para una alerta de code scanning, como sugerencia en la pull request; revísala como cualquier cambio.
+- Las **campañas de seguridad** y el resumen de seguridad permiten a un equipo de seguridad seguir las alertas en todos los repositorios de una organización.
+
 **Para recordar.** Lockfiles, actualizaciones de Dependabot agrupadas y con espera, Actions incluidas, CodeQL y push protection activados, la dependency review como comprobación exigida, y una divulgación privada y coordinada.
+
+## Parte 9 — Las aplicaciones que se instalan
+
+«Aplicación» significa dos cosas en GitHub: programas que instalas en tu ordenador o tu teléfono para trabajar con GitHub, y aplicaciones que instalas *en* GitHub, en una cuenta o una organización, para que actúen sobre sus repositorios.
+
+### En tu ordenador y tu teléfono
+
+| Aplicación | Funciona en | Ideal para |
+|---|---|---|
+| GitHub Desktop | macOS, Windows | Hacer commits, crear ramas y resolver conflictos con un diff visual; worktrees y mensajes de commit escritos por Copilot desde la versión 3.6 |
+| CLI de GitHub (`gh`) | macOS, Windows, Linux | Pull requests, issues, ejecuciones, releases y la API, desde la terminal y en scripts |
+| GitHub Mobile | iOS, Android | Notificaciones, revisar y fusionar, aprobar despliegues, seguir las ejecuciones de Actions |
+| Tu editor | VS Code, JetBrains, Visual Studio | La extensión GitHub Pull Requests revisa y descarga pull requests dentro del editor |
+| github.dev | Cualquier navegador | Pulsa `.` en un repositorio para editarlo en un editor web: nada que instalar, sin cómputo |
+
+Aprende primero la CLI: todo lo que hace también se puede programar en scripts.
+
+```sh
+gh auth login
+gh repo clone acme/shop
+gh pr create --fill --draft
+gh pr checks --watch
+gh pr merge --squash --auto
+gh run view --log-failed
+gh api repos/acme/shop/releases/latest
+```
+
+`gh auth login` guarda su token en el llavero del sistema, y `gh extension install` añade comandos escritos por otros.
+
+### Las aplicaciones que se instalan en GitHub
+
+Las integraciones (servicios de CI, notificaciones de chat, calidad de código, herramientas de planificación) se conectan como **GitHub Apps** o como **OAuth apps**, más antiguas:
+
+| Aspecto | GitHub App | OAuth app |
+|---|---|---|
+| Permisos | Finos, elegidos área por área: contenido, issues, checks… | Alcances amplios, como `repo` |
+| Repositorios | Solo los elegidos al instalarla: todos o una selección | Todos los repositorios a los que llega el usuario que autoriza |
+| Actúa como | Ella misma (un bot), o un usuario que inició sesión con ella | Siempre el usuario |
+| Tokens | De corta duración: 1 hora para la instalación, 8 horas para un usuario | Válidos hasta que se revocan |
+| Webhooks | Uno para todas sus instalaciones | Configurados repositorio por repositorio |
+| Límite de peticiones | 5000 peticiones por hora, que crecen con los repositorios y los usuarios hasta 12 500 | Las 5000 del usuario |
+
+Prefiere las GitHub Apps; las OAuth apps quedan para integraciones antiguas.
+
+### Instalar y vigilar las aplicaciones
+
+- Busca aplicaciones en **GitHub Marketplace** o en la web del proveedor: las dos llevan a la misma pantalla de instalación, que enumera los permisos pedidos. Léela: una aplicación que quiere escribir código necesita un buen motivo.
+- Los **propietarios de la organización** instalan aplicaciones en una organización. Un admin de repositorio solo puede instalar una en los repositorios que administra, y solo si no pide ningún permiso de organización. Los miembros pueden **solicitar** una aplicación, que luego aprueba un propietario.
+- Elige **Only select repositories**, salvo que la aplicación de verdad los necesite todos.
+- Cuando una versión nueva pide **más permisos**, el propietario debe aceptarlos; mientras tanto, la aplicación conserva los antiguos.
+- Revisa las instalaciones con regularidad (*GitHub Apps* y *Authorized OAuth apps* en los ajustes), **suspende** una durante un incidente, desinstala lo que nadie usa y restringe el acceso de las OAuth apps en la organización.
+- El rol de gestor de aplicaciones permite gestionar los ajustes de las aplicaciones propias de la organización; no permite instalar aplicaciones.
+
+### Autenticarse como aplicación
+
+1. La aplicación firma un **JWT** con su clave privada: RS256, `iss` igual a su client ID, válido como máximo 10 minutos.
+2. Con el JWT pide un **token de acceso de instalación** con `POST /app/installations/{id}/access_tokens`, opcionalmente limitado a algunos repositorios y permisos. El token dura **una hora**.
+3. Para actuar en nombre de una persona, usa el flujo web o el de dispositivo para obtener un **token de acceso de usuario**: 8 horas, renovable con un token de actualización válido 6 meses, y limitado a lo que pueden hacer a la vez la aplicación y el usuario.
+
+Desde octubre de 2026 los tokens de instalación son **sin estado**: siguen empezando por `ghs_`, pero tienen unos 520 caracteres en lugar de 40. El código, las columnas de base de datos y los filtros de registros que esperan 40 caracteres deben aceptar la forma larga.
+
+### Un token de aplicación en un workflow
+
+Cuando el `GITHUB_TOKEN` no basta (un push que debe lanzar otros workflows, el acceso a otro repositorio, un ruleset de tags que solo la aplicación de releases puede omitir), crea un token a partir de una aplicación:
+
+```yaml
+- uses: actions/create-github-app-token@v3
+  id: app-token
+  with:
+    client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+    private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+    permission-contents: write
+- run: gh release create "$TAG" --generate-notes
+  env:
+    GH_TOKEN: ${{ steps.app-token.outputs.token }}
+    TAG: ${{ github.ref_name }}
+```
+
+El token pertenece a la aplicación: sus push lanzan workflows, el historial muestra la aplicación y caduca antes de una hora. En producción, fija la acción por SHA (parte 7).
+
+### Crear la tuya
+
+- Registra la aplicación en los ajustes de tu cuenta o de tu organización, o a partir de un **manifiesto** que rellena los ajustes; pide los menos permisos y eventos posibles.
+- Guarda la **clave privada** en un almacén de secretos y rótala: una aplicación puede tener varias claves durante el cambio.
+- Comprueba el `X-Hub-Signature-256` de cada webhook con el secreto del webhook antes de fiarte, responde en menos de 10 segundos y haz el trabajo desde una cola.
+- Vigila la cabecera `x-ratelimit-remaining`; tras un límite secundario, espera lo que indique `retry-after`.
+
+**Para recordar.** Aprende `gh`; instala las GitHub Apps en repositorios elegidos con los menos permisos posibles, y vigílalas; los tokens de aplicación duran poco y actúan como la aplicación; `actions/create-github-app-token` hace lo que el `GITHUB_TOKEN` no puede; nunca des por hecha la longitud de un token.
+
+## Parte 10 — Alrededor del código: Pages, Packages, Codespaces, Copilot
+
+### GitHub Pages
+
+Pages publica un sitio estático desde un repositorio, en `<owner>.github.io/<repository>` o en tu propio dominio con HTTPS. Dos formas de publicar:
+
+- Desde una **rama** (`main`, o su carpeta `docs/`), construida con Jekyll.
+- Desde un **workflow** que ejecuta cualquier generador de sitios y despliega con `actions/upload-pages-artifact` y `actions/deploy-pages`, que necesitan `pages: write` e `id-token: write`.
+
+Límites: un sitio publicado de 1 GB como máximo, un límite flexible de 100 GB de ancho de banda al mes y 10 builds de rama por hora. Verifica tu dominio personalizado en los ajustes de la cuenta o de la organización, para que nadie más pueda reclamarlo mientras tu DNS siga apuntando a GitHub. Pages no sirve para el comercio ni para contraseñas.
+
+### Packages y el registro de contenedores
+
+GitHub Packages aloja paquetes npm, Maven, Gradle, NuGet y RubyGems e imágenes de contenedores (`ghcr.io`), junto al código. Un workflow publica con el `GITHUB_TOKEN` y `packages: write`:
+
+```yaml
+- name: Publish the image
+  env:
+    TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    ACTOR: ${{ github.actor }}
+  run: |
+    echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+    docker build -t "ghcr.io/acme/shop:$GITHUB_SHA" .
+    docker push "ghcr.io/acme/shop:$GITHUB_SHA"
+```
+
+Vincula un paquete a su repositorio para que herede sus accesos, y elige su visibilidad. Los paquetes públicos son gratis; los privados cuentan en el almacenamiento del plan (500 MB en Free, 2 GB en Pro y Team, 50 GB en Enterprise Cloud) y en la transferencia.
+
+### Codespaces
+
+Un codespace es un contenedor de desarrollo en la nube, abierto en VS Code o en el navegador. `.devcontainer/devcontainer.json` lo describe (imagen, herramientas, extensiones, puertos, comandos de preparación), de modo que alguien nuevo programa en minutos:
+
+```json
+{
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "postCreateCommand": "npm ci",
+  "customizations": { "vscode": { "extensions": ["dbaeumer.vscode-eslint"] } }
+}
+```
+
+Las cuentas personales tienen 120 horas de núcleo y 15 GB de almacenamiento al mes en Free, 180 horas de núcleo y 20 GB en Pro. Una máquina de 2 núcleos gasta 2 horas de núcleo por hora: 60 horas de trabajo en Free. Un codespace se detiene por defecto tras 30 minutos de inactividad; borra los que ya no necesites, porque el almacenamiento cuenta mientras existen. Los **prebuilds** preparan los codespaces por adelantado para repositorios grandes, y las organizaciones pagan los codespaces de sus miembros, dentro de un presupuesto.
+
+### Copilot
+
+| Plan | Precio al mes | Para |
+|---|---|---|
+| Free | 0 USD | Probarlo: completados y chat limitados |
+| Pro | 10 USD | Un desarrollador: agentes y una cuota mensual de créditos de IA |
+| Pro+ y Max | 39 y 100 USD | Uso intensivo de modelos premium |
+| Business y Enterprise | 19 y 39 USD por puesto | Organizaciones: políticas, créditos compartidos, auditoría |
+
+Desde junio de 2026 el uso se cuenta en **créditos de IA**: las sugerencias en línea son ilimitadas en los planes de pago, mientras que el chat y el trabajo de los agentes gastan los créditos mensuales del plan.
+
+- El **agente en la nube de Copilot** toma una issue asignada a Copilot, o una tarea del chat, trabaja en un entorno impulsado por Actions y abre una pull request. Sus workflows esperan a que alguien pulse *Approve and run workflows*, salvo que el repositorio lo permita de otro modo, y la aprobación de quien lo pidió no cuenta para las revisiones exigidas: otra persona debe aprobar.
+- La **revisión de código de Copilot** comenta las pull requests (parte 3), y **Autofix** propone correcciones para las alertas de code scanning (parte 8).
+- Las **instrucciones personalizadas** en `.github/copilot-instructions.md` dan a Copilot las convenciones del proyecto y sus comandos de build y de prueba.
+
+Las reglas de la parte 5 se aplican a Copilot como a cualquiera: protección de ramas, comprobaciones exigidas, code owners.
+
+**Para recordar.** Pages para sitios estáticos, desplegados por un workflow; paquetes e imágenes junto al código, publicados con el `GITHUB_TOKEN`; un contenedor de desarrollo reduce la incorporación a minutos; las pull requests de Copilot las revisa y aprueba otra persona, como las de cualquier colaborador.
 
 ## Ejercicios
 
@@ -413,9 +619,11 @@ La gravedad describe el paquete, no tu uso. Una dependencia de desarrollo vulner
 3. `CODEOWNERS` tiene `*.ts @acme/web` y, más abajo, `/server/ @acme/api`. ¿Quién es dueño de `/server/app.ts`, y cómo serían dueños los dos equipos?
 4. Tu equipo entrega un servicio web varias veces al día. ¿Qué modelo de ramas y qué método de fusión encajan, y por qué?
 5. Un ruleset de organización exige una aprobación y uno de repositorio exige dos, una de ellas de un code owner. ¿Qué se aplica a una pull request en `main`?
-6. Escribe un workflow que pruebe en Node 20 y 22 en las pull requests y en los push a `main`, con permisos de solo lectura y caché de npm.
+6. Escribe un workflow que pruebe en Node 22 y 24 en las pull requests y en los push a `main`, con permisos de solo lectura y caché de npm.
 7. Un job de despliegue usa una clave JSON de cuenta de servicio guardada como secreto. Describe el paso a OIDC y la condición de confianza que fijarías.
 8. Escribe un `dependabot.yml` que actualice npm y GitHub Actions cada semana, agrupe las actualizaciones menores y de parche y espere cinco días tras las versiones.
+9. Un workflow de releases debe subir un tag de versión que solo la aplicación de releases puede crear, y el tag debe lanzar el workflow de despliegue. ¿Por qué no sirve el `GITHUB_TOKEN`, y qué usas en su lugar?
+10. Tu documentación la construye un generador de sitios estáticos. ¿Cómo la publicas en GitHub Pages sin confirmar los archivos construidos?
 
 ### Respuestas
 
@@ -427,6 +635,8 @@ La gravedad describe el paquete, no tu uso. Una dependencia de desarrollo vulner
 6. Ver el workflow de la parte 6: `on: pull_request` y `push` en `main`, `permissions: contents: read`, una matriz sobre `node`, `cache: npm`.
 7. Borra la clave; da `id-token: write` al job; crea un pool y un proveedor de identidad de carga de trabajo que confíen en el emisor de GitHub; permite solo que `sub` igual a `repo:<owner>/<repo>:environment:production` suplante a la cuenta de servicio de despliegue; usa la acción de autenticación con el proveedor en vez de la clave.
 8. Ver el archivo de la parte 8, con `interval: weekly`, un grupo `update-types: [minor, patch]` y `cooldown: default-days: 5`.
+9. Los eventos hechos con el `GITHUB_TOKEN` no lanzan ningún workflow, y el ruleset de tags solo deja que la aplicación lo omita. Crea un token con `actions/create-github-app-token` a partir del client ID y la clave privada de la aplicación de releases, y sube el tag con él.
+10. Construye en un workflow, sube el resultado con `actions/upload-pages-artifact` y despliégalo con `actions/deploy-pages`, concediendo `pages: write` e `id-token: write`; elige GitHub Actions como origen de Pages.
 
 ## Fuentes
 
@@ -434,11 +644,13 @@ Páginas de referencia de cada parte. Las funciones y los planes cambian: compru
 
 | Parte | Páginas |
 |---|---|
-| 1 | [About Git](https://docs.github.com/en/get-started/using-git/about-git) · [Git LFS](https://git-lfs.com/) · [git filter-repo](https://github.com/newren/git-filter-repo) |
+| 1 | [About Git](https://docs.github.com/en/get-started/using-git/about-git) · [Git LFS](https://git-lfs.com/) · [git filter-repo](https://github.com/newren/git-filter-repo) · [Releases inmutables](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases) |
 | 2 | [About Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects) · [Transferir una issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/administering-issues/transferring-an-issue-to-another-repository) |
 | 3 | [About pull request merges](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges) · [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) |
 | 4 | [Repository roles for an organization](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization) · [Semantic Versioning](https://semver.org/) · [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) |
-| 5 | [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) |
+| 5 | [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) · [Políticas de Actions](https://docs.github.com/en/actions/concepts/about-actions-policies) |
 | 6 | [Documentación de GitHub Actions](https://docs.github.com/en/actions) |
-| 7 | [Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/) · [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation) |
+| 7 | [Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/) · [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation) · [Securely using pull_request_target](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target) |
 | 8 | [Opciones de Dependabot](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file) · [SLSA](https://slsa.dev/) |
+| 9 | [Deciding when to build a GitHub App](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/deciding-when-to-build-a-github-app) · [Installation access tokens](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app) · [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) · [GitHub CLI manual](https://cli.github.com/manual/) |
+| 10 | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [Included usage per plan](https://docs.github.com/en/billing/reference/product-usage-included) · [Copilot plans](https://docs.github.com/en/copilot/get-started/plans) · [Reviewing Copilot's pull requests](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/review-copilot-prs) |

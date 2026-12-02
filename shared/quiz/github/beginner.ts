@@ -383,6 +383,110 @@ const supplyBasics: GithubQuestion[] = [
   },
 ];
 
+/** Since version 6: apps you can install (GitHub Desktop, github.dev, the CLI, GitHub Apps and OAuth apps, their tokens). */
+const appsBasics: GithubQuestion[] = [
+  {
+    id: "gh-apps-01",
+    since: 6,
+    q: ["What is GitHub Desktop for?", "À quoi sert GitHub Desktop ?", "¿Para qué sirve GitHub Desktop?"],
+    a: ["Committing, branching and resolving conflicts in a graphical app instead of the command line", "Committer, brancher et résoudre les conflits dans une application graphique plutôt qu'en ligne de commande", "Hacer commits, crear ramas y resolver conflictos en una aplicación gráfica en lugar de la línea de comandos"],
+    w: [["Hosting a website from your computer", "Héberger un site web depuis ton ordinateur", "Alojar un sitio web desde tu ordenador"], ["Running GitHub Actions workflows on your laptop instead of GitHub's runners", "Faire tourner les workflows GitHub Actions sur ton portable au lieu des runners de GitHub", "Ejecutar los workflows de GitHub Actions en tu portátil en lugar de los runners de GitHub"], ["Replacing your GitHub account with a local account", "Remplacer ton compte GitHub par un compte local", "Sustituir tu cuenta de GitHub por una cuenta local"]],
+    e: [
+      "GitHub Desktop (macOS and Windows) shows the diff, makes commits, switches branches and helps with conflicts, using Git underneath and your GitHub account. Since version 3.6 it also handles worktrees and can draft commit messages with Copilot.",
+      "GitHub Desktop (macOS et Windows) montre le diff, fait les commits, change de branche et aide pour les conflits, avec Git en dessous et ton compte GitHub. Depuis la version 3.6, il gère aussi les worktrees et peut rédiger les messages de commit avec Copilot.",
+      "GitHub Desktop (macOS y Windows) muestra el diff, hace los commits, cambia de rama y ayuda con los conflictos, con Git por debajo y tu cuenta de GitHub. Desde la versión 3.6 también gestiona worktrees y puede redactar los mensajes de commit con Copilot.",
+    ],
+  },
+  {
+    id: "gh-apps-02",
+    since: 6,
+    q: ["On a repository's page you press `.` (full stop). What happens?", "Sur la page d'un dépôt, tu appuies sur `.` (point). Que se passe-t-il ?", "En la página de un repositorio pulsas `.` (punto). ¿Qué pasa?"],
+    a: ["The repository opens in github.dev, a code editor in the browser", "Le dépôt s'ouvre dans github.dev, un éditeur de code dans le navigateur", "El repositorio se abre en github.dev, un editor de código en el navegador"],
+    w: [["The repository is cloned to your computer", "Le dépôt est cloné sur ton ordinateur", "El repositorio se clona en tu ordenador"], ["A billed codespace with a terminal starts", "Un codespace facturé, avec un terminal, démarre", "Arranca un codespace facturado, con terminal"], ["The page switches to the raw view of the README", "La page passe à la vue brute du README", "La página pasa a la vista en bruto del README"]],
+    e: [
+      "github.dev is a light editor in the browser: you edit files and commit, with nothing to install and nothing billed, but there is no terminal and no code runs. To run the code you need a codespace or a local clone.",
+      "github.dev est un éditeur léger dans le navigateur : tu modifies les fichiers et tu committes, sans rien installer ni payer, mais il n'y a pas de terminal et aucun code ne tourne. Pour exécuter le code, il faut un codespace ou un clone local.",
+      "github.dev es un editor ligero en el navegador: editas archivos y haces commits, sin instalar ni pagar nada, pero no hay terminal y no se ejecuta código. Para ejecutar el código necesitas un codespace o un clon local.",
+    ],
+  },
+  {
+    id: "gh-apps-03",
+    since: 6,
+    q: ["What does `gh pr checkout 42` do?", "Que fait `gh pr checkout 42` ?", "¿Qué hace `gh pr checkout 42`?"],
+    a: ["It fetches pull request 42's branch and switches to it locally", "Elle récupère la branche de la pull request 42 et bascule dessus en local", "Descarga la rama de la pull request 42 y cambia a ella en local"],
+    w: [["It approves pull request 42", "Elle approuve la pull request 42", "Aprueba la pull request 42"], ["It merges pull request 42 into `main`", "Elle fusionne la pull request 42 dans `main`", "Fusiona la pull request 42 en `main`"], ["It closes pull request 42 and deletes its branch", "Elle ferme la pull request 42 et supprime sa branche", "Cierra la pull request 42 y borra su rama"]],
+    e: [
+      "The GitHub CLI finds the pull request's head branch, even in a fork, fetches it and checks it out, so you can run and test the change before reviewing. `gh pr review` approves and `gh pr merge` merges.",
+      "La CLI GitHub trouve la branche de la pull request, même dans un fork, la récupère et bascule dessus, pour lancer et tester le changement avant de relire. `gh pr review` approuve et `gh pr merge` fusionne.",
+      "La CLI de GitHub encuentra la rama de la pull request, incluso en un fork, la descarga y cambia a ella, para ejecutar y probar el cambio antes de revisarlo. `gh pr review` aprueba y `gh pr merge` fusiona.",
+    ],
+  },
+  {
+    id: "gh-apps-04",
+    since: 6,
+    q: ["An app's installation screen offers \"All repositories\" or \"Only select repositories\". It only needs one project. What do you choose?", "L'écran d'installation d'une application propose « All repositories » ou « Only select repositories ». Elle n'a besoin que d'un projet. Que choisis-tu ?", "La pantalla de instalación de una aplicación ofrece «All repositories» u «Only select repositories». Solo necesita un proyecto. ¿Qué eliges?"],
+    a: ["Only select repositories, with that one project", "Only select repositories, avec ce seul projet", "Only select repositories, con ese único proyecto"],
+    w: [["All repositories, since apps can only read anyway", "All repositories, puisque les applications ne peuvent que lire de toute façon", "All repositories, ya que las aplicaciones solo pueden leer de todos modos"], ["All repositories, otherwise the app cannot be updated", "All repositories, sinon l'application ne peut pas être mise à jour", "All repositories, si no la aplicación no se puede actualizar"], ["Neither: give the app your password instead", "Ni l'un ni l'autre : donne plutôt ton mot de passe à l'application", "Ninguna: dale mejor tu contraseña a la aplicación"]],
+    e: [
+      "A GitHub App reaches only the repositories chosen at installation, with the permissions it asked for, which may include writing code. Limiting it to what it needs limits what a buggy or compromised app could touch; repositories can be added later.",
+      "Une GitHub App n'atteint que les dépôts choisis à l'installation, avec les permissions demandées, qui peuvent inclure l'écriture du code. La limiter à ce dont elle a besoin limite ce qu'une application boguée ou compromise pourrait toucher ; on peut ajouter des dépôts plus tard.",
+      "Una GitHub App solo llega a los repositorios elegidos al instalarla, con los permisos que pidió, que pueden incluir escribir código. Limitarla a lo que necesita limita lo que una aplicación con errores o comprometida podría tocar; se pueden añadir repositorios después.",
+    ],
+  },
+];
+
+/** Since version 6: the platform around the code (Pages, Packages, Codespaces, Copilot). */
+const platformBasics: GithubQuestion[] = [
+  {
+    id: "gh-platform-01",
+    since: 6,
+    q: ["What does GitHub Pages host?", "Qu'héberge GitHub Pages ?", "¿Qué aloja GitHub Pages?"],
+    a: ["Static websites built from a repository", "Des sites web statiques construits depuis un dépôt", "Sitios web estáticos construidos desde un repositorio"],
+    w: [["Databases for web applications", "Des bases de données pour applications web", "Bases de datos para aplicaciones web"], ["An online shop with server-side payments", "Une boutique en ligne avec paiements côté serveur", "Una tienda en línea con pagos en el servidor"], ["Private shares for large video files", "Des partages privés pour de gros fichiers vidéo", "Carpetas privadas para archivos de vídeo grandes"]],
+    e: [
+      "Pages serves HTML, CSS, JavaScript and images, at `<owner>.github.io/<repository>` or on your own domain with HTTPS. There is no server-side code, a published site is at most 1 GB, and commerce or password handling is not allowed.",
+      "Pages sert du HTML, du CSS, du JavaScript et des images, à `<owner>.github.io/<repository>` ou sur ton propre domaine en HTTPS. Il n'y a pas de code côté serveur, un site publié fait au plus 1 Go, et le commerce ou la gestion de mots de passe ne sont pas autorisés.",
+      "Pages sirve HTML, CSS, JavaScript e imágenes, en `<owner>.github.io/<repository>` o en tu propio dominio con HTTPS. No hay código en el servidor, un sitio publicado tiene como máximo 1 GB, y no se permite el comercio ni manejar contraseñas.",
+    ],
+  },
+  {
+    id: "gh-platform-02",
+    since: 6,
+    q: ["What is a codespace?", "Qu'est-ce qu'un codespace ?", "¿Qué es un codespace?"],
+    a: ["A development environment in a cloud container, opened in VS Code or the browser", "Un environnement de développement dans un conteneur du cloud, ouvert dans VS Code ou le navigateur", "Un entorno de desarrollo en un contenedor en la nube, abierto en VS Code o en el navegador"],
+    w: [["A backup copy of a repository", "Une copie de sauvegarde d'un dépôt", "Una copia de seguridad de un repositorio"], ["A paid plan for private repositories", "Un plan payant pour les dépôts privés", "Un plan de pago para repositorios privados"], ["A kind of GitHub Pages site", "Une sorte de site GitHub Pages", "Un tipo de sitio de GitHub Pages"]],
+    e: [
+      "`.devcontainer/devcontainer.json` describes the container: image, tools, extensions, setup commands. Personal accounts get 120 core hours and 15 GB of storage a month on Free; stop and delete codespaces you no longer use.",
+      "`.devcontainer/devcontainer.json` décrit le conteneur : image, outils, extensions, commandes d'installation. Les comptes personnels ont 120 heures-cœur et 15 Go de stockage par mois sur Free ; arrête et supprime les codespaces dont tu ne te sers plus.",
+      "`.devcontainer/devcontainer.json` describe el contenedor: imagen, herramientas, extensiones, comandos de preparación. Las cuentas personales tienen 120 horas de núcleo y 15 GB de almacenamiento al mes en Free; detén y borra los codespaces que ya no uses.",
+    ],
+  },
+  {
+    id: "gh-platform-03",
+    since: 6,
+    q: ["Copilot's cloud agent opens a pull request for an issue you assigned to it, and one approval is required. Can your approval merge it?", "L'agent cloud de Copilot ouvre une pull request pour une issue que tu lui as assignée, et une approbation est exigée. Ton approbation suffit-elle pour fusionner ?", "El agente en la nube de Copilot abre una pull request para una issue que le asignaste, y se exige una aprobación. ¿Basta tu aprobación para fusionarla?"],
+    a: ["No: the approval of the person who asked does not count; someone else must approve", "Non : l'approbation de la personne qui a demandé ne compte pas ; quelqu'un d'autre doit approuver", "No: la aprobación de quien lo pidió no cuenta; otra persona debe aprobar"],
+    w: [["Yes: Copilot's pull requests skip required reviews", "Oui : les pull requests de Copilot échappent aux revues exigées", "Sí: las pull requests de Copilot se saltan las revisiones exigidas"], ["Yes, but only after a week", "Oui, mais seulement après une semaine", "Sí, pero solo al cabo de una semana"], ["No: Copilot's pull requests can never be merged", "Non : les pull requests de Copilot ne peuvent jamais être fusionnées", "No: las pull requests de Copilot nunca se pueden fusionar"]],
+    e: [
+      "Copilot's pull requests are reviewed like any contribution, and branch protection still applies. Since you asked for the change, an independent reviewer must approve it; its workflows also wait until someone clicks Approve and run workflows.",
+      "Les pull requests de Copilot sont relues comme toute contribution, et la protection des branches s'applique toujours. Comme tu as demandé le changement, un relecteur indépendant doit l'approuver ; ses workflows attendent aussi que quelqu'un clique sur Approve and run workflows.",
+      "Las pull requests de Copilot se revisan como cualquier contribución, y la protección de ramas sigue aplicándose. Como tú pediste el cambio, un revisor independiente debe aprobarlo; sus workflows también esperan a que alguien pulse Approve and run workflows.",
+    ],
+  },
+  {
+    id: "gh-platform-04",
+    since: 6,
+    q: ["Where do you write instructions that Copilot reads about your project's conventions?", "Où écris-tu les instructions que Copilot lit sur les conventions de ton projet ?", "¿Dónde escribes las instrucciones que Copilot lee sobre las convenciones de tu proyecto?"],
+    a: ["In `.github/copilot-instructions.md`", "Dans `.github/copilot-instructions.md`", "En `.github/copilot-instructions.md`"],
+    w: [["In `.gitignore`", "Dans `.gitignore`", "En `.gitignore`"], ["In `CODEOWNERS`", "Dans `CODEOWNERS`", "En `CODEOWNERS`"], ["In `.github/dependabot.yml`", "Dans `.github/dependabot.yml`", "En `.github/dependabot.yml`"]],
+    e: [
+      "Custom instructions give Copilot the build and test commands, the code style and the project's habits; chat, code review and the cloud agent read them. `CODEOWNERS` names reviewers and `.gitignore` lists untracked files.",
+      "Les instructions personnalisées donnent à Copilot les commandes de build et de test, le style du code et les habitudes du projet ; le chat, la revue de code et l'agent cloud les lisent. `CODEOWNERS` désigne les relecteurs et `.gitignore` liste les fichiers non suivis.",
+      "Las instrucciones personalizadas dan a Copilot los comandos de build y de prueba, el estilo del código y las costumbres del proyecto; el chat, la revisión de código y el agente en la nube las leen. `CODEOWNERS` designa revisores y `.gitignore` enumera los archivos no seguidos.",
+    ],
+  },
+];
+
 export const repos = { reposBasics };
 export const issues = { issuesBasics };
 export const pulls = { pullsBasics };
@@ -391,3 +495,5 @@ export const protection = { protectionBasics };
 export const actions = { actionsBasics };
 export const security = { securityBasics };
 export const supply = { supplyBasics };
+export const apps = { appsBasics };
+export const platform = { platformBasics };

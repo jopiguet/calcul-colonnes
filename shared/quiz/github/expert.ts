@@ -307,9 +307,9 @@ const securityExpert: GithubQuestion[] = [
     a: ["It runs with the base repository's secrets and a write token, so a fork's code runs with them", "Il tourne avec les secrets du dépôt de base et un jeton en écriture, donc le code d'un fork s'exécute avec eux", "Se ejecuta con los secretos del repositorio base y un token de escritura, así que el código de un fork corre con ellos"],
     w: [["It runs on the fork's account and bills the fork", "Il tourne sur le compte du fork et facture le fork", "Corre en la cuenta del fork y se lo factura al fork"], ["It cannot read the base branch", "Il ne peut pas lire la branche de base", "No puede leer la rama base"], ["It never runs for forks", "Il ne tourne jamais pour les forks", "Nunca se ejecuta para forks"]],
     e: [
-      "`pull_request_target` uses the workflow from the base branch and is trusted, meant for labelling or commenting without running the contribution. Checking out `github.event.pull_request.head.sha` and running its build scripts hands the secrets to whoever opened the pull request: a pattern known as a pwn request.",
-      "`pull_request_target` utilise le workflow de la branche de base et est de confiance, fait pour étiqueter ou commenter sans exécuter la contribution. Récupérer `github.event.pull_request.head.sha` et lancer ses scripts de build donne les secrets à celui qui a ouvert la pull request : un schéma connu sous le nom de pwn request.",
-      "`pull_request_target` usa el workflow de la rama base y es de confianza, pensado para etiquetar o comentar sin ejecutar la contribución. Descargar `github.event.pull_request.head.sha` y ejecutar sus scripts de build entrega los secretos a quien abrió la pull request: un patrón conocido como pwn request.",
+      "`pull_request_target` uses the workflow from the base branch and is trusted, meant for labelling or commenting without running the contribution. Checking out `github.event.pull_request.head.sha` and running its build scripts hands the secrets to whoever opened the pull request: a pattern known as a pwn request. Since 2026 `actions/checkout` refuses such a checkout, and public repositories block the trigger unless an Actions policy allows it.",
+      "`pull_request_target` utilise le workflow de la branche de base et est de confiance, fait pour étiqueter ou commenter sans exécuter la contribution. Récupérer `github.event.pull_request.head.sha` et lancer ses scripts de build donne les secrets à celui qui a ouvert la pull request : un schéma connu sous le nom de pwn request. Depuis 2026, `actions/checkout` refuse une telle récupération, et les dépôts publics bloquent ce déclencheur sauf si une politique Actions l'autorise.",
+      "`pull_request_target` usa el workflow de la rama base y es de confianza, pensado para etiquetar o comentar sin ejecutar la contribución. Descargar `github.event.pull_request.head.sha` y ejecutar sus scripts de build entrega los secretos a quien abrió la pull request: un patrón conocido como pwn request. Desde 2026, `actions/checkout` rechaza esa descarga, y los repositorios públicos bloquean el disparador salvo que una política de Actions lo permita.",
     ],
   },
   {
@@ -383,6 +383,110 @@ const supplyExpert: GithubQuestion[] = [
   },
 ];
 
+/** Since version 6: apps you can install (GitHub Desktop, github.dev, the CLI, GitHub Apps and OAuth apps, their tokens). */
+const appsExpert: GithubQuestion[] = [
+  {
+    id: "gh-apps-13",
+    since: 6,
+    q: ["How does a GitHub App obtain an installation access token?", "Comment une GitHub App obtient-elle un jeton d'accès d'installation ?", "¿Cómo obtiene una GitHub App un token de acceso de instalación?"],
+    a: ["It signs a JWT with its private key (RS256, at most 10 minutes) and sends it to `POST /app/installations/{id}/access_tokens`", "Elle signe un JWT avec sa clé privée (RS256, 10 minutes au plus) et l'envoie à `POST /app/installations/{id}/access_tokens`", "Firma un JWT con su clave privada (RS256, 10 minutos como máximo) y lo envía a `POST /app/installations/{id}/access_tokens`"],
+    w: [["It sends its client secret to `POST /login/oauth/access_token`", "Elle envoie son client secret à `POST /login/oauth/access_token`", "Envía su client secret a `POST /login/oauth/access_token`"], ["It asks an organization owner to create a personal access token", "Elle demande à un propriétaire de l'organisation de créer un jeton d'accès personnel", "Pide a un propietario de la organización que cree un token de acceso personal"], ["It reads the `GITHUB_TOKEN` environment variable", "Elle lit la variable d'environnement `GITHUB_TOKEN`", "Lee la variable de entorno `GITHUB_TOKEN`"]],
+    e: [
+      "The JWT, with `iss` set to the client ID and `iat` 60 seconds in the past against clock drift, authenticates as the app itself. The exchange returns a one-hour token, optionally narrowed with `repositories` and `permissions`, never beyond what the installation has.",
+      "Le JWT, avec `iss` égal au client ID et `iat` 60 secondes dans le passé contre le décalage d'horloge, authentifie l'application elle-même. L'échange renvoie un jeton d'une heure, éventuellement restreint avec `repositories` et `permissions`, jamais au-delà de ce qu'a l'installation.",
+      "El JWT, con `iss` igual al client ID e `iat` 60 segundos en el pasado contra el desfase de reloj, autentica a la propia aplicación. El intercambio devuelve un token de una hora, opcionalmente limitado con `repositories` y `permissions`, nunca más allá de lo que tiene la instalación.",
+    ],
+  },
+  {
+    id: "gh-apps-14",
+    since: 6,
+    q: ["What changed in October 2026 about installation tokens that can break integrations?", "Qu'est-ce qui a changé en octobre 2026 dans les jetons d'installation et peut casser des intégrations ?", "¿Qué cambió en octubre de 2026 en los tokens de instalación que puede romper integraciones?"],
+    a: ["They became stateless and about 520 characters long instead of 40, still starting with `ghs_`", "Ils sont devenus sans état et font environ 520 caractères au lieu de 40, en commençant toujours par `ghs_`", "Pasaron a ser sin estado y a tener unos 520 caracteres en lugar de 40, siempre empezando por `ghs_`"],
+    w: [["They now last 24 hours", "Ils durent maintenant 24 heures", "Ahora duran 24 horas"], ["They lost their `ghs_` prefix", "Ils ont perdu leur préfixe `ghs_`", "Perdieron su prefijo `ghs_`"], ["They can only be used from GitHub Actions", "Ils ne peuvent être utilisés que depuis GitHub Actions", "Solo se pueden usar desde GitHub Actions"]],
+    e: [
+      "Lifetime, permissions and the endpoint are unchanged. What breaks is anything that assumed 40 characters: validation patterns, database columns, proxies that cut long `Authorization` headers, log redaction rules. Never parse a token's content.",
+      "Durée, permissions et point d'accès n'ont pas changé. Ce qui casse, c'est tout ce qui supposait 40 caractères : motifs de validation, colonnes de base de données, proxys qui coupent les longs en-têtes `Authorization`, règles de masquage des journaux. N'analyse jamais le contenu d'un jeton.",
+      "La duración, los permisos y el endpoint no cambian. Lo que se rompe es todo lo que suponía 40 caracteres: patrones de validación, columnas de base de datos, proxies que cortan las cabeceras `Authorization` largas, reglas de ocultación de registros. Nunca analices el contenido de un token.",
+    ],
+  },
+  {
+    id: "gh-apps-15",
+    since: 6,
+    q: ["An app is installed on an organization (not on Enterprise Cloud) with 100 repositories and 10 members. What is its primary REST rate limit?", "Une application est installée sur une organisation (hors Enterprise Cloud) de 100 dépôts et 10 membres. Quelle est sa limite principale de requêtes REST ?", "Una aplicación está instalada en una organización (fuera de Enterprise Cloud) con 100 repositorios y 10 miembros. ¿Cuál es su límite principal de peticiones REST?"],
+    a: ["9,000 requests an hour: 5,000 plus 50 for each repository beyond 20", "9 000 requêtes par heure : 5 000 plus 50 par dépôt au-delà de 20", "9000 peticiones por hora: 5000 más 50 por cada repositorio a partir de 20"],
+    w: [["5,000 requests an hour, whatever the size", "5 000 requêtes par heure, quelle que soit la taille", "5000 peticiones por hora, sea cual sea el tamaño"], ["12,500 requests an hour for every installation", "12 500 requêtes par heure pour toute installation", "12 500 peticiones por hora para toda instalación"], ["15,000 requests an hour", "15 000 requêtes par heure", "15 000 peticiones por hora"]],
+    e: [
+      "The base is 5,000; an installation gains 50 per repository beyond 20 and, in an organization, 50 per user beyond 20, up to 12,500. Here 80 extra repositories give 4,000 more. Installations on Enterprise Cloud organizations get 15,000.",
+      "La base est de 5 000 ; une installation gagne 50 par dépôt au-delà de 20 et, dans une organisation, 50 par utilisateur au-delà de 20, jusqu'à 12 500. Ici, 80 dépôts de plus donnent 4 000 de plus. Les installations sur des organisations Enterprise Cloud ont 15 000.",
+      "La base es de 5000; una instalación gana 50 por repositorio a partir de 20 y, en una organización, 50 por usuario a partir de 20, hasta 12 500. Aquí, 80 repositorios más dan 4000 más. Las instalaciones en organizaciones de Enterprise Cloud tienen 15 000.",
+    ],
+  },
+  {
+    id: "gh-apps-16",
+    since: 6,
+    q: ["A release job needs an app token that may only write contents in one repository. How do you get it?", "Un job de release a besoin d'un jeton d'application qui ne peut qu'écrire le contenu d'un seul dépôt. Comment l'obtiens-tu ?", "Un job de release necesita un token de aplicación que solo pueda escribir el contenido de un repositorio. ¿Cómo lo obtienes?"],
+    a: ["With `actions/create-github-app-token`, its `repositories` input and `permission-contents: write`", "Avec `actions/create-github-app-token`, son entrée `repositories` et `permission-contents: write`", "Con `actions/create-github-app-token`, su entrada `repositories` y `permission-contents: write`"],
+    w: [["By committing the app's private key so the job can sign tokens", "En committant la clé privée de l'application pour que le job signe les jetons", "Confirmando la clave privada de la aplicación para que el job firme los tokens"], ["By using the full installation token: it cannot be narrowed", "En utilisant le jeton d'installation complet : il ne peut pas être restreint", "Usando el token de instalación completo: no se puede limitar"], ["By creating a classic personal token with the `repo` scope", "En créant un jeton personnel classique avec la portée `repo`", "Creando un token personal clásico con el alcance `repo`"]],
+    e: [
+      "By default the token inherits every permission of the installation. Naming the repository and only `permission-contents: write` limits what a compromised step could do; the private key stays in secrets and the token expires within the hour.",
+      "Par défaut, le jeton hérite de toutes les permissions de l'installation. Nommer le dépôt et seulement `permission-contents: write` limite ce qu'une étape compromise pourrait faire ; la clé privée reste dans les secrets et le jeton expire dans l'heure.",
+      "Por defecto el token hereda todos los permisos de la instalación. Nombrar el repositorio y solo `permission-contents: write` limita lo que podría hacer un paso comprometido; la clave privada se queda en los secretos y el token caduca antes de una hora.",
+    ],
+  },
+];
+
+/** Since version 6: the platform around the code (Pages, Packages, Codespaces, Copilot). */
+const platformExpert: GithubQuestion[] = [
+  {
+    id: "gh-platform-13",
+    since: 6,
+    q: ["Which statement about GitHub Pages limits is true?", "Quelle affirmation sur les limites de GitHub Pages est vraie ?", "¿Qué afirmación sobre los límites de GitHub Pages es cierta?"],
+    a: ["A published site is at most 1 GB, with soft limits of 100 GB of bandwidth a month and 10 branch builds an hour", "Un site publié fait au plus 1 Go, avec des limites souples de 100 Go de bande passante par mois et 10 builds de branche par heure", "Un sitio publicado tiene como máximo 1 GB, con límites flexibles de 100 GB de ancho de banda al mes y 10 builds de rama por hora"],
+    w: [["Public repositories have no size or bandwidth limit", "Les dépôts publics n'ont aucune limite de taille ni de bande passante", "Los repositorios públicos no tienen límite de tamaño ni de ancho de banda"], ["A site may be 10 GB, with no bandwidth limit", "Un site peut faire 10 Go, sans limite de bande passante", "Un sitio puede tener 10 GB, sin límite de ancho de banda"], ["Sites can be built only once a day", "Les sites ne peuvent être construits qu'une fois par jour", "Los sitios solo se pueden construir una vez al día"]],
+    e: [
+      "The build limit does not apply to sites published by a custom workflow, and a deployment times out after 10 minutes. Large files and downloads belong in releases or packages, not in a Pages site.",
+      "La limite de builds ne s'applique pas aux sites publiés par un workflow personnalisé, et un déploiement expire après 10 minutes. Les gros fichiers et téléchargements vont dans les releases ou les paquets, pas dans un site Pages.",
+      "El límite de builds no se aplica a los sitios publicados por un workflow personalizado, y un despliegue caduca a los 10 minutos. Los archivos grandes y las descargas van en releases o paquetes, no en un sitio de Pages.",
+    ],
+  },
+  {
+    id: "gh-platform-14",
+    since: 6,
+    q: ["On Copilot Business, what happens when a team's use goes beyond the pooled AI credits?", "Sur Copilot Business, que se passe-t-il quand l'usage d'une équipe dépasse la réserve commune de crédits IA ?", "En Copilot Business, ¿qué pasa cuando el uso de un equipo supera la reserva común de créditos de IA?"],
+    a: ["Usage beyond the pool is billed per AI credit, at 0.01 USD each", "L'usage au-delà de la réserve est facturé par crédit IA, à 0,01 USD chacun", "El uso por encima de la reserva se factura por crédito de IA, a 0,01 USD cada uno"],
+    w: [["It is free, since seats are paid", "Il est gratuit, puisque les sièges sont payés", "Es gratis, porque los puestos ya están pagados"], ["Copilot is switched off for everyone until the next month", "Copilot est coupé pour tout le monde jusqu'au mois suivant", "Copilot se apaga para todos hasta el mes siguiente"], ["Seats are removed automatically", "Des sièges sont retirés automatiquement", "Se retiran puestos automáticamente"]],
+    e: [
+      "A Business seat costs 19 USD a month and adds 1,900 credits to the organization's pool; Enterprise seats (39 USD) add 3,900. Inline suggestions do not use credits on these plans; chat and agents do.",
+      "Un siège Business coûte 19 USD par mois et ajoute 1 900 crédits à la réserve de l'organisation ; les sièges Enterprise (39 USD) en ajoutent 3 900. Les suggestions en ligne n'utilisent pas de crédits sur ces plans ; le chat et les agents, si.",
+      "Un puesto Business cuesta 19 USD al mes y añade 1900 créditos a la reserva de la organización; los puestos Enterprise (39 USD) añaden 3900. Las sugerencias en línea no gastan créditos en estos planes; el chat y los agentes, sí.",
+    ],
+  },
+  {
+    id: "gh-platform-15",
+    since: 6,
+    q: ["Copilot code review left five comments on a pull request in a repository that requires one approval. Can it be merged on that review?", "La revue de code de Copilot a laissé cinq commentaires sur une pull request d'un dépôt qui exige une approbation. Peut-on fusionner sur cette revue ?", "La revisión de código de Copilot dejó cinco comentarios en una pull request de un repositorio que exige una aprobación. ¿Se puede fusionar con esa revisión?"],
+    a: ["No: Copilot code review only comments; a person must approve", "Non : la revue de code de Copilot ne fait que commenter ; une personne doit approuver", "No: la revisión de código de Copilot solo comenta; una persona debe aprobar"],
+    w: [["Yes: five comments count as an approval", "Oui : cinq commentaires valent une approbation", "Sí: cinco comentarios cuentan como una aprobación"], ["Yes, once every comment is resolved", "Oui, une fois tous les commentaires résolus", "Sí, una vez resueltos todos los comentarios"], ["No: a Copilot review blocks merging until Copilot is disabled", "Non : une revue de Copilot bloque la fusion jusqu'à ce que Copilot soit désactivé", "No: una revisión de Copilot bloquea la fusión hasta que se desactiva Copilot"]],
+    e: [
+      "Copilot code review never approves and never requests changes, so it never satisfies or blocks a required review. It can be requested automatically, through a ruleset for example, as a first pass before the human reviewer.",
+      "La revue de code de Copilot n'approuve jamais et ne demande jamais de changements : elle ne remplit ni ne bloque jamais une revue exigée. On peut la demander automatiquement, par un ruleset par exemple, comme premier passage avant le relecteur humain.",
+      "La revisión de código de Copilot nunca aprueba ni pide cambios, así que nunca cumple ni bloquea una revisión exigida. Se puede pedir automáticamente, con un ruleset por ejemplo, como primera pasada antes del revisor humano.",
+    ],
+  },
+  {
+    id: "gh-platform-16",
+    since: 6,
+    q: ["Where does Copilot's cloud agent do its work?", "Où l'agent cloud de Copilot fait-il son travail ?", "¿Dónde hace su trabajo el agente en la nube de Copilot?"],
+    a: ["In a temporary environment powered by GitHub Actions, pushing only to its own `copilot/` branches and opening a pull request", "Dans un environnement temporaire propulsé par GitHub Actions, en ne poussant que sur ses propres branches `copilot/` et en ouvrant une pull request", "En un entorno temporal impulsado por GitHub Actions, subiendo solo a sus propias ramas `copilot/` y abriendo una pull request"],
+    w: [["On your laptop, through GitHub Desktop", "Sur ton portable, via GitHub Desktop", "En tu portátil, a través de GitHub Desktop"], ["Directly on the default branch", "Directement sur la branche par défaut", "Directamente en la rama por defecto"], ["On the production environment's runners, with its secrets", "Sur les runners de l'environnement de production, avec ses secrets", "En los runners del entorno de producción, con sus secretos"]],
+    e: [
+      "The agent uses Actions minutes, can be prepared with a `copilot-setup-steps.yml` workflow, and works behind a network firewall. Its changes reach the default branch only through a reviewed pull request, like anyone's.",
+      "L'agent utilise des minutes Actions, peut être préparé par un workflow `copilot-setup-steps.yml`, et travaille derrière un pare-feu réseau. Ses changements n'atteignent la branche par défaut que par une pull request relue, comme ceux de tout le monde.",
+      "El agente usa minutos de Actions, se puede preparar con un workflow `copilot-setup-steps.yml` y trabaja tras un cortafuegos de red. Sus cambios solo llegan a la rama por defecto mediante una pull request revisada, como los de cualquiera.",
+    ],
+  },
+];
+
 export const repos = { reposExpert };
 export const issues = { issuesExpert };
 export const pulls = { pullsExpert };
@@ -391,3 +495,5 @@ export const protection = { protectionExpert };
 export const actions = { actionsExpert };
 export const security = { securityExpert };
 export const supply = { supplyExpert };
+export const apps = { appsExpert };
+export const platform = { platformExpert };

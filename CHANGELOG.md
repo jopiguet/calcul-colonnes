@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.4.0
+
+- **The GitHub course, much expanded** (`src/courses/github/`, French, Spanish, English): ten parts instead of eight, 45 KB instead of 28 KB in English.
+  - **Part 9 — Apps you can install:** GitHub Desktop, the CLI (`gh`), GitHub Mobile, editor extensions and github.dev; GitHub Apps compared with OAuth apps (permissions, repositories, tokens, webhooks, rate limits); installing, reviewing and suspending apps; authenticating as an app (JWT, one-hour installation tokens, eight-hour user tokens, the October 2026 stateless tokens of about 520 characters); an app token in a workflow (`actions/create-github-app-token`); building your own (manifest, keys, webhook signatures, rate limits).
+  - **Part 10 — Around the code:** GitHub Pages (from a branch or a workflow, limits, domain verification), Packages and `ghcr.io`, Codespaces (dev containers, included core hours), Copilot (plans and AI credits since June 2026, the cloud agent and its review rules, code review, custom instructions).
+  - **New sections:** tags, releases and immutable releases; notifications and Markdown; reviewing well; account security (2FA, passkeys, fine-grained tokens, deploy keys); Actions policies; runners, minutes and debugging; newer supply-chain helpers (reachability analysis, Copilot Autofix, security campaigns).
+  - **Updated:** `pull_request_target` (refused fork checkouts in `actions/checkout`, blocked by default in public repositories from 2 December 2026), read-only caches for low-trust triggers and `cache-mode`, the example workflow on Node 22 and 24 with `actions/checkout@v7` and `actions/setup-node@v7`; two new exercises and their answers; sources for each new part.
+- **The 🐙 GitHub test:** a third group, *Outils et plateforme*, with two topics, `ghApps` and `ghPlatform`, and 32 new questions over the four levels (160 in all). `QUIZ_VERSION` 6; the new kinds are in `AVAILABILITY` from version 6, so saved tests are rebuilt unchanged. A wrong answer points to Part 9 or 10.
+- e2e: the course has 13 sections; the GitHub test's three groups; a test on the two new topics, graded on the server.
+
 ## 9.3.1
 
 - **The cuneiform test failed in CI** (`document.fonts.check` false for 20 s). The three-glyph icon cuts shared the names of the whole fonts (*Noto Sans Cuneiform*, *Noto Sans Egyptian Hieroglyphs*), with a narrower range: a family split that way left Chromium, at times, reporting the whole font as not loaded. They are now a family of their own, *Luma Icons*, placed before those two in `--font`; the home page still fetches only the cuts (6 KB). The test loads the font as the page would (`document.fonts.load`), then checks it, as the lesson tests do.

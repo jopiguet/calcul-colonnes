@@ -382,6 +382,110 @@ const supplyWork: GithubQuestion[] = [
   },
 ];
 
+/** Since version 6: apps you can install (GitHub Desktop, github.dev, the CLI, GitHub Apps and OAuth apps, their tokens). */
+const appsWork: GithubQuestion[] = [
+  {
+    id: "gh-apps-05",
+    since: 6,
+    q: ["What is the main difference in access between a GitHub App and an OAuth app?", "Quelle est la principale différence d'accès entre une GitHub App et une OAuth app ?", "¿Cuál es la principal diferencia de acceso entre una GitHub App y una OAuth app?"],
+    a: ["A GitHub App has fine-grained permissions on the repositories chosen at installation; an OAuth app acts as the user, with broad scopes on everything the user can reach", "Une GitHub App a des permissions fines sur les dépôts choisis à l'installation ; une OAuth app agit comme l'utilisateur, avec des portées larges sur tout ce qu'il peut atteindre", "Una GitHub App tiene permisos finos sobre los repositorios elegidos al instalarla; una OAuth app actúa como el usuario, con alcances amplios sobre todo lo que él alcanza"],
+    w: [["OAuth apps are newer and always preferred", "Les OAuth apps sont plus récentes et toujours préférées", "Las OAuth apps son más recientes y siempre preferidas"], ["GitHub Apps can only read public repositories", "Les GitHub Apps ne peuvent lire que les dépôts publics", "Las GitHub Apps solo pueden leer repositorios públicos"], ["OAuth apps get a new token every hour, GitHub Apps keep theirs forever", "Les OAuth apps reçoivent un jeton neuf chaque heure, les GitHub Apps gardent le leur pour toujours", "Las OAuth apps reciben un token nuevo cada hora; las GitHub Apps conservan el suyo para siempre"]],
+    e: [
+      "An OAuth scope such as `repo` covers every repository of the user, and its token lasts until revoked. A GitHub App asks area by area (contents, issues, checks…), is installed on chosen repositories and uses short-lived tokens. GitHub recommends GitHub Apps.",
+      "Une portée OAuth comme `repo` couvre tous les dépôts de l'utilisateur, et son jeton dure jusqu'à révocation. Une GitHub App demande domaine par domaine (contenu, issues, checks…), s'installe sur des dépôts choisis et utilise des jetons de courte durée. GitHub recommande les GitHub Apps.",
+      "Un alcance OAuth como `repo` cubre todos los repositorios del usuario, y su token dura hasta que se revoca. Una GitHub App pide área por área (contenido, issues, checks…), se instala en repositorios elegidos y usa tokens de corta duración. GitHub recomienda las GitHub Apps.",
+    ],
+  },
+  {
+    id: "gh-apps-06",
+    since: 6,
+    q: ["Who can install a GitHub App on an organization?", "Qui peut installer une GitHub App sur une organisation ?", "¿Quién puede instalar una GitHub App en una organización?"],
+    a: ["Organization owners; a repository admin only on repositories they administer, and only if the app asks for no organization permission", "Les propriétaires de l'organisation ; un admin de dépôt seulement sur les dépôts qu'il administre, et seulement si l'application ne demande aucune permission d'organisation", "Los propietarios de la organización; un admin de repositorio solo en los repositorios que administra, y solo si la aplicación no pide ningún permiso de organización"],
+    w: [["Any member with read access", "Tout membre avec un accès en lecture", "Cualquier miembro con acceso de lectura"], ["Anyone with the app manager role", "Toute personne avec le rôle de gestionnaire d'applications", "Cualquiera con el rol de gestor de aplicaciones"], ["Only the app's developer, from their own account", "Seulement le développeur de l'application, depuis son propre compte", "Solo el desarrollador de la aplicación, desde su propia cuenta"]],
+    e: [
+      "Installing grants access to the organization's code, so it is an owner's decision. Members can request an app for an owner to approve. The app manager role manages the settings of the organization's own apps, but cannot install apps.",
+      "Installer donne accès au code de l'organisation : c'est une décision de propriétaire. Les membres peuvent demander une application, qu'un propriétaire approuve. Le rôle de gestionnaire d'applications gère les réglages des applications propres à l'organisation, mais ne peut pas en installer.",
+      "Instalar da acceso al código de la organización: es una decisión de propietario. Los miembros pueden solicitar una aplicación para que un propietario la apruebe. El rol de gestor de aplicaciones gestiona los ajustes de las aplicaciones propias de la organización, pero no puede instalar aplicaciones.",
+    ],
+  },
+  {
+    id: "gh-apps-07",
+    since: 6,
+    q: ["A new version of an installed GitHub App requests more permissions. What happens to the installation?", "Une nouvelle version d'une GitHub App installée demande plus de permissions. Qu'arrive-t-il à l'installation ?", "Una versión nueva de una GitHub App instalada pide más permisos. ¿Qué pasa con la instalación?"],
+    a: ["It keeps the old permissions until an owner accepts the new ones", "Elle garde les anciennes permissions jusqu'à ce qu'un propriétaire accepte les nouvelles", "Conserva los permisos antiguos hasta que un propietario acepta los nuevos"],
+    w: [["The new permissions apply at once", "Les nouvelles permissions s'appliquent tout de suite", "Los permisos nuevos se aplican enseguida"], ["The app is uninstalled automatically", "L'application est désinstallée automatiquement", "La aplicación se desinstala automáticamente"], ["GitHub refuses the update for good", "GitHub refuse la mise à jour définitivement", "GitHub rechaza la actualización para siempre"]],
+    e: [
+      "An app cannot widen its own access: the owner sees the requested permissions and accepts or not. Until then the app runs with what was granted, which may break the new features but not your safety.",
+      "Une application ne peut pas élargir son propre accès : le propriétaire voit les permissions demandées et accepte ou non. D'ici là, l'application tourne avec ce qui a été accordé, ce qui peut casser les nouvelles fonctions mais pas ta sécurité.",
+      "Una aplicación no puede ampliar su propio acceso: el propietario ve los permisos pedidos y acepta o no. Mientras tanto, la aplicación funciona con lo concedido, lo que puede romper las funciones nuevas pero no tu seguridad.",
+    ],
+  },
+  {
+    id: "gh-apps-08",
+    since: 6,
+    q: ["Which `gh` command follows a pull request's checks until they finish?", "Quelle commande `gh` suit les vérifications d'une pull request jusqu'à ce qu'elles finissent ?", "¿Qué comando `gh` sigue las comprobaciones de una pull request hasta que terminan?"],
+    a: ["`gh pr checks --watch`", "`gh pr checks --watch`", "`gh pr checks --watch`"],
+    w: [["`gh run rerun`", "`gh run rerun`", "`gh run rerun`"], ["`gh workflow enable`", "`gh workflow enable`", "`gh workflow enable`"], ["`gh repo sync`", "`gh repo sync`", "`gh repo sync`"]],
+    e: [
+      "`gh pr checks` lists the checks of the current branch's pull request, and `--watch` refreshes until they are done. Then `gh run view --log-failed` shows the log of the steps that failed, and `gh run rerun` starts a run again.",
+      "`gh pr checks` liste les vérifications de la pull request de la branche courante, et `--watch` rafraîchit jusqu'à ce qu'elles soient finies. Ensuite `gh run view --log-failed` montre le journal des étapes échouées, et `gh run rerun` relance une exécution.",
+      "`gh pr checks` enumera las comprobaciones de la pull request de la rama actual, y `--watch` refresca hasta que terminan. Luego `gh run view --log-failed` muestra el registro de los pasos fallidos, y `gh run rerun` vuelve a lanzar una ejecución.",
+    ],
+  },
+];
+
+/** Since version 6: the platform around the code (Pages, Packages, Codespaces, Copilot). */
+const platformWork: GithubQuestion[] = [
+  {
+    id: "gh-platform-05",
+    since: 6,
+    q: ["A site built by a static generator is deployed to Pages from a workflow. Which actions and permissions does it use?", "Un site construit par un générateur statique est déployé sur Pages depuis un workflow. Quelles actions et permissions utilise-t-il ?", "Un sitio construido por un generador estático se despliega en Pages desde un workflow. ¿Qué acciones y permisos usa?"],
+    a: ["`actions/upload-pages-artifact` and `actions/deploy-pages`, with `pages: write` and `id-token: write`", "`actions/upload-pages-artifact` et `actions/deploy-pages`, avec `pages: write` et `id-token: write`", "`actions/upload-pages-artifact` y `actions/deploy-pages`, con `pages: write` e `id-token: write`"],
+    w: [["`actions/cache` and `actions/checkout`, with `pages: read` and `contents: read`", "`actions/cache` et `actions/checkout`, avec `pages: read` et `contents: read`", "`actions/cache` y `actions/checkout`, con `pages: read` y `contents: read`"], ["`actions/upload-artifact` and `actions/download-artifact`, with `packages: write` and `checks: write`", "`actions/upload-artifact` et `actions/download-artifact`, avec `packages: write` et `checks: write`", "`actions/upload-artifact` y `actions/download-artifact`, con `packages: write` y `checks: write`"], ["`actions/setup-node` and `actions/github-script`, with `issues: write` and `actions: write`", "`actions/setup-node` et `actions/github-script`, avec `issues: write` et `actions: write`", "`actions/setup-node` y `actions/github-script`, con `issues: write` y `actions: write`"]],
+    e: [
+      "The build job uploads the site with `actions/upload-pages-artifact`; the deploy job runs `actions/deploy-pages`, which proves its identity with an OIDC token (`id-token: write`) and publishes (`pages: write`). The Pages source is set to GitHub Actions, and no built file is committed.",
+      "Le job de build envoie le site avec `actions/upload-pages-artifact` ; le job de déploiement lance `actions/deploy-pages`, qui prouve son identité par un jeton OIDC (`id-token: write`) et publie (`pages: write`). La source de Pages est réglée sur GitHub Actions, et aucun fichier construit n'est committé.",
+      "El job de build sube el sitio con `actions/upload-pages-artifact`; el job de despliegue ejecuta `actions/deploy-pages`, que prueba su identidad con un token OIDC (`id-token: write`) y publica (`pages: write`). El origen de Pages es GitHub Actions, y no se confirma ningún archivo construido.",
+    ],
+  },
+  {
+    id: "gh-platform-06",
+    since: 6,
+    q: ["How does a workflow push an image to `ghcr.io` without anyone's personal token?", "Comment un workflow pousse-t-il une image vers `ghcr.io` sans le jeton personnel de quiconque ?", "¿Cómo sube un workflow una imagen a `ghcr.io` sin el token personal de nadie?"],
+    a: ["It logs in with the `GITHUB_TOKEN`, with `packages: write` in the job's permissions", "Il se connecte avec le `GITHUB_TOKEN`, avec `packages: write` dans les permissions du job", "Inicia sesión con el `GITHUB_TOKEN`, con `packages: write` en los permisos del job"],
+    w: [["It cannot: images can only be pushed from a developer's machine", "Il ne peut pas : les images ne se poussent que depuis la machine d'un développeur", "No puede: las imágenes solo se suben desde la máquina de un desarrollador"], ["It uses the repository's deploy key", "Il utilise la deploy key du dépôt", "Usa la deploy key del repositorio"], ["It needs `id-token: write` and nothing else", "Il lui faut `id-token: write` et rien d'autre", "Necesita `id-token: write` y nada más"]],
+    e: [
+      "`docker login ghcr.io` accepts the `GITHUB_TOKEN` as password when the job has `packages: write`. Connecting the package to the repository lets the package inherit its access, and the token expires with the job.",
+      "`docker login ghcr.io` accepte le `GITHUB_TOKEN` comme mot de passe quand le job a `packages: write`. Relier le paquet au dépôt lui fait hériter de ses accès, et le jeton expire avec le job.",
+      "`docker login ghcr.io` acepta el `GITHUB_TOKEN` como contraseña cuando el job tiene `packages: write`. Vincular el paquete al repositorio hace que herede sus accesos, y el token caduca con el job.",
+    ],
+  },
+  {
+    id: "gh-platform-07",
+    since: 6,
+    q: ["A personal Free account has 120 core hours of Codespaces a month. How many hours of work is that on a 4-core machine?", "Un compte personnel Free a 120 heures-cœur de Codespaces par mois. Combien d'heures de travail cela fait-il sur une machine à 4 cœurs ?", "Una cuenta personal Free tiene 120 horas de núcleo de Codespaces al mes. ¿Cuántas horas de trabajo son en una máquina de 4 núcleos?"],
+    a: ["30 hours", "30 heures", "30 horas"],
+    w: [["120 hours", "120 heures", "120 horas"], ["60 hours", "60 heures", "60 horas"], ["480 hours", "480 heures", "480 horas"]],
+    e: [
+      "Core hours are cores times hours: 120 / 4 = 30 hours, or 60 hours on a 2-core machine. Storage (15 GB on Free) is counted separately while a codespace exists, so stop idle ones and delete those you no longer need.",
+      "Les heures-cœur valent cœurs fois heures : 120 / 4 = 30 heures, ou 60 heures sur une machine à 2 cœurs. Le stockage (15 Go sur Free) se compte à part tant qu'un codespace existe : arrête ceux qui dorment et supprime ceux dont tu n'as plus besoin.",
+      "Las horas de núcleo son núcleos por horas: 120 / 4 = 30 horas, o 60 horas en una máquina de 2 núcleos. El almacenamiento (15 GB en Free) se cuenta aparte mientras existe un codespace: detén los inactivos y borra los que ya no necesites.",
+    ],
+  },
+  {
+    id: "gh-platform-08",
+    since: 6,
+    q: ["Since June 2026, how is Copilot use counted on paid plans?", "Depuis juin 2026, comment l'usage de Copilot est-il compté sur les plans payants ?", "Desde junio de 2026, ¿cómo se cuenta el uso de Copilot en los planes de pago?"],
+    a: ["In AI credits: inline suggestions are unlimited, chat and agents draw on the monthly credits", "En crédits IA : les suggestions en ligne sont illimitées, le chat et les agents puisent dans les crédits mensuels", "En créditos de IA: las sugerencias en línea son ilimitadas; el chat y los agentes gastan los créditos mensuales"],
+    w: [["Everything is unlimited for a flat fee", "Tout est illimité pour un prix fixe", "Todo es ilimitado por una tarifa fija"], ["By the number of lines of code accepted", "Au nombre de lignes de code acceptées", "Por el número de líneas de código aceptadas"], ["By the number of repositories where Copilot is enabled", "Au nombre de dépôts où Copilot est activé", "Por el número de repositorios donde Copilot está activado"]],
+    e: [
+      "Each plan includes a monthly allowance of AI credits (Pro, at 10 USD a month, includes 1,500). Business and Enterprise seats add their credits to a shared pool for the organization.",
+      "Chaque plan comprend un quota mensuel de crédits IA (Pro, à 10 USD par mois, en compte 1 500). Les sièges Business et Enterprise versent leurs crédits dans une réserve commune à l'organisation.",
+      "Cada plan incluye una cuota mensual de créditos de IA (Pro, a 10 USD al mes, incluye 1500). Los puestos Business y Enterprise aportan sus créditos a una reserva común de la organización.",
+    ],
+  },
+];
+
 export const repos = { reposWork };
 export const issues = { issuesWork };
 export const pulls = { pullsWork };
@@ -390,3 +494,5 @@ export const protection = { protectionWork };
 export const actions = { actionsWork };
 export const security = { securityWork };
 export const supply = { supplyWork };
+export const apps = { appsWork };
+export const platform = { platformWork };

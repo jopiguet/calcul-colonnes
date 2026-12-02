@@ -3,7 +3,9 @@
  * groups: working together (repositories, issues and projects, pull
  * requests, organisations and process) and automation and safety (branch
  * protection and rulesets, Actions, the security of workflows, the supply
- * chain: Dependabot, code scanning, secret scanning).
+ * chain: Dependabot, code scanning, secret scanning), and since version 6
+ * tools and the platform (apps you can install; Pages, Packages, Codespaces,
+ * Copilot).
  *
  * Written kinds only: lists in `github/<level>.ts`, in the Linux format, one
  * list per topic and level. A written list only grows: a new question gets
@@ -32,7 +34,7 @@ export const GITHUB_QUESTIONS: Record<string, Record<string, readonly GithubQues
   expert: all(expert),
 };
 
-type Topic = "repos" | "issues" | "pulls" | "teams" | "protection" | "actions" | "security" | "supply";
+type Topic = "repos" | "issues" | "pulls" | "teams" | "protection" | "actions" | "security" | "supply" | "apps" | "platform";
 
 const byLevel = (topic: Topic) => ({
   githubBeginner: kinds(beginner[topic]),
@@ -49,3 +51,6 @@ export const ghProtection = byLevel("protection");
 export const ghActions = byLevel("actions");
 export const ghSecurity = byLevel("security");
 export const ghSupply = byLevel("supply");
+// Version 6 (every question `since: 6`).
+export const ghApps = byLevel("apps");
+export const ghPlatform = byLevel("platform");

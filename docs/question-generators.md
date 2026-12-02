@@ -782,16 +782,22 @@ Thirty-nine mistake types, `cfRulePrecedence` to `cfNeuronUnit`.
 
 The GitHub test (8.3.0), *🐙 GitHub* in the home page's *Informatique*
 group, has four levels, `githubBeginner`, `githubIntermediate`,
-`githubAdvanced` and `githubExpert`, and eight topics in two groups.
+`githubAdvanced` and `githubExpert`, and ten topics in three groups.
 *Travailler ensemble* (`ghWork`): `ghRepos`, `ghIssues`, `ghPulls`,
 `ghTeams`. *Automatisation et sécurité* (`ghAutomation`): `ghProtection`,
-`ghActions`, `ghSecurity`, `ghSupply`. It goes with the written course
-*GitHub — a complete course*, a part per topic in the same order.
+`ghActions`, `ghSecurity`, `ghSupply`. *Outils et plateforme* (`ghTools`,
+since 9.4.0 and `QUIZ_VERSION` 6): `ghApps` (GitHub Desktop, github.dev, the
+CLI, GitHub Apps and OAuth apps, their tokens and rate limits) and
+`ghPlatform` (Pages, Packages, Codespaces, Copilot). It goes with the
+written course *GitHub — a complete course*, a part per topic in the same
+order (Parts 1 to 10).
 
-Written questions only: 128 in `shared/quiz/github/beginner.ts` to
+Written questions only: 160 in `shared/quiz/github/beginner.ts` to
 `expert.ts`, one list of four per topic and level (`reposBasics`,
 `reposWork`, `reposAdvanced`, `reposExpert` and so on), ids `gh-…`, checked
-like the Linux ones. Facts that change (rulesets and bypass lists, the merge
+like the Linux ones. The 32 of `ghApps` and `ghPlatform` carry `since: 6`,
+and their eight kinds are in `AVAILABILITY` with `from: 6`, so tests saved
+before version 6 are rebuilt unchanged. Facts that change (rulesets and bypass lists, the merge
 queue, sub-issues and issue types, the default `GITHUB_TOKEN` permissions,
 OIDC claims, Dependabot's grouped updates and cooldown, artifact
 attestations) are written as of late 2026; the course's sources link the

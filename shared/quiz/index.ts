@@ -28,7 +28,7 @@ import { calcLimits, calcDerivatives, calcApplications, calcIntegrals, calcTrans
 import { econWelfare, econMarketFailure, econPublicChoice, econIncidence, econOptimalTax, econTaxDesign, econSocialInsurance, econRedistribution, econLabour } from "./econ";
 import { gcpHierarchy, gcpIam, gcpServiceAccounts, gcpSecurity, gcpNetworking, gcpCompute, gcpStorage, gcpOperations } from "./gcp";
 import { cfDns, cfTls, cfCache, cfSecurity, cfWorkers, cfStorage, cfZeroTrust, cfAi } from "./cf";
-import { ghRepos, ghIssues, ghPulls, ghTeams, ghProtection, ghActions, ghSecurity, ghSupply } from "./github";
+import { ghRepos, ghIssues, ghPulls, ghTeams, ghProtection, ghActions, ghSecurity, ghSupply, ghApps, ghPlatform } from "./github";
 import { depBasics, depContainers, depStrategies, depOperations, depIac, depTerraform, depKubernetes, depGitops } from "./deploy";
 import { ndRuntime, ndModules, ndAsync, ndApis, ndPackages, ndDeps, ndPublish, ndSecurity } from "./node";
 import { marxCommodity, marxMoney, marxSurplus, marxWorkingDay, marxRelative, marxWages, marxAccumulation, marxPrimitive, marxCirculation, marxReproduction, marxProfit, marxCredit } from "./marx";
@@ -202,6 +202,9 @@ const GENERATORS: Record<Topic, Partial<Record<Level, Record<string, Generator>>
   calcMultivariable,
   calcVectorCalculus,
   calcStochastic,
+  // Version 6: last, so the kinds above keep their order.
+  ghApps,
+  ghPlatform,
 };
 
 /**
@@ -249,6 +252,14 @@ for (const [topic, byLevel] of Object.entries(GENERATORS) as [Topic, Partial<Rec
 const AVAILABILITY: Record<string, { from?: number; until?: number }> = {
   "linuxText.sedSubstitute": { from: 4 },
   "linuxText.awkFields": { from: 4 },
+  "ghApps.appsBasics": { from: 6 },
+  "ghApps.appsWork": { from: 6 },
+  "ghApps.appsAdvanced": { from: 6 },
+  "ghApps.appsExpert": { from: 6 },
+  "ghPlatform.platformBasics": { from: 6 },
+  "ghPlatform.platformWork": { from: 6 },
+  "ghPlatform.platformAdvanced": { from: 6 },
+  "ghPlatform.platformExpert": { from: 6 },
 };
 
 function available(id: string, version: number): boolean {
@@ -302,9 +313,11 @@ const SAMPLES = [0.37, 0.81, 1.3, 1.9, 2.6];
  *   3 — no option that is not a number (a v_rms slip below 0 °C gave one);
  *   4 — Linux: more sed and awk questions, and what sed and awk print (linuxText);
  *   5 — four levels in every test (standard.ts): kinds and written questions
- *       shared out by difficulty, new Débutant and Expert questions.
+ *       shared out by difficulty, new Débutant and Expert questions;
+ *   6 — GitHub: two new topics, apps you can install (ghApps) and the platform
+ *       around the code (ghPlatform), 32 questions.
  */
-export const QUIZ_VERSION = 5;
+export const QUIZ_VERSION = 6;
 
 const close = (a: number, b: number, version: number): boolean => {
   if (version >= 2 && (!Number.isFinite(a) || !Number.isFinite(b))) return a === b;

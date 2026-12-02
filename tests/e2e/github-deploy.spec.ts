@@ -3,13 +3,13 @@ import { topicsFor } from "../../shared/quiz/index.ts";
 import { chooseTopics, goHome, newPlayer, openActivity, rebuild, takeQuiz } from "./helpers";
 
 const subjects = [
-  { id: "github", card: "🐙 GitHub", h1: "QCM : GitHub", groups: ["Travailler ensemble", "Automatisation et sécurité"], beginner: "githubBeginner", expert: "githubExpert" },
+  { id: "github", card: "🐙 GitHub", h1: "QCM : GitHub", groups: ["Travailler ensemble", "Automatisation et sécurité", "Outils et plateforme"], beginner: "githubBeginner", expert: "githubExpert" },
   { id: "deploy", card: "🚀 Déploiement", h1: "QCM : systèmes de déploiement", groups: ["Les fondements", "Les outils"], beginner: "deployBeginner", expert: "deployExpert" },
   { id: "node", card: "📦 Node.js et npm", h1: "QCM : Node.js et npm", groups: ["La plateforme Node.js", "npm et l'écosystème"], beginner: "nodeBeginner", expert: "nodeExpert" },
 ] as const;
 
 for (const s of subjects) {
-  test(`${s.id}: its card under Computing, four levels, two groups`, async ({ page }) => {
+  test(`${s.id}: its card under Computing, four levels, its groups`, async ({ page }) => {
     await newPlayer(page, `Card ${s.id}`);
     await goHome(page);
     const group = page.locator(".activity-group", { has: page.locator(".activity-group-title", { hasText: "Informatique" }) });
@@ -38,6 +38,20 @@ test("a GitHub Actions test on a phone, graded on the server", async ({ page }) 
   expect(server.correct).toBe(rebuild(body).correct);
   await expect(page.locator("#quiz-status")).toHaveText("✓ Résultat enregistré");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("the GitHub apps and platform topics (version 6), graded on the server", async ({ page }) => {
+  await newPlayer(page, "Mona");
+  await openActivity(page, "github");
+  await page.click("text=Expert");
+  await chooseTopics(page, ["Applications à installer : CLI, Desktop, GitHub Apps", "Pages, Packages, Codespaces, Copilot"]);
+  await page.locator(".count button").first().click();
+  await page.click("text=Commencer le test");
+  const { body, server } = await takeQuiz(page, () => 2);
+  expect(body.level).toBe("githubExpert");
+  expect(body.topics).toEqual(["ghApps", "ghPlatform"]);
+  expect(server.correct).toBe(rebuild(body).correct);
+  await expect(page.locator("#quiz-status")).toHaveText("✓ Résultat enregistré");
 });
 
 test("a Terraform test in Spanish, graded on the server", async ({ page }) => {

@@ -9,10 +9,10 @@ export const GITHUB_TEXTS = {
   en: { modeGithub: "🐙 GitHub", githubSetupTitle: "Test: GitHub" },
 } satisfies Record<Lang, Record<string, string>>;
 
-export const GITHUB_GROUPS: Record<Lang, { ghWork: string; ghAutomation: string }> = {
-  fr: { ghWork: "Travailler ensemble", ghAutomation: "Automatisation et sécurité" },
-  es: { ghWork: "Trabajar juntos", ghAutomation: "Automatización y seguridad" },
-  en: { ghWork: "Working together", ghAutomation: "Automation and safety" },
+export const GITHUB_GROUPS: Record<Lang, { ghWork: string; ghAutomation: string; ghTools: string }> = {
+  fr: { ghWork: "Travailler ensemble", ghAutomation: "Automatisation et sécurité", ghTools: "Outils et plateforme" },
+  es: { ghWork: "Trabajar juntos", ghAutomation: "Automatización y seguridad", ghTools: "Herramientas y plataforma" },
+  en: { ghWork: "Working together", ghAutomation: "Automation and safety", ghTools: "Tools and platform" },
 };
 
 export const GITHUB_TOPIC_NAMES: Record<Lang, Record<GithubTopic, string>> = {
@@ -25,6 +25,8 @@ export const GITHUB_TOPIC_NAMES: Record<Lang, Record<GithubTopic, string>> = {
     ghActions: "GitHub Actions",
     ghSecurity: "Secrets, jetons, OIDC",
     ghSupply: "Dependabot, CodeQL, secret scanning",
+    ghApps: "Applications à installer : CLI, Desktop, GitHub Apps",
+    ghPlatform: "Pages, Packages, Codespaces, Copilot",
   },
   es: {
     ghRepos: "Repositorios, ramas, forks",
@@ -35,6 +37,8 @@ export const GITHUB_TOPIC_NAMES: Record<Lang, Record<GithubTopic, string>> = {
     ghActions: "GitHub Actions",
     ghSecurity: "Secretos, tokens, OIDC",
     ghSupply: "Dependabot, CodeQL, secret scanning",
+    ghApps: "Aplicaciones que se instalan: CLI, Desktop, GitHub Apps",
+    ghPlatform: "Pages, Packages, Codespaces, Copilot",
   },
   en: {
     ghRepos: "Repositories, branches, forks",
@@ -45,6 +49,8 @@ export const GITHUB_TOPIC_NAMES: Record<Lang, Record<GithubTopic, string>> = {
     ghActions: "GitHub Actions",
     ghSecurity: "Secrets, tokens, OIDC",
     ghSupply: "Dependabot, CodeQL, secret scanning",
+    ghApps: "Apps to install: CLI, Desktop, GitHub Apps",
+    ghPlatform: "Pages, Packages, Codespaces, Copilot",
   },
 };
 
@@ -82,6 +88,14 @@ export const GITHUB_SKILLS: Record<Lang, Record<string, string>> = {
     "ghSupply.supplyWork": "dependabot.yml, groupes, ignore, lockfiles",
     "ghSupply.supplyAdvanced": "CodeQL, secret scanning, dependency review",
     "ghSupply.supplyExpert": "SBOM, attestations, avis de sécurité, cooldown",
+    "ghApps.appsBasics": "Desktop, github.dev, gh, installer une application",
+    "ghApps.appsWork": "GitHub Apps ou OAuth apps, qui installe, permissions",
+    "ghApps.appsAdvanced": "Jetons d'application, jetons utilisateur, webhooks",
+    "ghApps.appsExpert": "JWT, jetons sans état, limites, restriction",
+    "ghPlatform.platformBasics": "Pages, codespaces, pull requests de Copilot",
+    "ghPlatform.platformWork": "Déployer Pages, ghcr.io, heures-cœur, crédits IA",
+    "ghPlatform.platformAdvanced": "Vérification de domaine, workflows de l'agent, conteneurs de dev",
+    "ghPlatform.platformExpert": "Limites de Pages, facturation et revue de Copilot, l'agent cloud",
   },
   es: {
     "ghRepos.reposBasics": "Repositorio, commit, rama, clon y fork",
@@ -116,6 +130,14 @@ export const GITHUB_SKILLS: Record<Lang, Record<string, string>> = {
     "ghSupply.supplyWork": "dependabot.yml, grupos, ignore, lockfiles",
     "ghSupply.supplyAdvanced": "CodeQL, secret scanning, dependency review",
     "ghSupply.supplyExpert": "SBOM, atestaciones, avisos de seguridad, cooldown",
+    "ghApps.appsBasics": "Desktop, github.dev, gh, instalar una aplicación",
+    "ghApps.appsWork": "GitHub Apps u OAuth apps, quién instala, permisos",
+    "ghApps.appsAdvanced": "Tokens de aplicación, tokens de usuario, webhooks",
+    "ghApps.appsExpert": "JWT, tokens sin estado, límites, restricción",
+    "ghPlatform.platformBasics": "Pages, codespaces, pull requests de Copilot",
+    "ghPlatform.platformWork": "Desplegar Pages, ghcr.io, horas de núcleo, créditos de IA",
+    "ghPlatform.platformAdvanced": "Verificación de dominio, workflows del agente, contenedores de desarrollo",
+    "ghPlatform.platformExpert": "Límites de Pages, facturación y revisión de Copilot, el agente en la nube",
   },
   en: {
     "ghRepos.reposBasics": "Repository, commit, branch, clone and fork",
@@ -150,5 +172,13 @@ export const GITHUB_SKILLS: Record<Lang, Record<string, string>> = {
     "ghSupply.supplyWork": "dependabot.yml, groups, ignore, lockfiles",
     "ghSupply.supplyAdvanced": "CodeQL, secret scanning, dependency review",
     "ghSupply.supplyExpert": "SBOM, attestations, advisories, cooldown",
+    "ghApps.appsBasics": "Desktop, github.dev, gh, installing an app",
+    "ghApps.appsWork": "GitHub Apps vs OAuth apps, who installs, permissions",
+    "ghApps.appsAdvanced": "App tokens, user tokens, webhooks",
+    "ghApps.appsExpert": "JWT, stateless tokens, rate limits, narrowing",
+    "ghPlatform.platformBasics": "Pages, codespaces, Copilot's pull requests",
+    "ghPlatform.platformWork": "Deploying Pages, ghcr.io, core hours, AI credits",
+    "ghPlatform.platformAdvanced": "Domain verification, agent workflows, dev containers",
+    "ghPlatform.platformExpert": "Pages limits, Copilot billing and review, the cloud agent",
   },
 };
