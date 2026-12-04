@@ -161,7 +161,7 @@ home page: **Que fait-on, Léa ?**
 | Caractères | ✍️ one per book of characters: *Kanji et kana*, and each script course's letters or signs (Grec, Runes, Élamite linéaire…) | Cards due today, *À jour*, or the book's number of characters if not started |
 | Exercices des livres | ✏️ one per workbook (*Grammar in Use*, *Vocabulary Advanced*…) | Exercises corrected and score, or the book's number of exercises |
 | Sciences | ⚗️ Chimie physique | Kinds of question to review, counted apart from the QCM |
-| Informatique | 🐧 Linux, 🗄️ SQL, 🦀 Rust, 🔷 TypeScript, ⚛️ React, ☁️ Google Cloud, 🔶 Cloudflare, 🐙 GitHub, 🚀 Déploiement, 📦 Node.js et npm | Kinds of question to review, for each |
+| Informatique | 🐧 Linux, 🗄️ SQL, 🦀 Rust, 🔷 TypeScript, ⚛️ React, ☁️ Google Cloud, 🔶 Cloudflare, 🐙 GitHub, 🚀 Déploiement, 📦 Node.js et npm, 🔗 LinkML | Kinds of question to review, for each |
 | Économie | 🏛️ Économie publique, ⚒️ Le Capital | Kinds of question to review, for each |
 | Découvrir | 🎲 Le labo des probabilités, 🪙 Pile ou face, 🧩 Grilles logiques | |
 | Physique | 🏀 Lancer une balle, ⏱️ Le pendule, 🔍 Les lentilles, 💡 Les circuits | |
@@ -646,6 +646,22 @@ complete course*.
 | Avancé | worker threads, graceful shutdown, the inspector, event-loop delay, the dual package hazard, conditions, resolution, `#imports`, `AbortSignal`, the loop's phases, backpressure, `AsyncLocalStorage`, type stripping, `parseArgs`, `execFile`, `timingSafeEqual`, `bin`, platform packages, `npm explain`, prereleases, phantom dependencies, pnpm, Corepack, trusted publishing, provenance, deprecation, Shai-Hulud, `min-release-age`, the permission model |
 | Expert | the libuv pool, heap snapshots, PID 1, Node-API, top-level `await` and `require`, the ESM cache, live bindings, customization hooks, `error` events, starvation, transfers, late handlers, keep-alive behind balancers, unread bodies, `vm`, preloading, `types` first, `sideEffects`, `ERESOLVE`, type changes, dedupe, reproducibility, registry proxies, Plug'n'Play, ESM-only packages, `prepare`, bundling, publint, dependency confusion, lockfile injection, `.npmrc` tokens, `pull_request_target` |
 
+## LinkML
+
+Activity **🔗 LinkML**, in the *Informatique* group: multiple-choice tests on
+LinkML, the Linked Data Modeling Language, at four levels, *Débutant* to
+*Expert*, in two groups, *Écrire un schéma* (the schema and its header,
+classes and slots, types and enums, constraints) and *S'en servir* (data and
+validation, generators, URIs and RDF, the project and its tools). They
+follow the written course *LinkML — a complete course*.
+
+| Level | Topics |
+|---|---|
+| Débutant | what LinkML is, `id` and `name`, `linkml:types`, `linkml-validate`, slots and attributes, `is_a`, `multivalued`, descriptions, built-in types, enums, `required`, `pattern`, bounds, `identifier`, data formats, references, `linkml-convert`, `gen-json-schema`, `gen-pydantic`, `gen-doc`, CURIEs, `class_uri`, `exact_mappings`, the Copier template, `linkml-lint`, schemasheets, `deprecated` |
+| Intermédiaire | `default_range`, `tree_root`, `default_prefix`, mixins, `abstract`, `slot_usage`, `meaning`, `typeof`, `uriorcurie`, `identifier` and `key`, `unique_keys`, `ifabsent`, cardinality, inlining, `inlined_as_list`, `closed`, `--target-class`, `gen-sqltables`, `gen-erdiagram`, `gen-python`, close mappings, `slot_uri`, `id_prefixes`, prefix registries, `extends: recommended`, `generalize-tsv`, `SchemaView`, `uv` and `just` |
+| Avancé | modules and imports, explicit prefixes, `version`, induced slots, `--materialize-attributes`, dynamic enums, `include_self`, `vskit expand`, `structured_pattern`, `Any` with `any_of`, rules, dictionaries, data as RDF, `RecommendedSlotsPlugin`, `validate()`, link tables, CI, `gen-jsonld-context`, broad mappings, `gen-owl`, `gen-shacl`, exit codes, `copier update`, major versions, linkml-map |
+| Expert | shared core schemas, w3id, mixins against `is_a`, invalid `slot_usage`, combined refinements, `class_ancestors`, shared meanings, `include` and `minus`, `xsd:dateTime`, `nodeidentifier`, experimental rules, `equals_expression`, `exactly_one_of`, keys, compact dictionaries, when to inline, blank nodes, drift, SHACL against OWL, generator coverage, `gen-typescript`, ORCID URIs, mapping direction, `canonical_prefixes`, `standard_naming`, DataHarmonizer, minor versions, reviewing drafts |
+
 ## Calculus
 
 Activity **∫ Analyse** (*∫ Cálculo*, *∫ Calculus*), in the *Mathématiques*
@@ -713,7 +729,7 @@ Every answer has been computed twice, by two independent programs.
 
 Every test comes with a course to read in the app, short for most
 (*Mathématiques — l'essentiel du test*, a part per group of topics) and
-long for *🔶 Cloudflare*, *🐙 GitHub*, *🚀 Déploiement*, *📦 Node.js et npm* and *⚒️ Le Capital*. **📖 Lire le cours** in the
+long for *🔶 Cloudflare*, *🐙 GitHub*, *🚀 Déploiement*, *📦 Node.js et npm*, *🔗 LinkML* and *⚒️ Le Capital*. **📖 Lire le cours** in the
 test's settings opens it in the player's language: a contents list, the parts with their tables, code and
 formulas, exercises with answers, and the sources. **← Retour au test**
 goes back to the settings.

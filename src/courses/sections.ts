@@ -168,6 +168,15 @@ const TOPIC_SECTION: Record<string, number> = {
   ndDeps: 6,
   ndPublish: 7,
   ndSecurity: 8,
+  // LinkML: 0 how to use, 1–8 the parts, 9 exercises, 10 sources.
+  lmSchema: 1,
+  lmClasses: 2,
+  lmTypes: 3,
+  lmConstraints: 4,
+  lmData: 5,
+  lmGenerators: 6,
+  lmSemantics: 7,
+  lmPractice: 8,
 };
 
 /** Kinds taught in another section than their topic's. */

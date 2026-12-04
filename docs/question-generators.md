@@ -839,6 +839,25 @@ tokens revoked in December 2025, two-hour login sessions, trusted
 publishing, `min-release-age` (npm 11.10); pnpm 10's script approval and
 pnpm 11's one-day `minimumReleaseAge`; the Shai-Hulud worm.
 
+## LinkML
+
+The LinkML test (9.5.0), *🔗 LinkML* in the *Informatique* group, has four
+levels, `linkmlBeginner` to `linkmlExpert`, and eight topics in two groups.
+*Écrire un schéma* (`lmModelling`): `lmSchema`, `lmClasses`, `lmTypes`,
+`lmConstraints`. *S'en servir* (`lmUsing`): `lmData`, `lmGenerators`,
+`lmSemantics`, `lmPractice`. It goes with the written course *LinkML — a
+complete course*. Being a new subject, it needed no new `QUIZ_VERSION`.
+
+Written questions only: 128 in `shared/quiz/linkml/beginner.ts` to
+`expert.ts` (`schemaBasics`, `schemaWork`, `schemaAdvanced`, `schemaExpert`
+and so on), ids `lm-…`, checked like the Linux ones. Facts are as of
+December 2026: the `linkml` package 1.12 on Python 3.10 or later; the
+validator's plugins (`JsonschemaValidationPlugin` with `closed`,
+`RecommendedSlotsPlugin`); rules and expressions marked experimental;
+dynamic enums materialized with `vskit expand`; the Copier project template
+with `uv` and `just`; `linkml-lint` exiting with 2 on errors and 1 on
+warnings.
+
 ## Capital
 
 The test on Marx's *Capital* (6.32.0), *⚒️ Le Capital* in the home page's
@@ -1579,7 +1598,7 @@ mistakes to review. It then checks:
 - **Calculus:** every generated answer computed again by `server/check-calc.ts` (see [Calculus](#calculus)); every chart inside its window, no two option charts alike.
 - **Google Cloud:** every generated answer computed again by `server/check-gcp.ts` (see [Google Cloud](#google-cloud)), policy lines at most 36 characters; every written Google Cloud question checked like the Linux ones.
 - **Cloudflare:** every generated answer computed again by `server/check-cf.ts` (see [Cloudflare](#cloudflare)), rule lines at most 36 characters; every written Cloudflare question checked like the Linux ones.
-- **GitHub, deployment, Node.js:** every written question checked like the Linux ones (see [GitHub](#github), [Deployment](#deployment), [Node.js and npm](#nodejs-and-npm)).
+- **GitHub, deployment, Node.js, LinkML:** every written question checked like the Linux ones (see [GitHub](#github), [Deployment](#deployment), [Node.js and npm](#nodejs-and-npm), [LinkML](#linkml)).
 - **Rust:** every program shown compiled with `rustc` and run, its output compared with the options; lines at most 36 characters (see [Rust](#rust)); every written Rust question checked like the Linux ones.
 - **SQL:** every generated query run on a real SQLite database, and with `CHECK_SQL_POSTGRES` on PostgreSQL too (see [SQL](#sql)); every written SQL question checked like the Linux ones.
 - **Chemical equations:** every option read back from its TeX, its atoms counted element by element, its coefficients in lowest terms, and the balance unique (see [Balancing equations](#balancing-equations)).

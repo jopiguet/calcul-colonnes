@@ -20,7 +20,7 @@ import { langName, vt } from "./vocab-i18n";
 import { prt } from "./progress-i18n";
 import type { DiscoverActivity } from "./discover/activities";
 import { labName } from "./discover/names";
-import { CALC_TOPICS, CF_TOPICS, GITHUB_TOPICS, DEPLOY_TOPICS, NODE_TOPICS, MARX_TOPICS, CHEMBIO_TOPICS, CHEMISTRY_TOPICS, ECON_TOPICS, LINUX_TOPICS, GCP_TOPICS, REACT_TOPICS, RUST_TOPICS, SQL_TOPICS, TS_TOPICS, type Subject } from "../shared/quiz/types";
+import { CALC_TOPICS, CF_TOPICS, GITHUB_TOPICS, DEPLOY_TOPICS, NODE_TOPICS, LINKML_TOPICS, MARX_TOPICS, CHEMBIO_TOPICS, CHEMISTRY_TOPICS, ECON_TOPICS, LINUX_TOPICS, GCP_TOPICS, REACT_TOPICS, RUST_TOPICS, SQL_TOPICS, TS_TOPICS, type Subject } from "../shared/quiz/types";
 
 const texts = {
   fr: {
@@ -58,6 +58,7 @@ const texts = {
     githubText: "Issues, pull requests, Actions, Dependabot et travail d'équipe, en quatre niveaux",
     deployText: "Pipelines, conteneurs, Terraform, Kubernetes et GitOps, en quatre niveaux",
     nodeText: "Le runtime, les modules, la boucle d'événements, npm et la chaîne d'approvisionnement, en quatre niveaux",
+    linkmlText: "Modéliser des données en YAML, les valider, générer code, SQL et RDF, en quatre niveaux",
     economics: "Économie",
     econText: "Fiscalité, bien-être, assurance sociale, travail : notions et graphiques",
     marxText: "Les trois livres du Capital : valeur, plus-value, accumulation, profit, rente, avec un cours",
@@ -101,6 +102,7 @@ const texts = {
     githubText: "Issues, pull requests, Actions, Dependabot y trabajo en equipo, en cuatro niveles",
     deployText: "Pipelines, contenedores, Terraform, Kubernetes y GitOps, en cuatro niveles",
     nodeText: "El runtime, los módulos, el bucle de eventos, npm y la cadena de suministro, en cuatro niveles",
+    linkmlText: "Modelar datos en YAML, validarlos, generar código, SQL y RDF, en cuatro niveles",
     economics: "Economía",
     econText: "Impuestos, bienestar, seguro social, trabajo: conceptos y gráficos",
     marxText: "Los tres libros de El capital: valor, plusvalor, acumulación, ganancia, renta, con un curso",
@@ -144,6 +146,7 @@ const texts = {
     githubText: "Issues, pull requests, Actions, Dependabot and teamwork, in four levels",
     deployText: "Pipelines, containers, Terraform, Kubernetes and GitOps, in four levels",
     nodeText: "The runtime, modules, the event loop, npm and the supply chain, in four levels",
+    linkmlText: "Model data in YAML, validate it, generate code, SQL and RDF, in four levels",
     economics: "Economics",
     econText: "Taxation, welfare, social insurance, labour: concepts and charts",
     marxText: "The three volumes of Capital: value, surplus value, accumulation, profit, rent, with a course",
@@ -204,7 +207,7 @@ export function activityId(activity: Activity, books: VocabBookInfo[]): string |
     case "columns":
       return "columns";
     case "quiz":
-      return activity.subject === "chemistry" ? "chemistry" : activity.subject === "linux" ? "linux" : activity.subject === "chembio" ? "chembio" : activity.subject === "sql" ? "sql" : activity.subject === "rust" ? "rust" : activity.subject === "ts" ? "ts" : activity.subject === "react" ? "react" : activity.subject === "gcp" ? "gcp" : activity.subject === "cf" ? "cf" : activity.subject === "github" ? "github" : activity.subject === "deploy" ? "deploy" : activity.subject === "node" ? "node" : activity.subject === "marx" ? "marx" : activity.subject === "econ" ? "econ" : activity.subject === "calc" ? "calc" : "quiz";
+      return activity.subject === "chemistry" ? "chemistry" : activity.subject === "linux" ? "linux" : activity.subject === "chembio" ? "chembio" : activity.subject === "sql" ? "sql" : activity.subject === "rust" ? "rust" : activity.subject === "ts" ? "ts" : activity.subject === "react" ? "react" : activity.subject === "gcp" ? "gcp" : activity.subject === "cf" ? "cf" : activity.subject === "github" ? "github" : activity.subject === "deploy" ? "deploy" : activity.subject === "node" ? "node" : activity.subject === "linkml" ? "linkml" : activity.subject === "marx" ? "marx" : activity.subject === "econ" ? "econ" : activity.subject === "calc" ? "calc" : "quiz";
     case "discover":
       return `discover-${activity.activity}`;
     case "vocab": {
@@ -233,7 +236,7 @@ export function activityCatalog(books: VocabBookInfo[], exerciseBooks: ExerciseB
   return [
     { group: ht("maths"), activities: [{ id: "columns", title: qt("modeColumns") }, { id: "quiz", title: qt("modeQuiz") }, { id: "calc", title: qt("modeCalc") }] },
     { group: ht("sciences"), activities: [{ id: "chemistry", title: qt("modeChemistry") }] },
-    { group: ht("computing"), activities: [{ id: "linux", title: qt("modeLinux") }, { id: "sql", title: qt("modeSql") }, { id: "rust", title: qt("modeRust") }, { id: "ts", title: qt("modeTs") }, { id: "react", title: qt("modeReact") }, { id: "gcp", title: qt("modeGcp") }, { id: "cf", title: qt("modeCf") }, { id: "github", title: qt("modeGithub") }, { id: "deploy", title: qt("modeDeploy") }, { id: "node", title: qt("modeNode") }] },
+    { group: ht("computing"), activities: [{ id: "linux", title: qt("modeLinux") }, { id: "sql", title: qt("modeSql") }, { id: "rust", title: qt("modeRust") }, { id: "ts", title: qt("modeTs") }, { id: "react", title: qt("modeReact") }, { id: "gcp", title: qt("modeGcp") }, { id: "cf", title: qt("modeCf") }, { id: "github", title: qt("modeGithub") }, { id: "deploy", title: qt("modeDeploy") }, { id: "node", title: qt("modeNode") }, { id: "linkml", title: qt("modeLinkml") }] },
     { group: ht("economics"), activities: [{ id: "econ", title: qt("modeEcon") }, { id: "marx", title: qt("modeMarx") }] },
     {
       group: ht("languages"),
@@ -361,6 +364,8 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
                       ? "deploy"
                     : (NODE_TOPICS as string[]).includes(topic)
                       ? "node"
+                    : (LINKML_TOPICS as string[]).includes(topic)
+                      ? "linkml"
                     : (MARX_TOPICS as string[]).includes(topic)
                       ? "marx"
                     : (ECON_TOPICS as string[]).includes(topic)
@@ -442,6 +447,7 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
     card("github", qt("modeGithub"), ht("githubText"), reviewStatus(toReview("github")), () => ctx.open({ mode: "quiz", subject: "github" })),
     card("deploy", qt("modeDeploy"), ht("deployText"), reviewStatus(toReview("deploy")), () => ctx.open({ mode: "quiz", subject: "deploy" })),
     card("node", qt("modeNode"), ht("nodeText"), reviewStatus(toReview("node")), () => ctx.open({ mode: "quiz", subject: "node" })),
+    card("linkml", qt("modeLinkml"), ht("linkmlText"), reviewStatus(toReview("linkml")), () => ctx.open({ mode: "quiz", subject: "linkml" })),
   );
   computing.append(shell);
 

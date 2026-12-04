@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.5.0
+
+- **A LinkML course** (`src/courses/linkml/`, French, Spanish, English), *LinkML — a complete course*, in eight parts: the schema and its first commands; classes, slots, inheritance and `slot_usage`; types and enums, static and dynamic; constraints, keys, `any_of` and rules; data, inlining, validation and its plugins, conversion; the generators (JSON Schema, Pydantic, SQL, documentation, diagrams); URIs, mappings and RDF, OWL and SHACL; the project template, the linter, schemasheets, schema-automator, `SchemaView`, versions and linkml-map. Exercises with answers and sources for each part. As of the `linkml` package 1.12.
+- **The 🔗 LinkML test** in *Informatique*: four levels, eight topics in two groups (*Écrire un schéma*, *S'en servir*), 128 written questions (`shared/quiz/linkml/`, ids `lm-…`). A new subject: `QUIZ_VERSION` stays 6. Migration 041 adds the four level ids to the `quiz_results` check (SQLite rebuilds the table, keeping its rows).
+- `check:quiz` checks the LinkML questions; e2e: the course has 11 sections; the test's card, levels and groups; a test on generators and semantics, graded on the server; *Informatique* counts 11 cards.
+
 ## 9.4.0
 
 - **The GitHub course, much expanded** (`src/courses/github/`, French, Spanish, English): ten parts instead of eight, 45 KB instead of 28 KB in English.

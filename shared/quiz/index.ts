@@ -31,6 +31,7 @@ import { cfDns, cfTls, cfCache, cfSecurity, cfWorkers, cfStorage, cfZeroTrust, c
 import { ghRepos, ghIssues, ghPulls, ghTeams, ghProtection, ghActions, ghSecurity, ghSupply, ghApps, ghPlatform } from "./github";
 import { depBasics, depContainers, depStrategies, depOperations, depIac, depTerraform, depKubernetes, depGitops } from "./deploy";
 import { ndRuntime, ndModules, ndAsync, ndApis, ndPackages, ndDeps, ndPublish, ndSecurity } from "./node";
+import { lmSchema, lmClasses, lmTypes, lmConstraints, lmData, lmGenerators, lmSemantics, lmPractice } from "./linkml";
 import { marxCommodity, marxMoney, marxSurplus, marxWorkingDay, marxRelative, marxWages, marxAccumulation, marxPrimitive, marxCirculation, marxReproduction, marxProfit, marxCredit } from "./marx";
 import { rustBasics, rustOwnership, rustTypes, rustErrors, rustCollections, rustConcurrency, rustCargo, rustUnsafe } from "./rust";
 import { sqlSelect, sqlAggregate, sqlJoins, sqlModify, sqlPostgres, sqlSqlite, sqlMysql, sqlPractice } from "./sql";
@@ -205,6 +206,15 @@ const GENERATORS: Record<Topic, Partial<Record<Level, Record<string, Generator>>
   // Version 6: last, so the kinds above keep their order.
   ghApps,
   ghPlatform,
+  // LinkML (9.5.0): a new subject, last like the others.
+  lmSchema,
+  lmClasses,
+  lmTypes,
+  lmConstraints,
+  lmData,
+  lmGenerators,
+  lmSemantics,
+  lmPractice,
 };
 
 /**
@@ -316,6 +326,8 @@ const SAMPLES = [0.37, 0.81, 1.3, 1.9, 2.6];
  *       shared out by difficulty, new Débutant and Expert questions;
  *   6 — GitHub: two new topics, apps you can install (ghApps) and the platform
  *       around the code (ghPlatform), 32 questions.
+ *   (A new subject, such as LinkML in 9.5.0, needs no new version: no saved
+ *   test has its levels.)
  */
 export const QUIZ_VERSION = 6;
 
@@ -501,6 +513,7 @@ export { MARX_QUESTIONS } from "./marx";
 export { GITHUB_QUESTIONS } from "./github";
 export { DEPLOY_QUESTIONS } from "./deploy";
 export { NODE_QUESTIONS } from "./node";
+export { LINKML_QUESTIONS } from "./linkml";
 export { CF_LINE_MAX } from "./cf-output";
 export type { CfModel } from "./cf-model";
 export type { MarxModel } from "./marx-model";

@@ -6,6 +6,7 @@ const subjects = [
   { id: "github", card: "🐙 GitHub", h1: "QCM : GitHub", groups: ["Travailler ensemble", "Automatisation et sécurité", "Outils et plateforme"], beginner: "githubBeginner", expert: "githubExpert" },
   { id: "deploy", card: "🚀 Déploiement", h1: "QCM : systèmes de déploiement", groups: ["Les fondements", "Les outils"], beginner: "deployBeginner", expert: "deployExpert" },
   { id: "node", card: "📦 Node.js et npm", h1: "QCM : Node.js et npm", groups: ["La plateforme Node.js", "npm et l'écosystème"], beginner: "nodeBeginner", expert: "nodeExpert" },
+  { id: "linkml", card: "🔗 LinkML", h1: "QCM : LinkML", groups: ["Écrire un schéma", "S'en servir"], beginner: "linkmlBeginner", expert: "linkmlExpert" },
 ] as const;
 
 for (const s of subjects) {
@@ -81,4 +82,18 @@ test("a Node.js supply-chain test in English, graded on the server", async ({ pa
   expect(body.level).toBe("nodeAdvanced");
   expect(body.topics).toEqual(["ndSecurity"]);
   expect(server.correct).toBe(rebuild(body).correct);
+});
+
+test("a LinkML generators and semantics test, graded on the server", async ({ page }) => {
+  await newPlayer(page, "Sierra");
+  await openActivity(page, "linkml");
+  await page.click("text=Expert");
+  await chooseTopics(page, ["Générateurs", "URI, mappings, RDF"]);
+  await page.locator(".count button").first().click();
+  await page.click("text=Commencer le test");
+  const { body, server } = await takeQuiz(page, () => 1);
+  expect(body.level).toBe("linkmlExpert");
+  expect(body.topics).toEqual(["lmGenerators", "lmSemantics"]);
+  expect(server.correct).toBe(rebuild(body).correct);
+  await expect(page.locator("#quiz-status")).toHaveText("✓ Résultat enregistré");
 });

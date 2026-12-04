@@ -23,6 +23,12 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "9.5.0",
+    fr: ["🔗 Nouveau : un cours complet sur LinkML (décrire des données en YAML, les valider, en générer code, SQL et RDF) et son QCM, 128 questions en quatre niveaux, dans « Informatique »."],
+    es: ["🔗 Novedad: un curso completo sobre LinkML (describir datos en YAML, validarlos, generar a partir de ellos código, SQL y RDF) y su test, 128 preguntas en cuatro niveles, en «Informática»."],
+    en: ["🔗 New: a complete LinkML course (describing data in YAML, validating it, generating code, SQL and RDF from it) and its test, 128 questions over four levels, under \"Computing\"."],
+  },
+  {
     version: "9.4.0",
     fr: [
       "🐙 Le cours GitHub s'agrandit : dix parties, dont « Les applications à installer » (GitHub Desktop, la CLI, GitHub Mobile, les GitHub Apps) et « Autour du code » (Pages, Packages, Codespaces, Copilot), et des sections nouvelles ou mises à jour dans les autres parties.",
