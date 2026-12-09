@@ -27,6 +27,8 @@ import type { ReadingMode, UserPrefs, VocabRelated, VocabWord } from "../shared/
 import { infoLabel, langName, readingLanguage, vt, type VocabKey } from "./vocab-i18n";
 import type { EntryInfo } from "../shared/vocab/format";
 import { statsView } from "./vocab-stats";
+import { renderTex } from "./tex";
+import { FORMULA_LANG } from "../shared/vocab/formula";
 
 // ------------------------------------------------------------ preferences
 
@@ -130,7 +132,7 @@ interface Session {
   result: (VocabAnswerResult & { given: string }) | null;
   right: number;
   answered: number;
-  missed: Map<string, { prompt: string; expected: string }>;
+  missed: Map<string, { prompt: string; expected: string; promptTex?: boolean; expectedTex?: boolean }>;
   saveFailed: boolean;
 }
 
@@ -166,7 +168,7 @@ export interface VocabContext {
 export function shelvesOf(books: VocabBookInfo[]): Shelf[] {
   const byLang = new Map<string, VocabBookInfo[]>();
   for (const book of books) {
-    if (book.kind === "characters" || book.kind === "sounds") continue;
+    if (book.kind === "characters" || book.kind === "sounds" || book.kind === "formulas") continue;
     byLang.set(book.term, [...(byLang.get(book.term) ?? []), book]);
   }
   return [...byLang].filter(([, list]) => list.length > 1).map(([lang, list]) => ({ lang, books: list }));
@@ -212,7 +214,9 @@ export const soundsCredit = (book: VocabBookInfo): string =>
   /xeno-canto/i.test(book.credit ?? "") ? vt("soundsCreditShort") : book.slug.startsWith("notes-") ? vt(book.slug === "notes-ear" ? "notesEarLine" : "notesStaffLine") : (book.credit ?? "");
 
 export const bookTitle = (book: VocabBookInfo): string =>
-  book.kind === "sounds"
+  book.kind === "formulas"
+    ? book.slug === "physics-formulas" ? vt("formulasTitle") : book.title
+    : book.kind === "sounds"
     ? SOUND_BOOKS[book.slug] ? vt(SOUND_BOOKS[book.slug]!) : vt("soundsTitle", { name: book.title })
     : book.kind === "characters"
     ? book.term === "ja" ? vt("charactersTitle") : vt("lettersTitle", { lang: langName(book.term) })
@@ -220,7 +224,7 @@ export const bookTitle = (book: VocabBookInfo): string =>
 
 /** "12 mots", or "12 caractères" in the Characters book. */
 const countOf = (book: VocabBookInfo, count: number): string =>
-  vt(book.kind === "characters" ? "characters" : book.kind === "sounds" ? "recordings" : "words", { count });
+  vt(book.kind === "characters" ? "characters" : book.kind === "sounds" ? "recordings" : book.kind === "formulas" ? "formulas" : "words", { count });
 
 /** The recording of the card on screen: kept across the card's redraws, stopped when another card or page comes. */
 let birdAudio: { key: string; audio: HTMLAudioElement } | null = null;
@@ -344,6 +348,15 @@ async function start(ctx: VocabContext, target: Target): Promise<void> {
 // ------------------------------------------------------------ home screen
 
 /** Lesson and section titles: in the language studied, the other below when the book has it. */
+/** A formula book's lesson and section titles in the interface's language: "Motion", with "Mouvement · Movimiento". */
+function localTitle<T extends { title: string; subtitle: string }>(book: VocabBookInfo, item: T): T {
+  if (book.kind !== "formulas") return item;
+  const [fr, es] = item.subtitle.split(" · ");
+  const lang = currentLang();
+  const title = lang === "fr" ? fr : lang === "es" ? es : item.title;
+  return title ? { ...item, title, subtitle: "" } : item;
+}
+
 function titleBlock(title: string, subtitle: string, cls: string): HTMLElement {
   const block = el("span", cls);
   const main = el("span", `${cls}-es`, title);
@@ -507,7 +520,7 @@ async function homeView(ctx: VocabContext): Promise<HTMLElement> {
 
   // Lessons, one open at a time.
   const list = el("div", "vocab-lessons");
-  for (const lesson of lessons) {
+  for (const lesson of lessons.map((l) => ({ ...localTitle(book, l), sections: l.sections.map((x) => localTitle(book, x)) }))) {
     const sum = { new: 0, learning: 0, known: 0, mastered: 0, due: 0 };
     for (const s of lesson.sections) {
       const p = progress.sections[s.id];
@@ -706,6 +719,7 @@ function wordRow(ctx: VocabContext, word: VocabWord): HTMLElement {
   row.dataset.entry = String(word.id);
   const text = el("div", "vocab-word-text");
   const term = el("span", "vocab-word-term", word.term);
+  if (ctx.book?.kind === "formulas") renderTex(term, word.term, false);
   term.lang = ctx.book?.term ?? "";
   term.dir = "auto";
   text.append(term);
@@ -741,7 +755,8 @@ function wordRow(ctx: VocabContext, word: VocabWord): HTMLElement {
 
 async function wordsView(ctx: VocabContext, lessonId: number): Promise<HTMLElement> {
   const book = ctx.book!;
-  const data = await vocab.lessonWords(ctx.user.id, lessonId, currentLang());
+  const raw = await vocab.lessonWords(ctx.user.id, lessonId, currentLang());
+  const data = { ...raw, lesson: localTitle(book, raw.lesson), sections: raw.sections.map((x) => localTitle(book, x)) };
   const wrap = el("section", "sheet vocab-words-page");
   const back = (): void => {
     wordsOf = null;
@@ -810,6 +825,9 @@ function installCardKeys(): void {
 }
 
 /** Letters missing from most keyboards outside the country, per language answered. */
+/** Formula answers: the symbols a keyboard lacks; each is read like its LaTeX (λ as \\lambda, ² as ^2, ₀ as _0). */
+const FORMULA_KEYS = ["λ", "μ", "ε", "ω", "θ", "ρ", "σ", "τ", "φ", "π", "Δ", "∂", "∇", "√", "ħ", "·", "×", "²", "³", "⁻¹", "₀"];
+
 const LETTERS: Record<string, string[]> = {
   es: ["á", "é", "í", "ó", "ú", "ü", "ñ", "¿", "¡"],
   de: ["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"],
@@ -968,6 +986,7 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
           : card.direction === "recall" ? (letters ? "askLetter" : card.script === "kana" ? "askKana" : "askKanji")
           : card.script === "kana" ? "askSound" : "askMeaning",
       )
+    : card.formula ? vt(recognise ? "askFormulaName" : card.formula === "constant" ? "askConstant" : "askEquation")
     : recognise ? vt("askMeaning") : card.promptLang === card.answerLang ? vt("askWord") : vt("askIn", { lang: langName(card.answerLang) });
   // Picture dictionary: the picture with the meaning asked, and after the answer
   // when the word was shown (before, it would give the meaning away). Alone, if
@@ -985,8 +1004,21 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
   const prompt = el("p", glyphShown ? "vocab-prompt vocab-glyph" : "vocab-prompt", card.prompt);
   prompt.lang = card.promptLang;
   prompt.dir = "auto";
+  // A formula: drawn by KaTeX; asked back, the constant with a box for its value, or the equation's symbols.
+  if (card.promptLang === FORMULA_LANG) {
+    prompt.className = "vocab-prompt vocab-formula";
+    renderTex(prompt, card.prompt, true);
+  }
   // A recording: its scientific name comes with the answer (before, it would give the bird away).
   if (!alone && (!heard || s.result)) question.append(prompt);
+  if (card.hint) {
+    const hint = el("div", "vocab-formula-hint");
+    if (card.formula === "equation") hint.append(el("span", "vocab-formula-hint-label", vt("formulaSymbols")));
+    const tex = el("span", "vocab-formula-hint-tex");
+    renderTex(tex, card.hint, card.formula === "constant");
+    hint.append(tex);
+    question.append(hint);
+  }
   // The reading: with the question, once answered, or never, as the player chose.
   const reads = readingMode(ctx.user, cardBook(ctx, card));
   const showReading = reads === "always" || (reads === "after" && s.result !== null);
@@ -1021,7 +1053,12 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
       if (result.correct) s.right++;
       else {
         const key = `${card.entryId}:${card.direction}`;
-        s.missed.set(key, { prompt: card.prompt, expected: card.direction === "recall" && result.reading && reads !== "never" ? `${result.expected} (${result.reading})` : result.expected });
+        s.missed.set(key, {
+          prompt: card.prompt,
+          expected: card.direction === "recall" && result.reading && reads !== "never" ? `${result.expected} (${result.reading})` : result.expected,
+          promptTex: card.promptLang === FORMULA_LANG,
+          expectedTex: card.answerLang === FORMULA_LANG,
+        });
         // Asked again at the end, once: the box has gone back to 1.
         if (!s.retried.has(key)) {
           s.retried.add(key);
@@ -1057,6 +1094,7 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
     (card.options ?? []).forEach((option, i) => {
       const b = button(glyphChosen ? "choice is-glyph" : "choice", "", () => void submit(option));
       const text = el("span", "choice-text", option);
+      if (answerLang === FORMULA_LANG) renderTex(text, option, false);
       text.lang = answerLang;
       text.dir = "auto";
       const reading = card.optionReadings?.[i];
@@ -1081,7 +1119,8 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
       el(
         "span",
         "field-label",
-        card.direction === "read" ? vt("answerReading")
+        answerLang === FORMULA_LANG ? vt(card.formula === "constant" ? "answerConstant" : "answerEquation")
+          : card.direction === "read" ? vt("answerReading")
           : card.script === "kana" ? vt(card.promptLang === "ja" ? "answerSound" : "answerSoundLatin")
           : answerLang === "ja" ? vt("answerJa")
           : answerLang === "ar" ? vt("answerAr")
@@ -1103,8 +1142,20 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
     }
     label.append(input);
     form.append(label);
+    // A formula typed: drawn as it is typed, so a missing brace shows before it is checked.
+    if (answerLang === FORMULA_LANG) {
+      const preview = el("div", "vocab-formula-preview");
+      preview.setAttribute("aria-hidden", "true");
+      const draw = (): void => {
+        if (input.value.trim()) renderTex(preview, input.value, true);
+        else preview.textContent = "";
+      };
+      input.addEventListener("input", draw);
+      draw();
+      form.append(preview);
+    }
     // The language's own letters, then those of its book's answers that a keyboard lacks (ł, š, ḥ, ʿ…).
-    const own = LETTERS[answerLang] ?? [];
+    const own = answerLang === FORMULA_LANG ? FORMULA_KEYS : (LETTERS[answerLang] ?? []);
     const letterKeys = [...own, ...(card.letters ?? []).filter((l) => !own.includes(l))];
     if (letterKeys.length && !s.result) {
       const letters = el("div", "vocab-letters");
@@ -1138,6 +1189,13 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
     feedback.className = `vocab-feedback ${COUNTS_AS_RIGHT.has(r.verdict) ? "good" : "bad"}`;
     const line = el("span", "vocab-verdict", r.verdict === "right" ? vt("right") : verdictText(r.verdict, r.expected));
     feedback.append(line);
+    // A formula: the expected one drawn, whether the answer was right or not (another form may have been typed).
+    if (answerLang === FORMULA_LANG) {
+      line.textContent = r.verdict === "right" ? vt("right") : vt("formulaWrong");
+      const tex = el("span", "vocab-formula-answer");
+      renderTex(tex, r.expected, true);
+      feedback.append(tex);
+    }
     // Japanese: the word as printed and how it reads, whatever was typed.
     if (card.direction === "recall" && r.reading && reads !== "never") {
       const reading = el("span", "vocab-verdict-reading", r.verdict === "right" ? `${r.expected} · ${r.reading}` : r.reading);
@@ -1149,7 +1207,7 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
     // A kanji: its meaning and readings, whichever way it was asked.
     if (r.readings) feedback.append(kanjiFacts(r.meaning ?? "", r.readings, card.direction));
     if (r.info) feedback.append(infoFacts(r.info));
-    if (r.note) feedback.append(el("span", "vocab-note", vt(heard ? "recordingCredit" : card.script ? "exampleWords" : "example", { note: r.note })));
+    if (r.note && !card.formula) feedback.append(el("span", "vocab-note", vt(heard ? "recordingCredit" : card.script ? "exampleWords" : "example", { note: r.note })));
     // A course's letter card: the letter said, once answered (before, it would give the sound away).
     const course = /^course-(.+)-letters$/.exec(ctx.book?.slug ?? "")?.[1];
     if (course && card.script) {
@@ -1272,6 +1330,8 @@ function doneView(ctx: VocabContext, s: Session): HTMLElement {
         const item = el("li");
         const prompt = el("span", "vocab-missed-prompt", m.prompt);
         const answer = el("span", "vocab-missed-answer", m.expected);
+        if (m.promptTex) renderTex(prompt, m.prompt, false);
+        if (m.expectedTex) renderTex(answer, m.expected, false);
         prompt.dir = answer.dir = "auto";
         item.append(prompt, answer);
         list.append(item);

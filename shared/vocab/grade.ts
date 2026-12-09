@@ -60,17 +60,18 @@
  */
 
 import { hasKana, kanaToRomaji } from "./kana";
+import { gradeFormula } from "./formula";
 import { aramaicKey, bulgarianKey, elamiteKey, georgianKey, inuktitutKey, malayalamKey, runicKey, tibetanKey } from "../lessons/grade";
 
 export type Verdict = "right" | "accent" | "typo" | "article" | "wrong";
-export type AnswerLang = "en" | "fr" | "es" | "de" | "ja" | "ar" | "pt" | "sw" | "zh" | "sux" | "egy" | "ml" | "iu" | "bo" | "gem" | "elx" | "arc" | "bg" | "ka";
+export type AnswerLang = "zxx" | "en" | "fr" | "es" | "de" | "ja" | "ar" | "pt" | "sw" | "zh" | "sux" | "egy" | "ml" | "iu" | "bo" | "gem" | "elx" | "arc" | "bg" | "ka";
 
 /** Languages written in their own script and also answered by their reading (as Arabic). */
 export const SCRIPT_LANGS: ReadonlySet<string> = new Set(["ja", "ar", "zh", "sux", "egy", "ml", "iu", "bo", "gem", "elx", "arc", "bg", "ka"]);
 
 /** The grading rules for a book language: those it has, else English (plain text). */
 export function answerLangOf(code: string): AnswerLang {
-  const known: readonly string[] = ["en", "fr", "es", "de", "ja", "ar", "pt", "sw", "zh", "sux", "egy", "ml", "iu", "bo", "gem", "elx", "arc", "bg", "ka"];
+  const known: readonly string[] = ["zxx", "en", "fr", "es", "de", "ja", "ar", "pt", "sw", "zh", "sux", "egy", "ml", "iu", "bo", "gem", "elx", "arc", "bg", "ka"];
   return (known.includes(code) ? code : "en") as AnswerLang;
 }
 
@@ -98,6 +99,7 @@ const ARTICLES: Record<AnswerLang, string[]> = {
   arc: [],
   bg: [],
   ka: [],
+  zxx: [],
 };
 
 /** Text as shown: book typography cleaned, "..." for an open end. */
@@ -489,6 +491,8 @@ function gradeScript(given: string, expected: string, reading: string, lang: Ans
  * Japanese term: rōmaji is accepted for it.
  */
 export function grade(given: string, expected: string, lang: AnswerLang, reading = ""): Verdict {
+  // A formula book: a constant's value to three significant digits, or the same equation (shared/vocab/formula.ts).
+  if (lang === "zxx") return gradeFormula(given, expected) ? "right" : "wrong";
   if (lang === "ja") return gradeJapanese(given, expected, reading);
   if (lang === "ar") return gradeArabic(given, expected, reading);
   if (lang === "zh" || lang === "sux" || lang === "egy") return gradeScript(given, expected, reading, lang);

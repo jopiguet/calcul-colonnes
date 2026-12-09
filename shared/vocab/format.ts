@@ -35,6 +35,11 @@
  * "translations"; "group" is "song" or "call" (a call comes once the song of
  * the same bird is known); "note" credits the recording (recordist, licence).
  *
+ * kind "formulas": physical constants and equations (docs/formulas.md). The
+ * term is LaTeX, "G = 6.67430\\times10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}" for a
+ * constant, an equation otherwise; its language "zxx"; the meaning its name, with
+ * "translations"; "note" lists an equation's symbols, shown with the question.
+ *
  * Format 3 adds, on an entry, "type" ("sign", "noun"), "gender", "genitive",
  * "principal_parts", "forms", "readings" as a list ([{"value": "an",
  * "language": "sux"}], every one an answer) and "functions" (["logogram",
@@ -113,7 +118,7 @@ export const AUDIO_PATH = /^(?![/\\])(?!.*(?:^|[/\\])\.\.(?:[/\\]|$))[^\0:]{1,30
 export const TRANSLATION_LANGS = ["fr", "es", "en"] as const;
 export type TranslationLang = (typeof TRANSLATION_LANGS)[number];
 
-export type BookKind = "translation" | "definition" | "characters" | "sounds";
+export type BookKind = "translation" | "definition" | "characters" | "sounds" | "formulas";
 
 export interface VocabFileBook {
   /** Stable identifier: importing a file with the same id updates that book. */
@@ -157,8 +162,8 @@ function book(raw: unknown): VocabFileBook {
   const title = text(b.title, 200);
   if (!id || !/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error('book: "id" must be lower-case letters, digits and "-"');
   if (!title) throw new Error('book: "title" is required');
-  if (b.kind !== "translation" && b.kind !== "definition" && b.kind !== "characters" && b.kind !== "sounds") {
-    throw new Error('book: "kind" must be "translation", "definition", "characters" or "sounds"');
+  if (b.kind !== "translation" && b.kind !== "definition" && b.kind !== "characters" && b.kind !== "sounds" && b.kind !== "formulas") {
+    throw new Error('book: "kind" must be "translation", "definition", "characters", "sounds" or "formulas"');
   }
   if (typeof b.term !== "string" || !LANG.test(b.term) || typeof b.meaning !== "string" || !LANG.test(b.meaning)) {
     throw new Error('book: "term" and "meaning" must be language codes ("es", "en")');

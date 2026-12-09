@@ -30,6 +30,7 @@ const texts = {
     characters: "Caractères",
     sounds: "Sons",
     soundsNotStarted: "{count} enregistrements à découvrir",
+    formulasNotStarted: "{count} formules à découvrir",
     oneSoundDue: "1 son à revoir",
     soundsDue: "{count} sons à revoir",
     columnsText: "Les quatre opérations posées, des unités vers la gauche.",
@@ -74,6 +75,7 @@ const texts = {
     characters: "Caracteres",
     sounds: "Sonidos",
     soundsNotStarted: "{count} grabaciones por descubrir",
+    formulasNotStarted: "{count} fórmulas por descubrir",
     oneSoundDue: "1 sonido por repasar",
     soundsDue: "{count} sonidos por repasar",
     columnsText: "Las cuatro operaciones en columnas, de las unidades hacia la izquierda.",
@@ -118,6 +120,7 @@ const texts = {
     characters: "Characters",
     sounds: "Sounds",
     soundsNotStarted: "{count} recordings to discover",
+    formulasNotStarted: "{count} formulas to discover",
     oneSoundDue: "1 sound to review",
     soundsDue: "{count} sounds to review",
     columnsText: "The four operations in columns, from the units leftwards.",
@@ -235,12 +238,12 @@ function courseLabel(book: VocabBookInfo, courses: CourseInfo[], before = ""): s
 export function activityCatalog(books: VocabBookInfo[], exerciseBooks: ExerciseBookInfo[] = [], courses: CourseInfo[] = []): { group: string; activities: { id: string; title: string }[] }[] {
   return [
     { group: ht("maths"), activities: [{ id: "columns", title: qt("modeColumns") }, { id: "quiz", title: qt("modeQuiz") }, { id: "calc", title: qt("modeCalc") }] },
-    { group: ht("sciences"), activities: [{ id: "chemistry", title: qt("modeChemistry") }] },
+    { group: ht("sciences"), activities: [{ id: "chemistry", title: qt("modeChemistry") }, ...books.filter((b) => b.kind === "formulas").map((b) => ({ id: `vocab-${b.slug}`, title: `📐 ${bookTitle(b)}` }))] },
     { group: ht("computing"), activities: [{ id: "linux", title: qt("modeLinux") }, { id: "sql", title: qt("modeSql") }, { id: "rust", title: qt("modeRust") }, { id: "ts", title: qt("modeTs") }, { id: "react", title: qt("modeReact") }, { id: "gcp", title: qt("modeGcp") }, { id: "cf", title: qt("modeCf") }, { id: "github", title: qt("modeGithub") }, { id: "deploy", title: qt("modeDeploy") }, { id: "node", title: qt("modeNode") }, { id: "linkml", title: qt("modeLinkml") }] },
     { group: ht("economics"), activities: [{ id: "econ", title: qt("modeEcon") }, { id: "marx", title: qt("modeMarx") }] },
     {
       group: ht("languages"),
-      activities: books.filter((b) => b.kind !== "characters" && b.kind !== "sounds").map((b) => ({ id: `vocab-${b.slug}`, title: `💬 ${bookTitle(b)}${courseLabel(b, courses, " · ")}` })),
+      activities: books.filter((b) => b.kind !== "characters" && b.kind !== "sounds" && b.kind !== "formulas").map((b) => ({ id: `vocab-${b.slug}`, title: `💬 ${bookTitle(b)}${courseLabel(b, courses, " · ")}` })),
     },
     {
       group: ht("characters"),
@@ -482,7 +485,7 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
   const grouped = new Map(shelvesOf(shown).filter((s) => !shelfApart(s.lang)).map((s) => [s.lang, s]));
   const placed = new Set<string>();
   for (const book of ownBooks) {
-    const together = book.kind !== "characters" && book.kind !== "sounds" && !hiddenBooks.has(`vocab-${book.slug}`) ? grouped.get(book.term) : undefined;
+    const together = book.kind !== "characters" && book.kind !== "sounds" && book.kind !== "formulas" && !hiddenBooks.has(`vocab-${book.slug}`) ? grouped.get(book.term) : undefined;
     if (together) {
       if (placed.has(together.lang)) continue;
       placed.add(together.lang);
@@ -502,6 +505,17 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
     }
     const mine = progress?.books[book.id];
     const signs = book.kind === "characters";
+    // The formula book: with the sciences (docs/formulas.md).
+    if (book.kind === "formulas") {
+      const status =
+        mine && mine.due > 0
+          ? { text: mine.due === 1 ? ht("oneCardDue") : ht("cardsDue", { count: mine.due }), waiting: true }
+          : mine && mine.started > 0
+            ? { text: ht("upToDate"), waiting: false }
+            : { text: ht("formulasNotStarted", { count: book.entries }), waiting: false };
+      labs.append(card(`vocab-${book.slug}`, `📐 ${bookTitle(book)}`, vt("formulasLine"), status, () => ctx.open({ mode: "vocab", book: book.id })));
+      continue;
+    }
     if (book.kind === "sounds") {
       const heard =
         mine && mine.due > 0
@@ -526,7 +540,7 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
       ),
     );
   }
-  if (!ownBooks.some((b) => b.kind !== "characters" && b.kind !== "sounds")) shelf.append(el("p", "empty small", ht("noBooks")));
+  if (!ownBooks.some((b) => b.kind !== "characters" && b.kind !== "sounds" && b.kind !== "formulas")) shelf.append(el("p", "empty small", ht("noBooks")));
   languages.append(shelf);
   characters.append(signGrid);
   soundGroup.append(soundGrid);

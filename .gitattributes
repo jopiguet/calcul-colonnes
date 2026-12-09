@@ -1,0 +1,9 @@
+# Immutable source captures: binary formats are stored with Git LFS.
+# Small text captures (JSON-stat chunks, manifests, READMEs) stay in plain Git so
+# they remain diffable and reviewable.
+data/raw/**/*.xlsx filter=lfs diff=lfs merge=lfs -text
+data/raw/**/*.pdf  filter=lfs diff=lfs merge=lfs -text
+data/raw/**/*.zip  filter=lfs diff=lfs merge=lfs -text
+
+# Compressed curated tables are binary for Git purposes (plain Git, not LFS).
+*.csv.gz binary
