@@ -18,6 +18,7 @@ import { acceptedForms, display, normalise, writable } from "./grade";
 import { NEW_PER_SESSION, RECALL_AFTER, askMode, type CardState, type Direction, type ModePreference } from "./schedule";
 import type { BookKind, EntryInfo, TranslationLang } from "./format";
 import type { VocabCard } from "../types";
+import { constantTerm, constantVariants, maskConstant } from "./formula";
 
 export interface SessionEntry {
   id: number;
@@ -104,6 +105,8 @@ export function sides(entry: SessionEntry, direction: Direction): { prompt: stri
  * readings, in kana or rōmaji.
  */
 export function canWrite(entry: SessionEntry, direction: Direction): boolean {
+  // A formula: its value or its equation is always typed; its name, when short.
+  if (entry.book.kind === "formulas") return direction === "recall" || writable(entry.meaning, entry.book.meaningLang);
   if (direction === "recognise" && entry.book.kind === "definition") return false;
   if (entry.book.kind === "characters") return direction === "read" || writable(entry.meaning) && direction === "recognise";
   const { answer, lang } = sides(entry, direction);
@@ -127,6 +130,8 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  * answer or like another option.
  */
 export function distractors(entry: SessionEntry, direction: Direction, pool: SessionEntry[], random: () => number): string[] {
+  // A constant's value: the same constant with one digit, or its power of ten, changed (another constant's symbol would give it away).
+  if (entry.book.kind === "formulas" && direction === "recall" && constantTerm(entry.term)) return constantVariants(entry.term, random);
   const { answer, prompt } = sides(entry, direction);
   // Another entry with the same prompt would be a second right answer
   // ("large": macro, magn): never offered as a wrong option.
@@ -173,6 +178,13 @@ export function distractors(entry: SessionEntry, direction: Direction, pool: Ses
     }
   }
   return chosen;
+}
+
+/** A formula card: what it asks, and with a recall the constant boxed or the equation's symbols. */
+function formulaFields(entry: SessionEntry, direction: Direction): Pick<VocabCard, "formula" | "hint"> {
+  const constant = constantTerm(entry.term) !== null;
+  const hint = direction !== "recall" ? "" : constant ? maskConstant(entry.term) : entry.note;
+  return { formula: constant ? "constant" : "equation", ...(hint ? { hint } : {}) };
 }
 
 export interface SessionRequest {
@@ -295,6 +307,7 @@ export function buildSession(req: SessionRequest): VocabCard[] {
       // The picture says which word without its caption: its own, or a numbered part of a diagram.
       ...(entry.image && direction === "recall" && (entry.part || entry.imageUses === 1) ? { pictureAlone: true } : {}),
       ...(entry.audio ? { audio: entry.audio } : {}),
+      ...(entry.book.kind === "formulas" ? formulaFields(entry, direction) : {}),
     };
     if (mode === "choice") {
       card.options = shuffle([display(answer), ...distractors(entry, direction, req.pool, req.random)], req.random);

@@ -160,7 +160,7 @@ home page: **Que fait-on, Léa ?**
 | Langues | 💬 one per vocabulary book: *Vocabulaire espagnol*, *Vocabulaire anglais*…; 📚 one per language with several books (*Vocabulaire allemand*: Collins, Lernwortschatz, Nietzsche) | Words due today, *À jour*, or the book's number of words if not started |
 | Caractères | ✍️ one per book of characters: *Kanji et kana*, and each script course's letters or signs (Grec, Runes, Élamite linéaire…) | Cards due today, *À jour*, or the book's number of characters if not started |
 | Exercices des livres | ✏️ one per workbook (*Grammar in Use*, *Vocabulary Advanced*…) | Exercises corrected and score, or the book's number of exercises |
-| Sciences | ⚗️ Chimie physique | Kinds of question to review, counted apart from the QCM |
+| Sciences | ⚗️ Chimie physique, 📐 Physique : constantes et équations | Kinds of question to review, counted apart from the QCM; for the formulas, cards due or *199 formules à découvrir* |
 | Informatique | 🐧 Linux, 🗄️ SQL, 🦀 Rust, 🔷 TypeScript, ⚛️ React, ☁️ Google Cloud, 🔶 Cloudflare, 🐙 GitHub, 🚀 Déploiement, 📦 Node.js et npm, 🔗 LinkML | Kinds of question to review, for each |
 | Économie | 🏛️ Économie publique, ⚒️ Le Capital | Kinds of question to review, for each |
 | Découvrir | 🎲 Le labo des probabilités, 🪙 Pile ou face, 🧩 Grilles logiques | |
@@ -376,6 +376,22 @@ The buttons:
 
 The result is saved by the server, which recomputes the mark itself. If the
 server cannot be reached, the page says *Résultat non enregistré*.
+
+## Physics formulas
+
+Book **📐 Physique : constantes et équations** (*Física: constantes y ecuaciones*, *Physics: constants and
+equations*), in the *Sciences* group, for every account: 50 physical constants (CODATA 2022) and 149 equations
+of mechanics, heat and waves, electricity and magnetism, modern physics and geometry, named in your language.
+It works as a vocabulary book (sessions, boxes, statistics, *Passer ce mot*):
+
+- First the constant or the equation is shown; *Qu'est-ce que c'est ?*: its name.
+- Then the name is shown. A constant: *Sa valeur, à trois chiffres significatifs*, with its symbol and unit;
+  `6.67e-11`, `6,67·10⁻¹¹` and `6.67\times10^{-11}` are all right for *G*, `6.7e-11` is not. An equation:
+  *Écris l'équation*, with its symbols; in LaTeX (`E_k = \frac{1}{2}mv^2`) or on a plain keyboard
+  (`E_k = 1/2 m v^2`), in any equivalent form (`a = F/m` for *F = ma*). What is typed is drawn under the field.
+- Buttons add the symbols a keyboard lacks (λ, μ, Δ, ∂, ∇, √, ħ, ², ₀…).
+
+See [Formulas](formulas.md) for every way of writing that is understood and how an equation is graded.
 
 ## Physical chemistry
 

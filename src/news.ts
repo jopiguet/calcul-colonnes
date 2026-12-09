@@ -23,6 +23,12 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "9.6.0",
+    fr: ["📐 Nouveau, dans « Sciences » : 50 constantes physiques à connaître à trois chiffres et 149 équations à écrire en LaTeX ou au clavier (F = ma), sous n'importe quelle forme équivalente."],
+    es: ["📐 Novedad, en «Ciencias»: 50 constantes físicas para saber con tres cifras y 149 ecuaciones para escribir en LaTeX o con el teclado (F = ma), en cualquier forma equivalente."],
+    en: ["📐 New, under \"Sciences\": 50 physical constants to know to three digits and 149 equations to write in LaTeX or from the keyboard (F = ma), in any equivalent form."],
+  },
+  {
     version: "9.5.0",
     fr: ["🔗 Nouveau : un cours complet sur LinkML (décrire des données en YAML, les valider, en générer code, SQL et RDF) et son QCM, 128 questions en quatre niveaux, dans « Informatique »."],
     es: ["🔗 Novedad: un curso completo sobre LinkML (describir datos en YAML, validarlos, generar a partir de ellos código, SQL y RDF) y su test, 128 preguntas en cuatro niveles, en «Informática»."],

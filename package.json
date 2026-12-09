@@ -1,7 +1,7 @@
 {
   "name": "calcul-colonnes",
   "private": true,
-  "version": "9.5.0",
+  "version": "9.6.0",
   "type": "module",
   "engines": {
     "node": ">=20.12"
@@ -11,7 +11,7 @@
     "dev:api": "tsx watch server/index.ts",
     "dev:web": "vite",
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.server.json && tsc -p tsconfig.tests.json && vite build",
-    "build:server": "rm -rf dist-server && esbuild server/index.ts --bundle --splitting --platform=node --format=esm --target=node22 --packages=external --outdir=dist-server && cp -r server/migrations dist-server/migrations && mkdir -p dist-server/content && cp -r content/courses dist-server/content/courses && cp -r content/notes dist-server/content/notes",
+    "build:server": "rm -rf dist-server && esbuild server/index.ts --bundle --splitting --platform=node --format=esm --target=node22 --packages=external --outdir=dist-server && cp -r server/migrations dist-server/migrations && mkdir -p dist-server/content && cp -r content/courses dist-server/content/courses && cp -r content/notes dist-server/content/notes && cp -r content/formulas dist-server/content/formulas",
     "start": "tsx server/index.ts",
     "maintenance": "tsx server/index.ts maintenance",
     "db:copy-to-postgres": "tsx server/copy-to-postgres.ts",
@@ -39,8 +39,10 @@
     "sounds:build": "tsx server/sounds-build.ts",
     "birds:fetch": "tsx server/birds-fetch.ts",
     "notes:build": "tsx server/notes-build.ts",
+    "formulas:build": "tsx server/formulas-build.ts",
     "check:birds": "tsx server/check-birds.ts",
     "check:notes": "tsx server/check-notes.ts",
+    "check:formulas": "tsx server/check-formulas.ts",
     "check:sounds": "tsx server/sounds-build.ts --check"
   },
   "devDependencies": {

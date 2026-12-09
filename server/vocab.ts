@@ -76,7 +76,7 @@ export interface VocabExport {
 }
 
 const bookKind = (value: unknown): BookKind =>
-  value === "definition" || value === "characters" || value === "sounds" ? value : "translation";
+  value === "definition" || value === "characters" || value === "sounds" || value === "formulas" ? value : "translation";
 
 /** The translations column: JSON {"fr": "…"}; anything else reads as none. */
 function translationsOf(value: unknown): SessionEntry["translations"] {

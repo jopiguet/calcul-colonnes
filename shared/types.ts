@@ -239,6 +239,10 @@ export interface VocabCard {
   audio?: string;
   /** A typed answer: the letters its book's answers use that a usual keyboard lacks (ł, š, ḥ, ʿ…), as buttons. */
   letters?: string[];
+  /** Formula book: a constant's value or an equation (docs/formulas.md). */
+  formula?: "constant" | "equation";
+  /** Formula book, recall: the constant with a box for its value, or the equation's symbols (LaTeX). */
+  hint?: string;
 }
 
 export interface VocabSectionInfo {
@@ -261,7 +265,7 @@ export interface VocabBookInfo {
   id: number;
   slug: string;
   title: string;
-  kind: "translation" | "definition" | "characters" | "sounds";
+  kind: "translation" | "definition" | "characters" | "sounds" | "formulas";
   /** Language studied, and language of the meanings ("es", "en"). */
   term: string;
   meaning: string;

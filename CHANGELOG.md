@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.6.0
+
+- **Physics: constants and equations** (`content/formulas/physics.json`, docs/formulas.md), a book in *Sciences* for every account: 50 constants (CODATA 2022, IAU nominal values) and 149 equations (mechanics, fluids, thermodynamics, waves, optics, electricity, magnetism, Maxwell's equations, relativity, quanta, nuclei, geometry), named in French, Spanish and English. It runs on the vocabulary engine, both ways: the constant or equation drawn by KaTeX, its name asked; then the name, the value or the equation asked.
+- **A constant's value** is right at three significant digits or more, written as `6.67e-11`, `6,67·10⁻¹¹`, `6.67*10^(-11)` or `6.67\times10^{-11}`, with or without its symbol and unit; two digits are not enough. In multiple choice, its wrong options are the same constant with a digit or its power of ten changed.
+- **An equation** is typed in LaTeX or on a plain keyboard (`F=ma`, `v0`, `lambda`, `dQ/dt`, `∂Q/∂t`, `\frac{\partial Q}{\partial t}`, `div E`), drawn as it is typed, and right in any equivalent form: `shared/vocab/formula.ts` parses both equations and checks the answer at random values of the symbols, where the book's equation holds, and that it stops holding when one moves (`F = F` is wrong). A product without a sign is read both ways (`1/2mv^2`).
+- A fifth book kind, `formulas` (term language `zxx`), and migration 042; the book imported at start when it changes (`server/formulas.ts`); `npm run formulas:build`, `npm run check:formulas`; e2e `formulas.spec.ts`.
+
 ## 9.5.0
 
 - **A LinkML course** (`src/courses/linkml/`, French, Spanish, English), *LinkML — a complete course*, in eight parts: the schema and its first commands; classes, slots, inheritance and `slot_usage`; types and enums, static and dynamic; constraints, keys, `any_of` and rules; data, inlining, validation and its plugins, conversion; the generators (JSON Schema, Pydantic, SQL, documentation, diagrams); URIs, mappings and RDF, OWL and SHACL; the project template, the linter, schemasheets, schema-automator, `SchemaView`, versions and linkml-map. Exercises with answers and sources for each part. As of the `linkml` package 1.12.

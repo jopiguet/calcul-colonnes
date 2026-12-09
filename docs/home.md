@@ -1,7 +1,7 @@
 # The home page
 
 The player's home page (`src/home.ts`) lists every activity as a card, in
-fourteen groups: Mathématiques, Sciences, Informatique, Économie, Cours de
+fourteen groups: Mathématiques, Sciences (with the formula book, docs/formulas.md), Informatique, Économie, Cours de
 langues, Langues, Caractères (the books of characters: kana and kanji, each
 script course's letters or signs), Sons (sound books: the birds, docs/birds.md, and the notes, docs/notes.md), Exercices des livres, Découvrir, Physique, Astronomie,
 Curiosités mathématiques, Chimie et biologie. What a group holds and what each

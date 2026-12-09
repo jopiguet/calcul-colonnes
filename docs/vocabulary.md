@@ -413,7 +413,7 @@ Format 2, one book per file:
 |---|---|
 | `book.id` | Lower-case letters, digits and `-`. Importing a file with the same id updates that book. |
 | `book.title` | Shown under the book's name ("Vocabulary 4000") |
-| `book.kind` | `translation` (meaning in another language), `definition` (meaning explained in the same language) or `characters` (kana and kanji, see [Kanji and kana](characters.md)) |
+| `book.kind` | `translation` (meaning in another language), `definition` (meaning explained in the same language), `characters` (kana and kanji, see [Kanji and kana](characters.md)), `sounds` (recordings, see [Birds](birds.md)) or `formulas` (constants and equations, term language `zxx`, see [Formulas](formulas.md)) |
 | `book.term`, `book.meaning` | Language codes: the language studied, and the language of the meanings |
 | `book.credit` | Optional: where the content comes from, shown under the book's title (a licence's attribution) |
 | `book.order` | Optional. `book` (default): the order means something (Collins: by theme). `alphabetical`: a word list; new words then come at random by default, and wrong options are not taken from the alphabetical neighbours. |
