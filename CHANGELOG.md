@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.6.1
+
+- **CI failed on a job that is not Luma's:** a third workflow (pytest, `actions/checkout@v4`, `actions/setup-python@v5`) and Python tests of another project (`tests/test_h001*.py`, `tests/test_policy_register.py`, their AHV data) had been pushed into the repository; their CSVs and Git LFS captures are not here, so collection stopped at import. They are removed. Luma's own workflows, `checks.yml` and `release.yml`, are unchanged and already on Node 24 actions (`checkout@v7`, `setup-node@v7`, `upload-artifact@v7`, `google-github-actions/*@v3`). No change to the app.
+
 ## 9.6.0
 
 - **Physics: constants and equations** (`content/formulas/physics.json`, docs/formulas.md), a book in *Sciences* for every account: 50 constants (CODATA 2022, IAU nominal values) and 149 equations (mechanics, fluids, thermodynamics, waves, optics, electricity, magnetism, Maxwell's equations, relativity, quanta, nuclei, geometry), named in French, Spanish and English. It runs on the vocabulary engine, both ways: the constant or equation drawn by KaTeX, its name asked; then the name, the value or the equation asked.
