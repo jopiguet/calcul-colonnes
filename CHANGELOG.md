@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.6.2
+
+- **iPhone: no keyboard on a written card** (seen on the Inuktitut syllabics, answered in Latin letters). The card gave its field the focus on the next frame; iOS opens no keyboard for a focus given outside a tap, and a field that already has the focus then opens none when tapped. On a touch screen the field now waits for the tap; on a computer it still takes the focus at once. A tap on a field that has the focus anyway blurs and focuses it, which opens the keyboard. e2e: `phone-keyboard.spec.ts`.
+
 ## 9.6.1
 
 - **CI failed on a job that is not Luma's:** a third workflow (pytest, `actions/checkout@v4`, `actions/setup-python@v5`) and Python tests of another project (`tests/test_h001*.py`, `tests/test_policy_register.py`, their AHV data) had been pushed into the repository; their CSVs and Git LFS captures are not here, so collection stopped at import. They are removed. Luma's own workflows, `checks.yml` and `release.yml`, are unchanged and already on Node 24 actions (`checkout@v7`, `setup-node@v7`, `upload-artifact@v7`, `google-github-actions/*@v3`). No change to the app.

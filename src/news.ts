@@ -23,6 +23,12 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "9.6.2",
+    fr: ["📱 Sur iPhone, le clavier s'ouvre de nouveau quand une carte demande d'écrire la réponse."],
+    es: ["📱 En el iPhone, el teclado vuelve a abrirse cuando una tarjeta pide escribir la respuesta."],
+    en: ["📱 On an iPhone, the keyboard opens again when a card asks you to type the answer."],
+  },
+  {
     version: "9.6.0",
     fr: ["📐 Nouveau, dans « Sciences » : 50 constantes physiques à connaître à trois chiffres et 149 équations à écrire en LaTeX ou au clavier (F = ma), sous n'importe quelle forme équivalente."],
     es: ["📐 Novedad, en «Ciencias»: 50 constantes físicas para saber con tres cifras y 149 ecuaciones para escribir en LaTeX o con el teclado (F = ma), en cualquier forma equivalente."],

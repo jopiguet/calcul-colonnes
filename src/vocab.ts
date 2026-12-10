@@ -797,6 +797,9 @@ async function wordsView(ctx: VocabContext, lessonId: number): Promise<HTMLEleme
 
 // ------------------------------------------------------------------ cards
 
+/** A phone or tablet: its keyboard opens only for a focus given by a tap. */
+const touchScreen = (): boolean => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
+
 /** The view is built before it is placed in the page: focus on the next frame. */
 const afterRender = (fn: () => void): void => void requestAnimationFrame(fn);
 
@@ -1181,7 +1184,16 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
     check.type = "submit";
     if (!s.result) form.append(check);
     wrap.append(form);
-    if (!s.result) afterRender(() => input.focus());
+    // On a computer the field takes the focus, to type at once. Not on a touch screen: iOS opens no keyboard
+    // for a focus given outside a tap, and a field that already has the focus then opens none when tapped either.
+    if (!s.result && !touchScreen()) afterRender(() => input.focus());
+    // A field that has the focus anyway (from a key, or the system's own restore): a tap opens the keyboard.
+    input.addEventListener("touchend", () => {
+      if (document.activeElement === input && touchScreen()) {
+        input.blur();
+        input.focus();
+      }
+    });
   }
 
   if (s.result) {
