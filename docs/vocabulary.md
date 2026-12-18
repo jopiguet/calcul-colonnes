@@ -636,10 +636,11 @@ spacing are ignored.
 | accent | Right letters, missing or wrong accent or tilde (*el lapiz*, *el nino*, *eclat*) | right, with the spelling shown |
 | typo | One letter off, in a word of at least 5 letters | right, with the spelling shown |
 | article | Spanish, Portuguese or German: right word, missing or wrong article (*lápiz*, *la lápiz*; *Straße*, *der Straße*) | **wrong**: the gender is part of the word |
+| other | The word's other side: its sound (its reading in Latin letters, a kanji's readings) where its meaning is asked; its meaning in another of the book's languages (*sledge* for a French question); its meaning where a kanji's readings are asked | **not graded, not recorded**: a warning (*⚠ C'est sa prononciation…*), what was typed stays in the field, and the same card is answered again |
+| wrong | Anything else | wrong |
 
 In English and French answers (the language of the meanings) the article is
 optional: *key*, *the key*; *patience*, *la patience*; *honneur*, *l'honneur*.
-| wrong | Anything else | wrong |
 
 **Another entry with the same prompt is right too.** If the answer is wrong
 for this entry but right for another entry of the book with exactly the same

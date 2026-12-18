@@ -23,6 +23,12 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "9.7.0",
+    fr: ["⚠ Cartes : taper la prononciation au lieu du sens, ou le sens dans une autre langue, n'est plus une faute. Un avertissement, et tu réponds de nouveau."],
+    es: ["⚠ Tarjetas: escribir la pronunciación en vez del significado, o el significado en otro idioma, ya no es un error. Un aviso, y respondes de nuevo."],
+    en: ["⚠ Cards: typing the pronunciation instead of the meaning, or the meaning in another language, is no longer a mistake. A warning, and you answer again."],
+  },
+  {
     version: "9.6.2",
     fr: ["📱 Sur iPhone, le clavier s'ouvre de nouveau quand une carte demande d'écrire la réponse."],
     es: ["📱 En el iPhone, el teclado vuelve a abrirse cuando una tarjeta pide escribir la respuesta."],

@@ -360,7 +360,13 @@ export interface VocabRelated {
 }
 
 export interface VocabAnswerResult {
-  verdict: "right" | "accent" | "typo" | "article" | "wrong";
+  /**
+   * "other": a written answer that is the word's other side, not the one asked (its sound when its
+   * meaning is asked, its meaning in another language, its meaning when its sound is asked). Not graded,
+   * not recorded: the player is warned and answers again; `other` says what was typed, nothing else is set.
+   */
+  verdict: "right" | "accent" | "typo" | "article" | "wrong" | "other";
+  other?: "sound" | "meaning" | "language";
   correct: boolean;
   /** The answer as printed in the book. */
   expected: string;

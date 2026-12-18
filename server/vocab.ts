@@ -241,6 +241,36 @@ export function matchEntries(stored: StoredEntry[], placed: PlacedEntry[]): { ma
   return { matches, unmatched: stored.filter((row) => !used.has(row.id)) };
 }
 
+/** Several forms in one field: "qamutik / qamutiik", "ニチ / ジツ". */
+const forms = (text: string): string[] => text.split(/\s*[\/;,·]\s*/).map((x) => x.trim()).filter(Boolean);
+
+/**
+ * The side of an entry that a written answer is, when it is not the side asked: "sound" (its reading
+ * in Latin letters, or a kanji's readings, where its meaning is asked), "language" (its meaning in
+ * another of the book's languages), "meaning" (its meaning, where its readings are asked).
+ */
+export function otherSide(entry: SessionEntry, direction: Direction, given: string, askedLang: string): VocabAnswerResult["other"] | null {
+  const matches = (candidates: string[], lang: string): boolean =>
+    candidates.some((c) => c.trim() && normalise(c) !== "" && COUNTS_AS_RIGHT.has(grade(given, c, answerLangOf(lang))));
+    if (direction === "recognise") {
+    // A letter's meaning is its sound: nothing else to confuse it with.
+    if (entry.book.kind === "characters" && !entry.readings) return null;
+    const sounds = [...forms(entry.reading), ...forms(entry.readings), ...forms(kanaToRomaji(entry.readings))];
+    if (matches(sounds, "en") || (entry.readings && matches(forms(entry.readings), entry.book.termLang))) return "sound";
+    const others = [entry.book.meaningLang, ...TRANSLATION_LANGS].filter((l) => l !== askedLang);
+    for (const l of others) {
+      const m = l === entry.book.meaningLang ? entry.meaning : entry.translations[l as TranslationLang];
+      if (m && matches(forms(m).concat(m), l)) return "language";
+    }
+    return null;
+  }
+  if (direction === "read") {
+    const meanings = [entry.meaning, ...Object.values(entry.translations)].filter((m): m is string => typeof m === "string" && m.trim() !== "");
+    return matches(meanings.flatMap((m) => [m, ...forms(m)]), "en") ? "meaning" : null;
+  }
+  return null;
+}
+
 export class VocabStore {
   constructor(private readonly db: Database) {}
 
@@ -1084,6 +1114,12 @@ export class VocabStore {
           }
         }
       }
+    }
+    // The word's other side typed (its sound for its meaning, its meaning in another language, its
+    // meaning for its sound): not a mistake. Nothing is recorded; the player is warned and answers again.
+    if (verdict === "wrong" && answer.mode === "written") {
+      const other = otherSide(found, answer.direction, answer.given, lang);
+      if (other) return { verdict: "other", other, correct: false, expected: "", feminine: false, reading: "", note: "", box: 0, dueAt: 0 };
     }
     const correct = COUNTS_AS_RIGHT.has(verdict);
 

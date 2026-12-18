@@ -63,7 +63,8 @@ import { hasKana, kanaToRomaji } from "./kana";
 import { gradeFormula } from "./formula";
 import { aramaicKey, bulgarianKey, elamiteKey, georgianKey, inuktitutKey, malayalamKey, runicKey, tibetanKey } from "../lessons/grade";
 
-export type Verdict = "right" | "accent" | "typo" | "article" | "wrong";
+/** "other" is never given by grade(): the server says so when the word's other side was typed. */
+export type Verdict = "right" | "accent" | "typo" | "article" | "wrong" | "other";
 export type AnswerLang = "zxx" | "en" | "fr" | "es" | "de" | "ja" | "ar" | "pt" | "sw" | "zh" | "sux" | "egy" | "ml" | "iu" | "bo" | "gem" | "elx" | "arc" | "bg" | "ka";
 
 /** Languages written in their own script and also answered by their reading (as Arabic). */

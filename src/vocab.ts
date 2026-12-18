@@ -130,6 +130,8 @@ interface Session {
   /** Cards answered wrong, asked again once at the end. */
   retried: Set<string>;
   result: (VocabAnswerResult & { given: string }) | null;
+  /** The word's other side typed (its sound for its meaning…): a warning, the same card answered again. */
+  warning: { other: NonNullable<VocabAnswerResult["other"]>; given: string } | null;
   right: number;
   answered: number;
   missed: Map<string, { prompt: string; expected: string; promptTex?: boolean; expectedTex?: boolean }>;
@@ -336,7 +338,7 @@ async function start(ctx: VocabContext, target: Target): Promise<void> {
   const cards = await vocab.session(ctx.user.id, query, prefs.size, prefs.mode, order, currentLang());
   finished = null;
   const fresh: Session = {
-    userId: ctx.user.id, scope: scopeOf(ctx), target, cards, index: 0, retried: new Set(),
+    userId: ctx.user.id, scope: scopeOf(ctx), target, cards, index: 0, retried: new Set(), warning: null,
     result: null, right: 0, answered: 0, missed: new Map(), saveFailed: false,
   };
   // Nothing left to practise there: the summary says so.
@@ -1051,6 +1053,13 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
       const result = await vocab.answer({
         userId: s.userId, entryId: card.entryId, direction: card.direction, mode: card.mode, given, lang: currentLang(),
       });
+      // Not the side asked: no mistake, the card stays open.
+      if (result.verdict === "other" && result.other) {
+        s.warning = { other: result.other, given };
+        ctx.rerender();
+        return;
+      }
+      s.warning = null;
       s.result = { ...result, given };
       s.answered++;
       if (result.correct) s.right++;
@@ -1085,6 +1094,7 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
 
   const advance = (): void => {
     s.result = null;
+    s.warning = null;
     if (s.index + 1 >= s.cards.length) {
       finished = s;
       session = null;
@@ -1142,6 +1152,11 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
       input.value = s.result.given;
       input.disabled = true;
       input.classList.add(s.result.correct ? "is-right" : "is-wrong");
+    } else if (s.warning) {
+      // The other side typed: kept, selected, to be replaced.
+      input.value = s.warning.given;
+      input.classList.add("is-other");
+      afterRender(() => input.select());
     }
     label.append(input);
     form.append(label);
@@ -1196,6 +1211,10 @@ function cardView(ctx: VocabContext, s: Session): HTMLElement {
     });
   }
 
+  if (s.warning && !s.result) {
+    feedback.className = "vocab-feedback warn";
+    feedback.append(el("span", "vocab-verdict", vt(s.warning.other === "sound" ? "otherSound" : s.warning.other === "language" ? "otherLanguage" : "otherMeaning", { lang: langName(answerLang) })));
+  }
   if (s.result) {
     const r = s.result;
     feedback.className = `vocab-feedback ${COUNTS_AS_RIGHT.has(r.verdict) ? "good" : "bad"}`;

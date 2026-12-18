@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.7.0
+
+- **The word's other side is a warning, not a mistake.** In a written card, typing the word's sound where its meaning is asked (*qamutik* for ᖃᒧᑎᒃ, rōmaji for a kanji), its meaning in another language (*sledge* for a French question), or its meaning where a kanji's readings are asked, now shows *⚠ C'est sa prononciation. On demande son sens, en français.* (or the like): nothing is graded or recorded, the box does not move, what was typed stays selected in the field, and the same card is answered again. The server says so with the verdict `other` (`otherSide()` in `server/vocab.ts`); a letter of a script, whose meaning is its sound, is not concerned. docs/vocabulary.md; e2e `other-side.spec.ts`.
+
 ## 9.6.2
 
 - **iPhone: no keyboard on a written card** (seen on the Inuktitut syllabics, answered in Latin letters). The card gave its field the focus on the next frame; iOS opens no keyboard for a focus given outside a tap, and a field that already has the focus then opens none when tapped. On a touch screen the field now waits for the tap; on a computer it still takes the focus at once. A tap on a field that has the focus anyway blurs and focuses it, which opens the keyboard. e2e: `phone-keyboard.spec.ts`.

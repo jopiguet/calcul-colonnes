@@ -2064,6 +2064,15 @@ button.vocab-letter {
   color: var(--bad);
 }
 
+/* The word's other side typed: a warning, not a mistake (docs/vocabulary.md). */
+.vocab-feedback.warn,
+.vocab-feedback.warn .vocab-verdict {
+  color: var(--warn);
+}
+.vocab-input.is-other {
+  border-color: var(--warn);
+}
+
 .vocab-verdict {
   font-weight: 800;
   font-size: 1.1rem;
