@@ -6,6 +6,7 @@ import type {
   NewAttempt,
   NewQuizResult,
   PastTest,
+  QuizStats,
   Profile,
   SignInMethod,
   User,
@@ -155,6 +156,9 @@ export const store = {
   profile: (userId: number): Promise<Profile> => call(`/users/${userId}/profile?since=${startOfToday()}`),
   /** A player's last tests in one subject, newest first, to rebuild and read again. */
   pastTests: (userId: number, subject: Subject): Promise<PastTest[]> => call(`/users/${userId}/tests?subject=${subject}`),
+  /** A subject's statistics, days ending at the player's midnight. */
+  quizStats: (userId: number, subject: Subject): Promise<QuizStats> =>
+    call(`/users/${userId}/quiz-stats?subject=${subject}&tz=${-new Date().getTimezoneOffset()}`),
 };
 
 export const quizBank = {

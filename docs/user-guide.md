@@ -780,6 +780,20 @@ side.
 
 <img src="images/progress.png" width="260" alt="Progress page">
 
+**Statistics of a test subject.** Each subject's progress page (*📈 Mes progrès* after a
+test, or *Détails* on its card in the overview) opens with the same panels as a vocabulary
+book's statistics, over every test of the subject:
+
+- **Tiles:** tests taken (since the first), questions and the share right, the last 30
+  days' share right, days in a row with a test and active days out of 30.
+- **The last 30 days:** right and wrong answers per day.
+- **The last tests:** each of the last 20 tests' score, in %.
+- **By topic:** weakest first, all time and, in brackets, the last 30 days.
+- **By level:** tests, share right and the best score of one test.
+
+The figures come from `GET /api/users/:id/quiz-stats?subject=…` (`shared/quiz/stats.ts`),
+days ending at the player's midnight.
+
 Every test answer is filed under its **kind of question**, for example
 *Dérivée d'un produit* or *Équations cos x = a*. For each kind, the player's
 latest answers give a status:

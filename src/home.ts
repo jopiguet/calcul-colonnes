@@ -607,6 +607,26 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
     ["languages", languages], ["characters", characters], ["sounds", soundGroup], ["workbooks", workbooks], ["discover", discover], ["physics", physics], ["astronomy", astronomy],
     ["curiosities", curiosities], ["chembio", chembio],
   ];
+
+  // A new player, on its own account: what it would like to learn, once (docs/home.md#welcome).
+  const untouched =
+    profile !== null &&
+    profile.skills.length === 0 &&
+    profile.operators.every((o) => o.total === 0) &&
+    Object.values(progress?.books ?? {}).every((b) => b.started === 0) &&
+    courses.every((c) => c.done === 0);
+  if (ctx.canHide && untouched && !ctx.user.layout?.welcomed && !ctx.user.layout?.groups && (ctx.user.hidden ?? []).length === 0) {
+    const { welcomeView } = await import("./welcome");
+    return welcomeView({
+      user: ctx.user,
+      groups: named
+        .map(([id, group]) => ({ id, activities: catalog.find((g) => g.group === titled(group))?.activities.map((a) => a.id) ?? [] }))
+        .filter((g) => g.activities.length > 0),
+      saveHidden: (hidden) => store.setHidden(ctx.user.id, hidden),
+      saveLayout: (layout) => store.setLayout(ctx.user.id, layout),
+      done: () => ctx.rerender?.(),
+    });
+  }
   const arranged = arrangeHome(
     named.map(([id, group]) => ({ id, el: group })),
     {

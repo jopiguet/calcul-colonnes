@@ -37,6 +37,10 @@ import { LessonStore, lessonRoutes } from "./lessons.ts";
 import { adminRoutes } from "./admin.ts";
 import { APP_VERSION } from "./version.ts";
 import { log } from "./runtime.ts";
+import { computeQuizStats } from "../shared/quiz/stats.ts";
+
+/** A test subject named in a query: one the levels know. */
+const isSubject = (value: string | undefined): value is ReturnType<typeof subjectOf> => value !== undefined && LEVELS.some((l) => subjectOf(l) === value);
 
 const NAME_LENGTH = 20;
 const LIMIT = 1_000_000; // generous bound on the numbers the app can send
@@ -245,10 +249,23 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
     const id = Number(c.req.param("id"));
     if (!isInt(id, 1, Number.MAX_SAFE_INTEGER)) return c.json({ error: "invalid id" }, 400);
     const subject = c.req.query("subject");
-    if (subject !== "calc" && subject !== "maths" && subject !== "chemistry" && subject !== "linux" && subject !== "chembio" && subject !== "sql" && subject !== "rust" && subject !== "ts" && subject !== "react" && subject !== "gcp" && subject !== "cf" && subject !== "github" && subject !== "deploy" && subject !== "node" && subject !== "linkml" && subject !== "marx" && subject !== "econ") return c.json({ error: "invalid subject" }, 400);
+    if (!isSubject(subject)) return c.json({ error: "invalid subject" }, 400);
     const user = await repository.getUser(id, scope(c));
     if (!user) return c.json({ error: "unknown user" }, 404);
     return c.json(await repository.pastTests(id, LEVELS.filter((l) => subjectOf(l) === subject), PAST_TESTS));
+  });
+
+  // A player's statistics on one test subject (docs/progress.md): every test, not only the last ones.
+  data.get("/users/:id/quiz-stats", async (c) => {
+    const id = Number(c.req.param("id"));
+    if (!isInt(id, 1, Number.MAX_SAFE_INTEGER)) return c.json({ error: "invalid id" }, 400);
+    const subject = c.req.query("subject");
+    const tz = Number(c.req.query("tz") ?? 0);
+    if (!isSubject(subject)) return c.json({ error: "invalid subject" }, 400);
+    if (!Number.isInteger(tz) || Math.abs(tz) > 14 * 60) return c.json({ error: "invalid tz" }, 400);
+    if (!(await repository.getUser(id, scope(c)))) return c.json({ error: "unknown user" }, 404);
+    const rows = await repository.quizStatsRows(id, LEVELS.filter((l) => subjectOf(l) === subject));
+    return c.json(computeQuizStats({ ...rows, now: Date.now(), offsetMinutes: tz }));
   });
 
   data.get("/users/:id/profile", async (c) => {

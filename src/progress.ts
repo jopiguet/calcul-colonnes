@@ -373,7 +373,13 @@ export async function progressView(ctx: ProgressContext): Promise<HTMLElement> {
   } else if (ctx.scope === "columns") {
     wrap.append(el("h2", "subtitle", qt("arithmetic")), ...columnsSection(profile));
   } else {
-    wrap.append(el("h2", "subtitle", SUBJECT_TITLES[ctx.scope]()), await testsSection(ctx, ctx.scope, Boolean(ctx.onReplay)), ...subjectSection(profile, ctx.scope));
+    const { quizStatsSection } = await import("./quiz-stats");
+    wrap.append(
+      el("h2", "subtitle", SUBJECT_TITLES[ctx.scope]()),
+      await quizStatsSection(ctx.user, ctx.scope),
+      await testsSection(ctx, ctx.scope, Boolean(ctx.onReplay)),
+      ...subjectSection(profile, ctx.scope),
+    );
   }
   wrap.append(button("primary", ctx.fromOverview ? prt("backOverview") : qt("back"), ctx.onBack));
   return wrap;

@@ -82,6 +82,9 @@ export async function newPlayer(page: Page, base: string): Promise<string> {
 export async function goHome(page: Page): Promise<void> {
   await expect(async () => {
     if (await page.locator(".home").isVisible()) return;
+    // A new player's welcome page: everything shown (welcome.spec.ts tests the choice itself).
+    const all = page.locator(".welcome-all");
+    if (await all.isVisible()) await all.click({ timeout: 1_000 }).catch(() => undefined);
     const link = page.locator(".home-link");
     if (await link.isVisible()) await link.click({ timeout: 1_000 }).catch(() => undefined);
     await page.locator(".home").waitFor({ timeout: 2_000 });

@@ -20,28 +20,28 @@ export interface StatsContext {
   onBack(): void;
 }
 
-const pct = (right: number, answers: number): number => (answers ? Math.round((100 * right) / answers) : 0);
+export const pct = (right: number, answers: number): number => (answers ? Math.round((100 * right) / answers) : 0);
 
-function dateLabel(day: string, style: "short" | "long"): string {
+export function dateLabel(day: string, style: "short" | "long"): string {
   const date = new Date(`${day}T12:00:00Z`);
   const locale = { fr: "fr-CH", es: "es-ES", en: "en-GB" }[currentLang()];
   return new Intl.DateTimeFormat(locale, style === "long" ? { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" } : { day: "numeric", month: "numeric", timeZone: "UTC" }).format(date);
 }
 
-function panel(title: string, hint?: string): HTMLElement {
+export function panel(title: string, hint?: string): HTMLElement {
   const box = el("section", "stats-panel");
   box.append(el("h2", "stats-title", title));
   if (hint) box.append(el("p", "stats-hint", hint));
   return box;
 }
 
-function tile(label: string, value: string, sub: string): HTMLElement {
+export function tile(label: string, value: string, sub: string): HTMLElement {
   const t = el("div", "stats-tile");
   t.append(el("span", "stats-tile-label", label), el("span", "stats-tile-value", value), el("span", "stats-tile-sub", sub));
   return t;
 }
 
-function legend(items: [string, string][]): HTMLElement {
+export function legend(items: [string, string][]): HTMLElement {
   const l = el("p", "stats-legend");
   for (const [cls, text] of items) {
     const item = el("span", "stats-legend-item");
@@ -52,7 +52,7 @@ function legend(items: [string, string][]): HTMLElement {
 }
 
 /** Vertical bars: one column per value; `parts` are stacked from the bottom. */
-function columns(
+export function columns(
   values: { parts: { cls: string; value: number }[]; tip: string; label?: string; top?: string }[],
   aria: string,
   cls = "",

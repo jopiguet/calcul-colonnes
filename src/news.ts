@@ -23,6 +23,12 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "9.8.0",
+    fr: ["📊 Chaque QCM a maintenant ses statistiques, comme les livres : les 30 derniers jours, tes derniers scores, tes thèmes forts et faibles. Dans « 📈 Mes progrès ».", "👋 Les nouveaux joueurs choisissent d'abord ce qui les intéresse."],
+    es: ["📊 Cada test tiene ahora sus estadísticas, como los libros: los últimos 30 días, tus últimas notas, tus temas fuertes y débiles. En «📈 Mi progreso».", "👋 Los nuevos jugadores eligen primero lo que les interesa."],
+    en: ["📊 Each test now has its own statistics, like the books: the last 30 days, your last scores, your strong and weak topics. In \"📈 My progress\".", "👋 New players first choose what they are interested in."],
+  },
+  {
     version: "9.7.0",
     fr: ["⚠ Cartes : taper la prononciation au lieu du sens, ou le sens dans une autre langue, n'est plus une faute. Un avertissement, et tu réponds de nouveau."],
     es: ["⚠ Tarjetas: escribir la pronunciación en vez del significado, o el significado en otro idioma, ya no es un error. Un aviso, y respondes de nuevo."],

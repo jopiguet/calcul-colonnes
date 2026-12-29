@@ -57,6 +57,7 @@ export function layoutOf(raw: unknown): HomeLayout {
   if (groups.length) out.groups = groups;
   const open = ids(v.open, GROUP_ID, 30);
   if (open.length) out.open = open;
+  if (v.welcomed === true) out.welcomed = true;
   if (v.cards && typeof v.cards === "object" && !Array.isArray(v.cards)) {
     const cards: Record<string, string[]> = {};
     for (const [group, list] of Object.entries(v.cards as Record<string, unknown>).slice(0, 30)) {
@@ -552,6 +553,21 @@ export class Repository {
   async setSetting(key: string, value: string): Promise<void> {
     await this.db.query("DELETE FROM app_settings WHERE key = $1", [key]);
     await this.db.query("INSERT INTO app_settings (key, value) VALUES ($1, $2)", [key, value]);
+  }
+
+  /** Every test at these levels and its answers: what shared/quiz/stats.ts counts. */
+  async quizStatsRows(userId: number, levels: Level[]): Promise<{ tests: { at: number; level: string; count: number; correct: number }[]; answers: { at: number; topic: string; correct: boolean }[] }> {
+    const list = levels.map((_, i) => `$${i + 2}`).join(", ");
+    const tests = await this.db.query(`SELECT at, level, question_count, correct FROM quiz_results WHERE user_id = $1 AND level IN (${list})`, [userId, ...levels]);
+    const answers = await this.db.query(
+      `SELECT a.at, a.topic, a.correct FROM quiz_answers a JOIN quiz_results r ON r.id = a.quiz_id
+        WHERE a.user_id = $1 AND r.level IN (${list})`,
+      [userId, ...levels],
+    );
+    return {
+      tests: tests.map((r) => ({ at: Number(r.at), level: String(r.level), count: Number(r.question_count), correct: Number(r.correct) })),
+      answers: answers.map((r) => ({ at: Number(r.at), topic: String(r.topic), correct: Number(r.correct) === 1 })),
+    };
   }
 
   /** A player's tests at these levels, newest first. */

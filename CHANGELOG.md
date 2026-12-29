@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.8.0
+
+- **Statistics for each test subject**, like a book's: at the top of the subject's progress page, tiles (tests, questions and share right, the last 30 days, days in a row), right and wrong answers over the last 30 days, the last 20 tests' scores, each topic (weakest first, all time and the last 30 days) and each level (tests, share right, best score). `GET /api/users/:id/quiz-stats` over every test of the subject, counted in `shared/quiz/stats.ts`; `src/quiz-stats.ts` reuses the book statistics' panels. docs/user-guide.md.
+- **A welcome page for new players** (`src/welcome.ts`, docs/home.md#welcome): seven areas to choose from; the home page then shows only those (the rest hidden as *⋯ → Masquer* does, the chosen groups first), or *Tout montrer*. Shown once (`welcomed` in the home layout), and only to a player who has done nothing yet, has arranged nothing and hides nothing.
+- e2e: `welcome.spec.ts`; the statistics in `overview.spec.ts`; `goHome()` answers the welcome page with *Tout montrer*.
+
 ## 9.7.0
 
 - **The word's other side is a warning, not a mistake.** In a written card, typing the word's sound where its meaning is asked (*qamutik* for ᖃᒧᑎᒃ, rōmaji for a kanji), its meaning in another language (*sledge* for a French question), or its meaning where a kanji's readings are asked, now shows *⚠ C'est sa prononciation. On demande son sens, en français.* (or the like): nothing is graded or recorded, the box does not move, what was typed stays selected in the field, and the same card is answered again. The server says so with the verdict `other` (`otherSide()` in `server/vocab.ts`); a letter of a script, whose meaning is its sound, is not concerned. docs/vocabulary.md; e2e `other-side.spec.ts`.

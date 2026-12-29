@@ -36,6 +36,8 @@ export interface HomeLayout {
   cards?: Record<string, string[]>;
   /** Groups shown whole rather than on one line. */
   open?: string[];
+  /** The welcome page (docs/home.md#welcome) answered: not shown again. */
+  welcomed?: boolean;
 }
 
 /** An account a player is shared with (seen by the player's own account). */
@@ -142,6 +144,19 @@ export interface PastTest {
   version: number;
   mode: "choices" | "typed";
   bank: number | null;
+}
+
+/** A player's statistics on one test subject (GET /api/users/:id/quiz-stats, shared/quiz/stats.ts). */
+export interface QuizStats {
+  totals: { tests: number; questions: number; right: number; activeDays: number; streak: number; first: number | null };
+  /** The last 30 days, oldest first, in the player's time zone. */
+  days: { day: string; tests: number; answers: number; right: number }[];
+  /** The last tests, oldest first. */
+  scores: { at: number; level: string; count: number; correct: number }[];
+  /** Every topic answered, all time and the last 30 days. */
+  topics: { topic: string; answers: number; right: number; recentAnswers: number; recentRight: number; last: number }[];
+  /** Every level taken; best: the best score of one test, in %. */
+  levels: { level: string; tests: number; questions: number; right: number; best: number }[];
 }
 
 export interface Profile {

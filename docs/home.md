@@ -7,6 +7,18 @@ script course's letters or signs), Sons (sound books: the birds, docs/birds.md, 
 Curiosités mathématiques, Chimie et biologie. What a group holds and what each
 card shows is in the [user guide](user-guide.md#home-page).
 
+## Welcome
+
+A new player, on its own account, first sees **Bienvenue !** (`src/welcome.ts`): seven
+choices (Mathématiques, Sciences, Langues, Informatique, Économie, Découvrir, Sons), each
+standing for home groups (Sciences: Sciences, Physique, Astronomie, Chimie et biologie;
+Langues: Langues, Caractères, Cours de langues; Mathématiques: with the Curiosités). With
+**Commencer**, the activities of the groups not chosen are hidden, exactly as *⋯ → Masquer*
+does, and the chosen groups come first; **Tout montrer** hides nothing. Either way the layout
+keeps `welcomed: true` and the page is not shown again. It is shown only to a player with no
+work anywhere (no test, calculation, card or lesson), no arrangement and nothing hidden, so
+existing players never see it. Everything can be put back from *⋯* on a card.
+
 ## Arranging
 
 `src/home-layout.ts` arranges the groups once they are built:

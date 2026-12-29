@@ -43,6 +43,13 @@ test("progress: an overview of every activity, each activity's own page inside i
   await page.click("text=📈 Mes progrès");
   await expect(page.locator(".progress-page.is-maths h2").first()).toHaveText("📐 QCM");
   await expect(page.locator(".progress-page .skill").first()).toBeVisible();
+  // The subject's statistics, as a book's: tiles, the 30 days, the last tests, topics, levels.
+  const stats = page.locator(".quiz-stats");
+  await expect(stats.locator(".stats-tile")).toHaveCount(4);
+  await expect(stats.locator(".stats-tile").first().locator(".stats-tile-value")).toHaveText("1");
+  await expect(stats.locator(".stats-columns.is-scores .stats-col")).toHaveCount(1);
+  expect(await stats.locator(".quiz-stats-topic").count()).toBeGreaterThan(0);
+  await expect(stats.locator(".quiz-stats-levels tr")).toHaveCount(2);
   await expect(page.locator(".progress-page")).not.toContainText("Calcul en colonnes");
   await page.locator(".progress-page > button.primary").click();
   await page.locator(".quiz-setup, .quiz-result, .quiz").first().waitFor();

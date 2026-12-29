@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { SignInMethod, User } from "../../shared/types.ts";
-import { PASSWORD, afterSignIn, newPlayer, signIn, signUp, uniqueEmail, uniqueName } from "./helpers";
+import { PASSWORD, afterSignIn, goHome, newPlayer, signIn, signUp, uniqueEmail, uniqueName } from "./helpers";
 
 const COOKIE = "cc_session";
 
@@ -88,7 +88,7 @@ test("accounts do not see each other's players", async ({ page, browser }) => {
   // The same name is free in another account.
   await other.fill(".new-player input", name);
   await other.keyboard.press("Enter");
-  await other.locator(".home").waitFor();
+  await goHome(other);
   const theirs = (await (await other.request.get("/api/users")).json()) as User[];
   expect(theirs).toHaveLength(1);
   expect(theirs[0]!.id).not.toBe(mine[0]!.id);

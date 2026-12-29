@@ -58,7 +58,7 @@ test("a player is shared with another account by a single-use code, and the shar
   const ownName = uniqueName("Own");
   await other.fill(".new-player input", ownName);
   await other.keyboard.press("Enter");
-  await other.locator(".home").waitFor();
+  await goHome(other);
   await openAccount(other);
   await other.locator(".settings-join > summary").click();
   await other.locator(".join-share input[name=code]").fill(invite.code.toLowerCase().replace("-", " "));
