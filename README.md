@@ -67,11 +67,13 @@ at four levels, *Débutant* to *Expert*, like every test of the app, each with a
 
 **Cloudflare** — multiple-choice tests at four levels, with a written course to go with them: DNS and the proxy, SSL/TLS, the cache, the WAF, the rules language, rate limiting and bots, Workers and their storage (KV, R2, D1, Durable Objects, Queues, Workflows), Zero Trust (Access, Tunnel, Gateway) and AI (Workers AI, AI Gateway, Vectorize, AI Search, agents). Questions on rules-language expressions, the order of the request phases, SSL/TLS modes, cache lifetimes, tunnel ingress, Access policies and the Workers and Workers AI bills are generated, each answer computed again by an independent evaluator.
 
-**GitHub** — multiple-choice tests at four levels, with an eight-part course: repositories and forks, issues and Projects, pull requests and review, organisations and process, branch protection and rulesets, Actions, secrets and OIDC, Dependabot, CodeQL and secret scanning.
+**GitHub** — multiple-choice tests at four levels, with a ten-part course: repositories and forks, issues and Projects, pull requests and review, organisations and process, branch protection and rulesets, Actions, secrets and OIDC, Dependabot, CodeQL and secret scanning, the apps you can install (Desktop, the CLI, GitHub Apps), and Pages, Packages, Codespaces and Copilot.
 
 **Deployment systems** — multiple-choice tests at four levels, with an eight-part course: pipelines and artifacts, containers, release strategies, infrastructure as code, Terraform and OpenTofu, Kubernetes, GitOps and managed platforms (Cloud Run), and operations: SLOs, incidents, DORA.
 
 **Node.js and npm** — multiple-choice tests at four levels, with an eight-part course: the runtime and its versions, ESM and CommonJS, the event loop and streams, the built-in APIs (tests, `fetch`, `.env`, TypeScript stripping), `package.json` and semver, installing and lockfiles (npm, pnpm, Yarn), publishing with trusted publishing and provenance, and the security of the supply chain after the 2025 npm worms.
+
+**LinkML** — multiple-choice tests at four levels, with an eight-part course: the schema and its first commands, classes, slots and inheritance, types and enums, constraints and rules, data, inlining and validation, the generators, URIs, mappings and RDF, projects and tooling. 128 written questions.
 
 - 254 questions written for the app, in French, Spanish and English, from `find` and `sed` to `systemctl`, `ssh`, `rsync` and `dig`, `git rebase` and vim's text objects.
 - Tools missing from a default install (`ripgrep`, `fzf`, `jq`, `tmux`, `hyperfine`, `shellcheck`, `nmap`…) are marked with their package and the install command for Debian, Fedora and macOS.
@@ -130,7 +132,9 @@ at four levels, *Débutant* to *Expert*, like every test of the app, each with a
 - A parent's account chooses which activities each child sees, and can share a child with another account (the other parent, a teacher) with a single-use code.
 - Every test answer is filed under its kind of question. A kind answered wrong comes back in later tests until it has been answered right twice in a row.
 - Every wrong option stands for a typical mistake (137 types, such as *inner derivative forgotten*, *solution missed* or *°C used for K*). The mistake is shown in the corrections and counted per player.
-- Each activity shows its own progress: status per kind of question and frequent mistakes for each test subject, results per operation for column arithmetic, statistics for each vocabulary book. An overview gathers them all, with today's work.
+- Each activity shows its own progress: status per kind of question and frequent mistakes for each test subject, results per operation for column arithmetic, statistics for each vocabulary book and each test subject (tiles, the last 30 days, the last 20 scores, topics weakest first). An overview gathers them all, with today's work.
+- A new player first sees a welcome page: a few areas to choose from, and the home page shows only those (the rest can be put back), or everything.
+- In a written vocabulary card, the word's sound or its meaning in another language is a warning, not a mistake: the card stays open for the answer asked.
 - Each vocabulary lesson lists its words; a word the child already knows can be skipped, and put back later.
 
 ## Quick start
@@ -184,6 +188,8 @@ npm start          # http://localhost:8787
 | `npm run check:formulas` | Checks the formula grading against every constant and equation of the book, and 31 typed spellings |
 | `npm run sounds:build` | Makes the sounds of the Malayalam, Egyptian, Sumerian and Akkadian courses with eSpeak NG and ffmpeg (see [Sounds](docs/sounds.md)) |
 | `npm run check:sounds` | Checks that every word that can be listened to has its sound and that `sounds.json` is up to date |
+| `npm run check:birds` | Checks the bird books: species lists, the choice of recordings, the fetch against a fake xeno-canto |
+| `npm run check:notes` | Checks the note books: imported as committed, names, pitches, staves, sharps and flats |
 | `npm run check:tour` | Checks the guided tour: the session flag, migration 023, the pages in every language, the chips against the app's labels (see [User guide › Guided tour](docs/user-guide.md#guided-tour)) |
 | `npm run test:e2e:postgres` | The same browser tests on PostgreSQL, with `E2E_DATABASE_URL` naming a database that may be emptied |
 | `npm run maintenance` | Migrations, backfills, new vocabulary books and session purge, then exit: what a Cloud Run release runs as a job |
@@ -218,7 +224,7 @@ Settings are read from `.env` (see `.env.example`):
 | [User guide](docs/user-guide.md) | Parents and teachers: every screen, setting and keyboard shortcut |
 | [Home page](docs/home.md) | Groups on one line, what waits first, arranging, moving, removing and adding cards; what is stored |
 | [Architecture](docs/architecture.md) | How the browser, server and shared code fit together; design decisions |
-| [Question generators](docs/question-generators.md) | The 110 maths, 122 chemistry, 53 Linux, 33 SQL, 40 Rust, 36 TypeScript, 44 React, 40 Google Cloud, 13 economics, 28 calculus and 6 balancing kinds of question, how a generator works, adding one, verification, versioning |
+| [Question generators](docs/question-generators.md) | The 110 maths, 122 chemistry, 53 Linux, 33 SQL, 40 Rust, 36 TypeScript, 44 React, 40 Google Cloud, 13 economics, 28 calculus and 6 balancing kinds of question, the written Capital, Cloudflare, GitHub, deployment, Node.js and LinkML tests, how a generator works, adding one, verification, versioning |
 | [Question bank](docs/question-bank.md) | The physical chemistry concept questions: file format, import, revisions, flags, writing questions |
 | [Vocabulary](docs/vocabulary.md) | Importing a book, the file format, the learning method, how answers are graded |
 | [Language courses](docs/language-courses.md) | The Latin, Egyptian, Sumerian, Akkadian, Greek, Persian, Arabic, Hebrew, Malayalam, Quechua, Inuktitut, Tibetan, Bulgarian, Georgian, Runes, Linear Elamite and Imperial Aramaic courses: lesson format, blanks and marking, checks, adding a lesson or a course |

@@ -15,17 +15,22 @@ from the app's own origin.
 | `DELETE` | [`/api/users/:id`](#delete-apiusersid) | Delete a player and all their results |
 | `GET` | [`/api/users/:id/profile`](#get-apiusersidprofile) | Progress of one player |
 | `GET` | [`/api/users/:id/tests`](#get-apiusersidtests) | A player's last tests in one subject, to see their corrections again |
+| `GET` | [`/api/users/:id/quiz-stats`](#get-apiusersidquiz-stats) | A player's statistics in one test subject |
 | `POST` | [`/api/attempts`](#post-apiattempts) | Record a column-arithmetic answer |
 | `POST` | [`/api/quizzes`](#post-apiquizzes) | Record a finished test |
 | `GET` | [`/api/stats`](#get-apistats) | Totals of every player |
 | `GET` | [`/api/vocab/books`](#get-apivocabbooks) | Vocabulary books, with their lessons and sections |
+| `GET` | [`/api/vocab/sounds/:hash`](#get-apivocabsoundshash) | A recording of a sound book |
 | `GET` | [`/api/vocab/images/:hash`](#get-apivocabimageshash) | A picture of a picture dictionary |
 | `GET` | [`/api/vocab/progress`](#get-apivocabprogress) | One player's vocabulary progress |
 | `GET` | [`/api/vocab/lessons/:id/words`](#get-apivocablessonsidwords) | A lesson's words, for a player |
 | `GET` | [`/api/vocab/books/:id/words`](#get-apivocabbooksidwords) | The words a player has started in a book, with their boxes |
 | `PUT` | [`/api/vocab/skips`](#put-apivocabskips) | Skip a word, or put it back |
+| `GET` | [`/api/vocab/stats`](#get-apivocabstats) | A book's statistics for a player |
 | `GET` | [`/api/vocab/session`](#get-apivocabsession) | Cards for a practice session |
 | `POST` | [`/api/vocab/answers`](#post-apivocabanswers) | Record an answer; the server grades it |
+| | [`/api/exercises/…`](#workbook-exercises) | Workbook exercises |
+| | [`/api/courses/…`](#language-courses) | Language courses |
 | `POST` | [`/api/feedback`](#family-release) | Send feedback to the owner |
 | `GET` | [`/api/export`](#family-release) | Everything stored about the account (account sessions only) |
 | `GET` `POST` `DELETE` `PUT` | [`/api/admin/…`](#family-release) | The owner's page: invitations, content visibility, vocabulary export, feedback |
@@ -64,6 +69,7 @@ See [Authentication › Family release](authentication.md#family-release).
 | `PUT` | `/api/admin/books/:id` | `{ "visibility": "shared" }` | `private` or `shared` |
 | `GET` | `/api/admin/books/:id/export` | | The book as a format-3 file, `<book id>.json`, pictures left out ([Vocabulary](vocabulary.md#listing-and-exporting)) |
 | `GET` | `/api/admin/vocab-export` | | Every book, `{ exported, books: [file, …] }`, `vocabulary-<date>.json` |
+| `PUT` | `/api/admin/exercise-books/:id` | `{ "visibility": "shared" }` | A workbook: `private` or `shared` |
 | `PUT` | `/api/admin/bank` | `{ "visibility": "shared" }` | The written questions |
 
 ## Errors
@@ -149,7 +155,8 @@ Replaces the list. Ids are `[a-z0-9-]`, at most 200. Unknown ids are kept
 ```
 
 How the player arranged its home page ([Home page](home.md#what-is-stored)):
-the order of the groups, of the cards in each group, the groups shown whole.
+the order of the groups, of the cards in each group, the groups shown whole,
+and `welcomed: true` once the [welcome page](home.md#welcome) is answered.
 Allowed to the player's account and to the player in its own session (not to
 an account it is shared with: `404`). Replaces the layout, kept to what it may
 hold (unknown keys and badly formed ids dropped). `204`; `400` when `layout`
@@ -261,7 +268,7 @@ Case, spaces and dashes are ignored. `201` with the player (with
 
 | Query | |
 |---|---|
-| `subject` | `maths`, `chemistry`, `linux`, `chembio`, `sql`, `rust`, `ts`, `react`, `gcp`, `cf`, `marx`, `econ` or `calc`: the levels of that subject |
+| `subject` | `maths`, `chemistry`, `linux`, `chembio`, `sql`, `rust`, `ts`, `react`, `gcp`, `econ`, `calc`, `cf`, `marx`, `github`, `deploy`, `node` or `linkml`: the levels of that subject |
 
 `200`: the player's last 50 tests in that subject, newest first, as stored:
 
@@ -290,6 +297,31 @@ revision `bank`), and the answers as given: an option index, `-1` for a
 blank, or the text typed. The browser rebuilds it to show the corrections.
 Allowed for the player's own account and the accounts it is shared with
 (`404 unknown user` otherwise); `400` for a bad id or subject.
+
+## `GET /api/users/:id/quiz-stats`
+
+| Query | |
+|---|---|
+| `subject` | A test subject, as for [`/api/users/:id/tests`](#get-apiusersidtests) |
+| `tz` | The browser's offset from UTC in minutes (`-new Date().getTimezoneOffset()`), at most ±840; days are counted in that zone. Default 0. |
+
+`200`: the figures at the top of the subject's progress page (`QuizStats` in `shared/types.ts`, computed by `computeQuizStats` in `shared/quiz/stats.ts`):
+
+```json
+{
+  "totals": { "tests": 14, "questions": 140, "right": 103, "activeDays": 9, "streak": 2, "first": 1792337328999 },
+  "days": [{ "day": "2026-12-01", "tests": 1, "answers": 10, "right": 8 }],
+  "scores": [{ "at": 1792337328999, "level": "school", "count": 10, "correct": 7 }],
+  "topics": [{ "topic": "fractions", "answers": 40, "right": 25, "recentAnswers": 10, "recentRight": 8, "last": 1792337328999 }],
+  "levels": [{ "level": "school", "tests": 9, "questions": 90, "right": 70, "best": 100 }]
+}
+```
+
+`days` holds the last 30 days, oldest first; `scores` the last 20 tests, oldest
+first; `topics` every topic answered, all time and over the last 30 days;
+`levels` every level taken, `best` being the best score of one test in %.
+`400` for a bad id, subject or `tz`; `404 unknown user` for a player the
+session may not see.
 
 ## `POST /api/attempts`
 

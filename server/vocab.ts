@@ -67,7 +67,7 @@ export function musicSpellings(given: string): string[] {
 /** A stored recording's file extension, by its type. */
 const AUDIO_EXT: Record<string, string> = { "audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/wav": "wav" };
 
-/** A book exported: the format-3 file, and the pictures it names (docs/vocabulary.md#export). */
+/** A book exported: the format-3 file, and the pictures it names (docs/vocabulary.md#listing-and-exporting). */
 export interface VocabExport {
   file: { format: 3; book: Record<string, unknown>; lessons: { title: string; subtitle: string; sections: { title: string; subtitle: string; entries: Record<string, unknown>[] }[] }[] };
   images: { hash: string; mime: string; path: string }[];
@@ -597,7 +597,7 @@ export class VocabStore {
 
   /** A picture, if an entry the player may see shows it. */
   /**
-   * A book as a format-3 vocabulary file (docs/vocabulary.md#export): what
+   * A book as a format-3 vocabulary file (docs/vocabulary.md#listing-and-exporting): what
    * vocab:import reads, so an export imported again gives the same book.
    * With pictures, they are named images/<hash>.<ext>, to be written beside
    * the file (vocab:export --images); without, an entry keeps its words and

@@ -41,7 +41,7 @@ this because the server enables `PRAGMA foreign_keys`.
 | `created_at` | bigint | |
 | `account_id` | integer, nullable | owning account; `NULL` only for players created before version 4, until the first account claims them |
 | `hidden` | text | JSON list of activities taken off the player's home page; `[]` shows everything, and new activities show |
-| `layout` | text | JSON: how the player arranged its home page, `{ groups, cards, open }` ([Home page](home.md#what-is-stored)); `{}` for the app's order |
+| `layout` | text | JSON: how the player arranged its home page, `{ groups, cards, open, welcomed }` ([Home page](home.md#what-is-stored)); `{}` for the app's order |
 | `prefs` | text | JSON: the player's display choices, `{ readings }` per course ([Vocabulary](vocabulary.md#the-reading-in-latin-letters)); `{}` for the defaults |
 | `onboarded_at` | bigint, nullable | when the player first finished or skipped the [guided tour](user-guide.md#guided-tour) on their own login; `NULL` until then |
 
@@ -142,7 +142,7 @@ they are regenerated from the test's definition. See
 | `id` | integer | primary key |
 | `user_id` | integer | → `users.id` |
 | `at` | bigint | |
-| `level` | text | `school`, `university`, `chemistry`, `chemistryAdvanced`, `linux`, `chembio`, `sql`, `rustBeginner`, `rustIntermediate`, `rustAdvanced`, `rustExpert`, `tsBeginner`, `tsIntermediate`, `tsAdvanced`, `tsExpert`, `reactBeginner`, `reactIntermediate`, `reactAdvanced`, `reactExpert`, `gcpBeginner`, `gcpIntermediate`, `gcpAdvanced` or `gcpExpert`, `econ`, `econAdvanced`, `calc`, `calcAdvanced`, `cfBeginner` to `cfExpert`, `marxBeginner` to `marxExpert`, `mathBeginner`, `mathExpert`, `chemBeginner`, `chemExpert`, `linuxBeginner`, `linuxAdvanced`, `linuxExpert`, `chembioBeginner`, `chembioAdvanced`, `chembioExpert`, `sqlBeginner`, `sqlAdvanced`, `sqlExpert`, `econBeginner`, `econExpert`, `calcBeginner`, `calcExpert`, `marxExpert`, `githubBeginner` to `githubExpert`, `deployBeginner` to `deployExpert`, `nodeBeginner`, `nodeIntermediate`, `nodeAdvanced`, `nodeExpert` |
+| `level` | text | `school`, `university`, `chemistry`, `chemistryAdvanced`, `linux`, `chembio`, `sql`, `rustBeginner`, `rustIntermediate`, `rustAdvanced`, `rustExpert`, `tsBeginner`, `tsIntermediate`, `tsAdvanced`, `tsExpert`, `reactBeginner`, `reactIntermediate`, `reactAdvanced`, `reactExpert`, `gcpBeginner`, `gcpIntermediate`, `gcpAdvanced` or `gcpExpert`, `econ`, `econAdvanced`, `calc`, `calcAdvanced`, `cfBeginner` to `cfExpert`, `marxBeginner` to `marxExpert`, `mathBeginner`, `mathExpert`, `chemBeginner`, `chemExpert`, `linuxBeginner`, `linuxAdvanced`, `linuxExpert`, `chembioBeginner`, `chembioAdvanced`, `chembioExpert`, `sqlBeginner`, `sqlAdvanced`, `sqlExpert`, `econBeginner`, `econExpert`, `calcBeginner`, `calcExpert`, `marxExpert`, `githubBeginner` to `githubExpert`, `deployBeginner` to `deployExpert`, `nodeBeginner`, `nodeIntermediate`, `nodeAdvanced`, `nodeExpert`, `linkmlBeginner` to `linkmlExpert` |
 | `topics` | text | comma-separated, e.g. `derivatives,limits` |
 | `seed` | bigint | 32-bit unsigned |
 | `question_count` | integer | |
@@ -184,7 +184,7 @@ shared), and each player's progress. See [Vocabulary](vocabulary.md).
 
 | Table | Rows | Key columns |
 |---|---|---|
-| `vocab_books` | one per book | `slug` (the file's book id), `position`, `title`, `kind` (`translation`, `definition` or `characters`), `term_lang`, `meaning_lang`, `ordering` (`book` or `alphabetical`), `credit` (attribution shown with the book), `visibility` (`private`: the owner's account only; `shared`: every account) |
+| `vocab_books` | one per book | `slug` (the file's book id), `position`, `title`, `kind` (`translation`, `definition`, `characters`, `sounds` or `formulas`), `term_lang`, `meaning_lang`, `ordering` (`book` or `alphabetical`), `credit` (attribution shown with the book), `visibility` (`private`: the owner's account only; `shared`: every account) |
 | `vocab_lessons` | one per lesson (chapter) | `book_id`, `position` (unique per book), `title`, `subtitle` |
 | `vocab_sections` | one per section | `lesson_id`, `position`, `title`, `subtitle` |
 | `vocab_entries` | one per entry | `section_id`, `position`, `term`, `meaning`, `grp` (heading inside the section), `feminine`, `note` (example), `reading` (Japanese rōmaji), `readings` (a kanji's on and kun readings), `translations` (JSON: the meaning in French, Spanish), `image` (the picture's SHA-256, or empty), `part` (its number on the picture, 0 for none), `audio` (a sound book's recording: its SHA-256, or empty), `info` (format 3: JSON `{"type", "readings", "functions"}`, or empty) |
@@ -285,8 +285,10 @@ runs: add tables and columns, rename or drop later.
 | `036_home_layout` | `layout` on `users`: the order of the home page's groups and cards, the groups opened (common SQL, one file) |
 | `037_github_deploy_levels` | The GitHub and deployment levels, `githubBeginner` to `githubExpert` and `deployBeginner` to `deployExpert`, allowed in `quiz_results.level` |
 | `038_node_levels` | The Node.js and npm levels, `nodeBeginner` to `nodeExpert`, allowed in `quiz_results.level` |
-| `040_vocab_sounds` | sound books: `sounds` allowed as `vocab_books.kind` (SQLite rebuilds the table), `vocab_sounds`, `audio` on `vocab_entries` (docs/birds.md) |
 | `039_user_prefs` | `prefs` on `users`: the player's display choices, kept on the server for every device (common SQL, one file) |
+| `040_vocab_sounds` | sound books: `sounds` allowed as `vocab_books.kind` (SQLite rebuilds the table), `vocab_sounds`, `audio` on `vocab_entries` (docs/birds.md) |
+| `041_linkml_levels` | The LinkML levels, `linkmlBeginner` to `linkmlExpert`, allowed in `quiz_results.level` |
+| `042_formulas` | formula books: `formulas` allowed as `vocab_books.kind` (SQLite rebuilds the table) (docs/formulas.md) |
 
 **File names.**
 
@@ -296,7 +298,7 @@ runs: add tables and columns, rename or drop later.
 
 **Adding a migration.**
 
-1. Create `012_name.sql`, or the pair of `012_name.sqlite.sql` and `012_name.postgres.sql`.
+1. Create `043_name.sql` (the next number), or the pair of `043_name.sqlite.sql` and `043_name.postgres.sql`.
 2. Restart the server.
 3. Never edit a migration that has already been applied somewhere: add a new one.
 

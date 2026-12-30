@@ -1,5 +1,5 @@
 /**
- * Marking a language course's exercise (docs/language-courses.md#marking):
+ * Marking a language course's exercise (docs/language-courses.md#folds):
  * each blank on its own, against the answers of the lesson's Markdown.
  *
  * - strict: equal to an answer once both are folded: case, spaces, final

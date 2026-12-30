@@ -154,6 +154,13 @@ account.
 After choosing a player, and at each visit, the app opens on the player's
 home page: **Que fait-on, Léa ?**
 
+**A new player first sees *Bienvenue !*:** seven areas to tick (Mathématiques,
+Sciences, Langues, Informatique, Économie, Découvrir, Sons). *Commencer* hides
+the activities of the areas not ticked and puts the chosen ones first; *Tout
+montrer* keeps everything. The page comes once, and only to a player with no
+work and no arrangement yet; anything hidden comes back from *⋯* on a card.
+See [Home page › Welcome](home.md#welcome).
+
 | Group | Activities | Shows |
 |---|---|---|
 | Mathématiques | 🧮 Calcul en colonnes, 📐 QCM, ∫ Analyse | For the QCM and calculus, how many kinds of question are to review |
@@ -629,7 +636,7 @@ They follow the written course *GitHub — a complete course*, part by part
 | Avancé | rebase and force-push, LFS, signed commits, sub-issues, the merge queue, stacked pull requests, nested teams, rulesets and bypass lists, reusable workflows, concurrency, runners, OIDC, pinning by SHA, script injection, CodeQL, secret scanning, dependency review, app and user tokens, webhook signatures, custom domains, the cloud agent's workflows, dev containers |
 | Expert | Git objects, rewriting history, search and GraphQL, CODEOWNERS precedence, bisect, Enterprise, SSO and SCIM, the audit log, layered rulesets, status functions, dynamic matrices, OIDC conditions, `pull_request_target`, SBOMs, attestations, advisories, the app JWT, stateless tokens, rate limits, narrowed tokens, Pages limits, Copilot billing and code review |
 
-## Déploiement
+## Deployment
 
 Activity **🚀 Déploiement**, in the *Informatique* group: multiple-choice
 tests on deployment systems at four levels, *Débutant* to *Expert*, in two
@@ -645,7 +652,7 @@ They follow the written course *Deployment systems — a complete course*.
 | Avancé | trunk-based development, preview environments, reproducible builds, minimal and multi-architecture images, expand/contract migrations, DORA, postmortems, Pulumi, CDK and Crossplane, policy as code, `lifecycle`, `import`, `moved`, HPA, Helm, Kustomize, RBAC, Argo CD, Flux, secrets in GitOps |
 | Expert | SLSA and hermetic builds, OCI, build secrets and signatures, shadow traffic, cells and bake time, burn-rate alerts, toil and chaos, OpenTofu and licences, blast radius, replacements, `removed`, tests and ephemeral values, scheduling, operators, graceful shutdown, Cloud Run in depth, disaster recovery |
 
-## Node.js et npm
+## Node.js and npm
 
 Activity **📦 Node.js et npm**, in the *Informatique* group: multiple-choice
 tests on Node.js and the npm ecosystem at four levels, *Débutant* to
@@ -918,6 +925,7 @@ word answered wrong goes back to the start.
 - **Written:** type the answer and press Enter. For Spanish answers, buttons under the field add *á é í ó ú ü ñ ¿ ¡*; for French ones, *é è ê à â ç ô î û ù œ*.
   - A missing accent or a single slip in a long word is counted right, and the correct spelling is shown.
   - A missing or wrong article (*lápiz* for *el lápiz*) is counted wrong: the gender belongs to the word.
+  - **The word's other side** is a warning, not a mistake: its sound where its meaning is asked (*qamutik* for ᖃᒧᑎᒃ, the rōmaji of a kanji), its meaning in another of the app's languages (*sledge* for a French question), or its meaning where its reading is asked. *⚠ C'est sa prononciation. On demande son sens, en français.* The answer is not recorded, the text typed stays selected, and the card waits for the answer asked.
 - **After each answer:** Enter goes on. The six dots show the word's box. A wrong answer comes back at the end of the session.
 - **The summary** lists the words to review, with their answers.
 

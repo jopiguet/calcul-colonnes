@@ -411,7 +411,7 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
   );
   sciences.append(labs);
 
-  // Chemistry and biology: the balancing test (docs/question-generators.md#balancing), then the labs (docs/discover.md).
+  // Chemistry and biology: the balancing test (docs/question-generators.md#balancing-equations), then the labs (docs/discover.md).
   const chembio = el("div", "activity-group");
   chembio.append(el("h2", "activity-group-title", ht("chembio")));
   const bench = el("div", "activity-grid");

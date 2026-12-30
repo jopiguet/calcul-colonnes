@@ -1,5 +1,5 @@
 /**
- * Lists and exports vocabulary books (see docs/vocabulary.md#export):
+ * Lists and exports vocabulary books (see docs/vocabulary.md#listing-and-exporting):
  *
  *   npm run vocab:export -- --list
  *   npm run vocab:export -- course-malayalam test-german [--out data/export] [--images]

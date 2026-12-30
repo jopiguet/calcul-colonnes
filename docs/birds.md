@@ -30,7 +30,7 @@ The recordings are not in the project: they are fetched, each with its licence, 
 ## A card
 
 - **The question is the recording.** It starts by itself when the card comes; **▶ Écouter** (or the key **R**) plays it again from the start, and the player's controls pause or move in it. Leaving the card or the page stops it.
-- **The answer:** the bird's name. In the first boxes, four names to choose from (birds of the same book; a song among songs). From box 3, in mixed mode, the name is typed ([Leitner boxes](vocabulary.md#leitner-boxes)): in the interface's language, or in another of the app's languages, or the scientific name. *Erithacus rubecula*, *rougegorge*, *robin* and *petirrojo* are all right for the robin.
+- **The answer:** the bird's name. In the first boxes, four names to choose from (birds of the same book; a song among songs). From box 3, in mixed mode, the name is typed ([Leitner boxes](vocabulary.md#the-learning-method)): in the interface's language, or in another of the app's languages, or the scientific name. *Erithacus rubecula*, *rougegorge*, *robin* and *petirrojo* are all right for the robin.
 - **After the answer:** the scientific name, *chant* or *cri*, and the recording's credit (*Enregistrement : XC123456 · recordist · CC BY-NC-SA 4.0 · xeno-canto.org/123456*).
 - **Songs first, calls later.** Each bird starts with its song. Its call joins the new cards once the song has reached box 3, that is once it has been named right in writing. A bird with no usable song (a gull, a shearwater, an owl whose recordings are all "call") starts with its call.
 - Only one direction: a bird is recognised, never "produced". There is no reading in Latin letters to show.

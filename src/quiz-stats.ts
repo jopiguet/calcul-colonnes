@@ -1,5 +1,5 @@
 /**
- * A test subject's statistics (docs/progress.md), at the top of its progress page: the same panels
+ * A test subject's statistics (docs/user-guide.md#progress-and-review-of-mistakes), at the top of its progress page: the same panels
  * as a book's (src/vocab-stats.ts): headline figures, the last 30 days, the last tests' scores,
  * each topic and each level. The numbers come from GET /api/users/:id/quiz-stats.
  */

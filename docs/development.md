@@ -49,7 +49,7 @@ never committed and never in a release zip.
 | `exercise.ts` | Drawing arithmetic exercises; column counts; reading a row of digit boxes |
 | `worksheet.ts` | The A4 PDF worksheet, written by hand (no library) |
 | `quiz.ts` | Multiple-choice screens: settings, question, results; review focus |
-| `course.ts`, `courses/` | The in-app courses, one per test (13): `courses/<id>/<lang>.md` loaded on demand, `courses/sections.ts` mapping topics and kinds to parts; the reader and the links from wrong answers |
+| `course.ts`, `courses/` | The in-app courses, one per test (17): `courses/<id>/<lang>.md` loaded on demand, `courses/sections.ts` mapping topics and kinds to parts; the reader and the links from wrong answers |
 | `markdown.ts`, `markdown-parse.ts` | The small Markdown reader for the courses: headings, lists, check lists, tables, code, links, TeX formulas, italics holding bold, `\` line breaks, hieroglyphs and cuneiform set in their font |
 | `lessons.ts`, `lessons-i18n.ts` | Language courses: a course's lessons and progress, a lesson with its exercises filled in on the page and marked, its summary and words; their texts. See [Language courses](language-courses.md). |
 | `progress.ts`, `progress-i18n.ts` | Progress pages of a player (the overview and each activity's), and their texts |
@@ -65,12 +65,19 @@ never committed and never in a release zip.
 | `home.ts` | A player's home page: activities by subject, what is waiting in each; the *← Accueil* bar of activities |
 | `vocab.ts`, `vocab-i18n.ts` | A vocabulary book's page: lessons, cards, summary, settings (rōmaji included), and their texts |
 | `vocab-stats.ts` | A book's statistics page: figures, charts in plain HTML, hardest words |
+| `quiz-stats.ts` | A test subject's statistics, at the top of its progress page: the same panels as a book's, from `GET /api/users/:id/quiz-stats` |
+| `welcome.ts` | The welcome page of a new player: the areas to learn, the rest hidden from the home page ([Home page › Welcome](home.md#welcome)) |
+| `home-layout.ts` | The home page's groups as the player arranges them: order, one line or whole, the arranging mode ([Home page › Arranging](home.md#arranging)) |
+| `bank-load.ts` | The question bank fetched for the tests and the progress page, asked again after a few minutes |
+| `sound.ts`, `sound-targets.ts` | Listening to a course: the ▶ buttons and the one sound playing; which words of a lesson carry one, shared with `server/sounds-build.ts` ([Sounds](sounds.md)) |
+| `tex.ts` | KaTeX, loaded the first time a formula is shown |
 | `discover/` | The Discover activities (dice, coins, logic grids), the physics, astronomy and biology labs, what the labs share, their texts; see [Discover](discover.md#code) |
 | `update.ts` | New build or stale data in a window left open: reload when quiet, or a *Mettre à jour* bar |
 | `auth-i18n.ts` | Their texts and the sign-in error messages |
 | `settings.ts` | Browser settings in `localStorage`, with validation of saved values |
 | `i18n.ts` | Interface texts (arithmetic part), current language, column names |
-| `quiz-i18n.ts` | Texts of tests and progress, names of the kinds of question, prompts and explanations |
+| `quiz-i18n.ts` | Texts of tests and progress, names of the kinds of question |
+| `quiz-i18n-questions.ts`, `quiz-i18n-*-questions.ts` | The prompts and explanations of the generated questions, loaded with the tests only; one file per subject for the larger ones |
 | `quiz-i18n-chemistry.ts` | The same for physical chemistry, merged into `quiz-i18n.ts` (as are `quiz-i18n-equilibria.ts`, `quiz-i18n-quantum.ts`, `quiz-i18n-kinetics.ts`, `quiz-i18n-spectroscopy.ts`, `quiz-i18n-statistical.ts`, `quiz-i18n-linux.ts`, `quiz-i18n-chembio.ts`, `quiz-i18n-sql.ts`, `quiz-i18n-rust.ts`, `quiz-i18n-ts.ts`, `quiz-i18n-react.ts`, `quiz-i18n-gcp.ts`, `quiz-i18n-cf.ts`, `quiz-i18n-marx.ts`, `quiz-i18n-econ.ts` and `quiz-i18n-calc.ts`) |
 | `dom.ts` | `el()` and `button()` helpers |
 | `style.css` | All styles; colours are CSS variables with a dark variant |
@@ -144,6 +151,11 @@ how to run it.
 | `vocab.ts` | Vocabulary storage, import, sessions, answers; `/api/vocab` |
 | `vocab-import.ts`, `check-vocab.ts` | `npm run vocab:import`, `npm run check:vocab` |
 | `characters-build.ts` | `npm run characters:build`: the kanji and kana book from the EDRDG dictionaries |
+| `vocab-export.ts` | `npm run vocab:export`: list books, export them as format-3 files ([Vocabulary › Listing and exporting](vocabulary.md#listing-and-exporting)) |
+| `formulas.ts`, `formulas-build.ts`, `check-formulas.ts` | The physics formula book: imported at start when it changes; `npm run formulas:build` writes `content/formulas/physics.json`; `npm run check:formulas` ([Formulas](formulas.md)) |
+| `notes.ts`, `notes-build.ts`, `check-notes.ts` | The musical note books: imported at start when they change; `npm run notes:build` synthesizes the sounds and draws the staves; `npm run check:notes` ([Notes](notes.md)) |
+| `birds-fetch.ts`, `check-birds.ts` | `npm run birds:fetch`: the bird books from xeno-canto, each recording with its licence; `npm run check:birds` against a fake xeno-canto ([Birds](birds.md)) |
+| `sounds-build.ts`, `pronounce.ts` | `npm run sounds:build`: the courses' words spoken by eSpeak NG at build time, and how each language is given to it; `npm run check:sounds` ([Sounds](sounds.md)) |
 | `check-discover.ts` | `npm run check:discover` |
 | `check-physics.ts` | `npm run check:physics` |
 | `check-astronomy.ts`, `check-biology.ts` | `npm run check:astronomy`, `npm run check:biology` |
@@ -205,7 +217,7 @@ Automated checks:
 
 | Command | What it covers | Time |
 |---|---|---|
-| `npm run check:quiz` | The question generators: correctness, distinct options, mistake labels, rendering, determinism. See [verification](question-generators.md#verification). | about a minute |
+| `npm run check:quiz` | The question generators: correctness, distinct options, mistake labels, rendering, determinism. See [verification](question-generators.md#verification). `CHECK_SHOW` sets how many failures are printed (25). | about ten minutes |
 | `npm run check:vocab` | Vocabulary grading and scheduling; with a file, every entry. See [Vocabulary](vocabulary.md#how-answers-are-graded). | a second |
 | `npm run check:family` | Invitations (`REGISTRATION=invite`), the owner's role, private books and bank, export, account deletion, `robots.txt`, through the real routes on a fresh SQLite file. See [Authentication › Family release](authentication.md#family-release). | a second |
 | `npm run check:discover` | The Discover engines: exact formulas against brute force, the generator on millions of trials, 1,200 logic grids. See [Discover](discover.md#checks-and-tests). | under 10 seconds |
@@ -217,7 +229,11 @@ Automated checks:
 | `npm run check:lessons` | The language courses (`content/courses/`): folds and marking; every lesson parsed in every language; the same exercises, answers and structure in all three; the lesson template; each answer typed back right, a wrong one wrong; five words a lesson, none taught twice. See [Language courses › Checks](language-courses.md#checks). | a few seconds |
 | `npm run check:exercises` | Marking workbook answers: invented cases of every rule of the keys; an invented EPUB workbook read, and drawn where a Chromium-based browser is found; with a book's folder, each item's key typed back. See [Workbook exercises](exercises.md#marking). | a second; a few more with the drawing |
 | `npm run check:tour` | The guided tour: the session flag for an account and a player's own login, migration 023 on existing rows, the same pages in every language, every chip a real label of the app. See [User guide › Guided tour](user-guide.md#guided-tour). | a second |
-| `npm run test:e2e` | The whole app in a browser: 171 tests | about ten minutes |
+| `npm run check:formulas` | The formula book: rebuilt as it is committed, every constant and equation against the grader. See [Formulas](formulas.md). | a few seconds |
+| `npm run check:notes` | The note books: read and imported as committed, names, pitches, staves, spellings of sharps and flats. See [Notes](notes.md). | a few seconds |
+| `npm run check:birds` | The bird books: species lists, choice of recordings, the fetch against a fake xeno-canto. See [Birds](birds.md). | a few seconds |
+| `npm run check:sounds` | Every word that can be listened to has its sound, and each `sounds.json` is up to date. See [Sounds](sounds.md). | a few seconds |
+| `npm run test:e2e` | The whole app in a browser: 229 tests in 48 files | about ten minutes |
 | `npm run test:e2e:postgres` | The same on PostgreSQL (`E2E_DATABASE_URL`, emptied first); CI runs both | about ten minutes |
 
 ### Browser tests
@@ -265,6 +281,15 @@ server; each signs up its own account.
 | `discover.spec.ts`, `puzzles.spec.ts`, `physics.spec.ts`, `astronomy.spec.ts`, `biology.spec.ts`, `curiosities.spec.ts` | The Discover labs: predict, try, compare, check; the logic grids; on a phone |
 | `lessons.spec.ts` | A Latin lesson: strict, free and choice answers marked, a free answer marked right by the player, all kept after a reload; the course's shared vocabulary book; a lesson on a phone; an Egyptian lesson: hieroglyphs in their font, the key row, answers typed as read, readings in the word list |
 | `workbook.spec.ts` | Workbook exercises on an invented book: gaps on the page and fields under it, the correction of a unit, answers kept, the routes' access |
+| `github-deploy.spec.ts` | The GitHub, deployment (Terraform), Node.js and LinkML tests, graded on the server, one on a phone |
+| `formulas.spec.ts` | The formula book: its card in *Sciences*, a constant drawn, values to three digits, equations in LaTeX or on a keyboard |
+| `birds.spec.ts`, `notes.spec.ts` | The sound books: the *Sons* group, a recording or a staff as the question, credits, notes named in any of the three languages |
+| `sounds.spec.ts` | Listening to the Egyptian and Malayalam courses; a course without sounds; an unknown file refused |
+| `home-arrange.spec.ts` | The home page arranged: one line per group, cards removed and put back, what waits first |
+| `welcome.spec.ts` | The welcome page: chosen areas only, or everything; shown once |
+| `settings.spec.ts` | The settings page: sections in the address, Back, a phone's drop-down list, one player at a time, the reading in Latin letters per course |
+| `other-side.spec.ts` | A written card answered with the word's sound or another language: a warning, the card stays open, nothing recorded |
+| `phone-keyboard.spec.ts` | On a phone, a written card's field gets no focus until it is tapped, so the keyboard opens |
 
 `helpers.ts` holds the shared steps; `owner.ts` the owner's account the test
 server creates before it starts; `bank.ts` the question bank as the server
@@ -293,6 +318,10 @@ npm run check:lessons
 npm run check:tour
 npm run check:family
 npm run check:exercises
+npm run check:formulas
+npm run check:notes
+npm run check:birds
+npm run check:sounds
 npm run test:e2e
 npm run test:e2e:postgres   # with E2E_DATABASE_URL
 ```

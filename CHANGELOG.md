@@ -1,5 +1,17 @@
 # Changelog
 
+## 9.8.3
+
+- **Documentation brought up to date with the code** (no change to the app):
+  - `docs/api.md`: `GET /api/users/:id/quiz-stats` described, with its query and response; the index lists the sound, statistics, workbook and course routes; the subjects of `/api/users/:id/tests` include GitHub, deployment, Node.js and LinkML; `PUT /api/admin/exercise-books/:id`; `welcomed` in the layout.
+  - `docs/development.md`: the source files added since 9.0 (welcome page, test statistics, home layout, sounds, KaTeX loader, question texts, formulas, notes, birds, sound building, vocabulary export); the checks `check:formulas`, `check:notes`, `check:birds`, `check:sounds` in the table and before a release; 229 browser tests in 48 files, and the spec files missing from the table; `check:quiz` takes about ten minutes; `CHECK_SHOW`; 17 in-app courses.
+  - `docs/architecture.md`: what the maintenance imports at start (bank, workbooks, the courses', note and formula books) and the mistakes backfill; the test chunk at ~990 KB; `better-sqlite3` optional; `esbuild` and `espeak-ng`.
+  - `docs/database.md`: migrations 041 and 042, the book kinds `sounds` and `formulas`, the LinkML levels, `welcomed`, the next migration number.
+  - `docs/user-guide.md`: the welcome page; the other-side warning on a written card; English headings for Deployment and Node.js.
+  - `README.md`: the LinkML test; the GitHub course's ten parts; statistics per test, the welcome page and the other-side warning; `check:birds`, `check:notes`.
+  - Broken anchors fixed in `docs/birds.md` and in four code comments (`docs/progress.md`, which does not exist, now points to the user guide).
+- **Removed `tests/e2e/zz-shot.spec.ts`**, a screenshot script left from making the presentation deck: it tested nothing.
+
 ## 9.8.2
 
 - **e2e `other-side.spec.ts` was flaky** (failed in CI, then 2 times in 3 locally): its card part took the session's first card, which the scheduler may draw in another order, may be a choice card, or may be ᐃᓄᐃᑦ, whose sound *inuit* is also a right answer for its meaning *les Inuit* (so no warning, rightly). The test now finds, through the API, the words whose sound draws the warning, and answers past other cards until one of them comes. No change to the app.
