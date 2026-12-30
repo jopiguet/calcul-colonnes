@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.8.2
+
+- **e2e `other-side.spec.ts` was flaky** (failed in CI, then 2 times in 3 locally): its card part took the session's first card, which the scheduler may draw in another order, may be a choice card, or may be ᐃᓄᐃᑦ, whose sound *inuit* is also a right answer for its meaning *les Inuit* (so no warning, rightly). The test now finds, through the API, the words whose sound draws the warning, and answers past other cards until one of them comes. No change to the app.
+
 ## 9.8.1
 
 - **CI: no step over 30 minutes.** `checks.yml` ran everything in one job (the generator checks, then the e2e suite twice), close to its 30-minute limit. It is now parallel jobs: *checks* (build, the content checks, now with `check:formulas`, the workbook check, the image), *questions* (`check:quiz` alone) and *e2e* on SQLite and PostgreSQL, two shards each. Every job and step has a timeout of 30 minutes or less. In `release.yml`, the wait for a Checks run on the tagged commit is cut from 44 to 27 minutes, and its steps have timeouts too. No change to the app.

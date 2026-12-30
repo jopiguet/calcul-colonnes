@@ -40,9 +40,34 @@ test("the sound or another language typed: a warning, the card stays open", asyn
   if (!(await lesson.evaluate((d) => (d as HTMLDetailsElement).open))) await lesson.locator("summary").click();
   await lesson.locator(".vocab-section button").first().click();
   const all = data.sections.flatMap((s) => s.words);
-  const prompt = (await page.locator(".vocab-prompt").innerText()).trim();
-  const card = all.find((w) => w.term === prompt)!;
-  await expect(page.locator(".vocab-ask")).toHaveText("Que veut dire ?");
+  // The words whose sound is not also a fair answer for their meaning (ᐃᓄᐃᑦ, "inuit", is right
+  // either way): asked through the API, which records nothing for them.
+  const warned = new Set<number>();
+  for (const w of all.filter((x) => x.reading)) {
+    const r = (await (await page.request.post("/api/vocab/answers", { data: { userId: user.id, entryId: w.id, direction: "recognise", mode: "written", given: w.reading, lang: "fr" } })).json()) as { verdict: string };
+    if (r.verdict === "other") warned.add(w.id);
+  }
+  // The cards come in the scheduler's order: answer past any without a sound of its own (a word
+  // whose reading is empty or is its meaning), or that asks something else, until one does.
+  let card: (typeof all)[number] | undefined;
+  for (let i = 0; i < 12 && !card; i++) {
+    await page.locator(".vocab-card").waitFor();
+    const prompt = (await page.locator(".vocab-prompt").innerText()).trim();
+    const ask = (await page.locator(".vocab-ask").innerText()).trim();
+    const candidates = all.filter((w) => w.term === prompt);
+    const fits = candidates.length === 1 && warned.has(candidates[0]!.id) && ask === "Que veut dire ?";
+    if (fits && (await page.locator(".vocab-input").count()) > 0) {
+      card = candidates[0];
+      break;
+    }
+    if (await page.locator(".vocab-input").count()) {
+      await page.locator(".vocab-input").fill("xyzzy");
+      await page.locator(".vocab-write button.primary").click();
+    } else await page.locator(".choice").first().click();
+    await page.getByRole("button", { name: /^(Continuer|Terminer)$/ }).click();
+  }
+  expect(card, "a card asking the meaning of a word with a sound").toBeDefined();
+  if (!card) return;
   await page.locator(".vocab-input").fill(card.reading);
   await page.locator(".vocab-write button.primary").click();
   await expect(page.locator(".vocab-feedback.warn")).toContainText("C'est sa prononciation");
