@@ -328,7 +328,7 @@ Two GitHub Actions workflows, for one developer working on `main`:
 
 | Workflow | When | What |
 |---|---|---|
-| [checks.yml](../.github/workflows/checks.yml) | Every push to `main` | Type checks and build, `check:quiz`, `check:vocab`, `check:family`, `check:discover`, `check:physics`, `check:astronomy`, `check:biology`, `check:math`, `check:tour`, the e2e suite on SQLite and again on PostgreSQL, the image build. Nothing is deployed. |
+| [checks.yml](../.github/workflows/checks.yml) | Every push to `main` | Parallel jobs, none longer than 30 minutes (every job and step has a timeout): **checks** (type checks and build, the content checks from `check:vocab` to `check:formulas`, `check:exercises`, the image build), **questions** (`check:quiz`, with PostgreSQL for the SQL questions) and **e2e**, the suite on SQLite and on PostgreSQL, each in two shards (`--shard=1/2`, `2/2`), four jobs at once. Nothing is deployed. |
 | [release.yml](../.github/workflows/release.yml) | A tag `v*`, or *Run workflow* | The same checks, unless the commit already passed them on `main`; then the steps below |
 
 A release:

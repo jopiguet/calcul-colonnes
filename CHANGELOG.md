@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.8.1
+
+- **CI: no step over 30 minutes.** `checks.yml` ran everything in one job (the generator checks, then the e2e suite twice), close to its 30-minute limit. It is now parallel jobs: *checks* (build, the content checks, now with `check:formulas`, the workbook check, the image), *questions* (`check:quiz` alone) and *e2e* on SQLite and PostgreSQL, two shards each. Every job and step has a timeout of 30 minutes or less. In `release.yml`, the wait for a Checks run on the tagged commit is cut from 44 to 27 minutes, and its steps have timeouts too. No change to the app.
+
 ## 9.8.0
 
 - **Statistics for each test subject**, like a book's: at the top of the subject's progress page, tiles (tests, questions and share right, the last 30 days, days in a row), right and wrong answers over the last 30 days, the last 20 tests' scores, each topic (weakest first, all time and the last 30 days) and each level (tests, share right, best score). `GET /api/users/:id/quiz-stats` over every test of the subject, counted in `shared/quiz/stats.ts`; `src/quiz-stats.ts` reuses the book statistics' panels. docs/user-guide.md.

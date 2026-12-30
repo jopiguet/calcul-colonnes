@@ -1,6 +1,7 @@
 # Every push to main: type checks, the generator checks, the e2e suite on
 # SQLite and again on PostgreSQL (the engine production uses), and the image
-# build. Nothing is deployed. The release workflow reuses this run when its tag
+# build, in parallel jobs: no job and no step runs longer than 30 minutes (each
+# has a timeout). The e2e suite is cut in two shards per database. Nothing is deployed. The release workflow reuses this run when its tag
 # points at a commit that passed it, and runs the same checks otherwise.
 name: Checks
 
@@ -13,9 +14,82 @@ permissions:
   contents: read
 
 jobs:
+  # Type checks, the content checks, the workbook check and the image build.
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        timeout-minutes: 10
+
+      - name: Type checks and build (app, server, tests)
+        run: npm run build && npm run build:server
+        timeout-minutes: 10
+
+      - name: Vocabulary, Discover, science, courses, sounds and formula checks
+        run: npm run check:vocab && npm run check:family && npm run check:discover && npm run check:physics && npm run check:astronomy && npm run check:biology && npm run check:math && npm run check:courses && npm run check:lessons && npm run check:tour && npm run check:birds && npm run check:notes && npm run check:formulas
+        timeout-minutes: 15
+
+      - run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
+
+      - name: Workbook marking, and an invented EPUB workbook drawn in Chromium
+        run: npm run check:exercises
+        timeout-minutes: 10
+
+      - name: The image builds
+        run: docker build --build-arg BUILD_ID=check-${{ github.sha }} -t luma:check .
+        timeout-minutes: 20
+
+  # The question generators, the longest check, on their own.
+  questions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+        timeout-minutes: 10
+
+      - name: Question generator checks
+        env:
+          # The generated SQL questions are run on SQLite and, here, on PostgreSQL too.
+          # The generated Rust programs are compiled with the runner's rustc (preinstalled).
+          CHECK_SQL_POSTGRES: postgresql://postgres:postgres@localhost:5432/postgres
+        run: npm run check:quiz
+        timeout-minutes: 25
+
+  # The e2e suite: each database, in two shards, four jobs at once.
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgres]
+        shard: [1, 2]
+    name: e2e (${{ matrix.database }}, ${{ matrix.shard }}/2)
     services:
       postgres:
         image: postgres:16
@@ -35,37 +109,25 @@ jobs:
           cache: npm
 
       - run: npm ci
+        timeout-minutes: 10
 
-      - name: Type checks and build (app, server, tests)
+      - name: Build (app, server)
         run: npm run build && npm run build:server
-
-      - name: Question, vocabulary and Discover checks
-        env:
-          # The generated SQL questions are run on SQLite and, here, on PostgreSQL too.
-          # The generated Rust programs are compiled with the runner's rustc (preinstalled).
-          CHECK_SQL_POSTGRES: postgresql://postgres:postgres@localhost:5432/postgres
-        run: npm run check:quiz && npm run check:vocab && npm run check:family && npm run check:discover && npm run check:physics && npm run check:astronomy && npm run check:biology && npm run check:math && npm run check:courses && npm run check:lessons && npm run check:tour && npm run check:birds && npm run check:notes
+        timeout-minutes: 10
 
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
 
-      - name: Workbook marking, and an invented EPUB workbook drawn in Chromium
-        run: npm run check:exercises
-
-      - name: e2e on SQLite
-        run: npx playwright test
-
-      - name: e2e on PostgreSQL
-        run: npx playwright test
+      - name: e2e on ${{ matrix.database }}, shard ${{ matrix.shard }} of 2
+        run: npx playwright test --shard=${{ matrix.shard }}/2
+        timeout-minutes: 25
         env:
-          E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/luma_e2e
+          E2E_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql://postgres:postgres@localhost:5432/luma_e2e' || '' }}
 
       - name: Keep the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
+          name: test-results-${{ matrix.database }}-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
-
-      - name: The image builds
-        run: docker build --build-arg BUILD_ID=check-${{ github.sha }} -t luma:check .
