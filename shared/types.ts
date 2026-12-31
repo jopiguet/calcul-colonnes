@@ -159,6 +159,50 @@ export interface QuizStats {
   levels: { level: string; tests: number; questions: number; right: number; best: number }[];
 }
 
+/** The owner's dashboard for one week (GET /api/admin/metrics, shared/metrics.ts, docs/metrics.md). */
+export interface Metrics {
+  /** The week shown: its Monday and its Sunday (the owner's days), and the weeks there is data for, newest first. */
+  week: { start: string; end: string };
+  weeks: string[];
+  /** Gate 1: families past their 8th week, and how many were active in it; learners measured for accuracy, and rising. */
+  gate: { reached: number; active: number; measured: number; rising: number };
+  use: {
+    learners: number;
+    activeLearners: number;
+    families: number;
+    activeFamilies: number;
+    /** Days with at least one answer, per active learner. */
+    activeDays: number | null;
+    /** Active families whose account opened a progress page in the week. */
+    parentViews: number;
+    /** Learners created in the week, and those who answered within 24 hours. */
+    newLearners: number;
+    firstSession: number;
+    /** Quiz flags and feedback per 1,000 answers in the week. */
+    flagsPer1000: number | null;
+    flags: number;
+    feedback: number;
+    answers: number;
+    /** Accounts other than the owner's, and those that joined by invitation. */
+    accounts: number;
+    invited: number;
+  };
+  /** Families by the week of their first answer, the last 12 cohorts, newest first: share active in weeks 1, 2, 4, 8 (null: not yet). */
+  cohorts: { start: string; families: number; shares: (number | null)[] }[];
+  learning: {
+    /** Learners with 8 weeks of answers: the median change of first-try accuracy, in points, last 4 weeks against first 4. */
+    accuracy: { measured: number; rising: number; median: number | null };
+    /** Vocabulary answers in the week to a card last seen 7 or more days before. */
+    recall: { answers: number; right: number };
+    /** Words newly known in the week, per active learner with snapshots on both sides. */
+    words: { learners: number; gained: number };
+    /** Column arithmetic, the last 28 days and the 28 before: answers and mistakes by operator, and the mistakes recognised. */
+    arithmetic: { operator: Operator; answers: number; wrong: number; carry: number; borrow: number; remainder: number; previousAnswers: number; previousWrong: number }[];
+    /** Levels passed (a first test at 80% or more) in the last 28 days, and the learners active then. */
+    levels: { passed: number; learners: number };
+  };
+}
+
 export interface Profile {
   user: User;
   skills: SkillProgress[];

@@ -12,13 +12,15 @@ import { BankStore } from "./quiz-bank.ts";
 import { importBankFile } from "./quiz-import.ts";
 import { ExerciseStore } from "./exercises.ts";
 import { importCourseVocab } from "./lessons.ts";
+import { MetricsStore } from "./metrics.ts";
 
 /**
  * Everything the database needs before a server version may serve it:
  * migrations, answers and mistakes rebuilt for older tests, vocabulary books
  * from VOCAB_FILE not yet imported, the question bank from QUIZ_BANK_FILE when
  * the server has none, workbooks from EXERCISE_BOOKS not yet imported, the
- * language courses' vocabulary books when they changed, expired sessions removed.
+ * language courses' vocabulary books when they changed, expired sessions removed,
+ * the dashboard's old events and snapshots removed and today's snapshot taken.
  *
  * Locally it runs at every start (as before). On Cloud Run it runs once per
  * release as a job (`node dist-server/index.js maintenance`), so instances
@@ -104,4 +106,8 @@ export async function maintain(db: Database): Promise<void> {
   if (formulaBooks.length > 0) log.info(`formula books imported: ${formulaBooks.join(", ")}`);
 
   await new AuthStore(db).deleteExpired();
+  // The dashboard's events and snapshots after 13 months; today's snapshot (docs/metrics.md).
+  const metrics = new MetricsStore(db);
+  await metrics.purge();
+  await metrics.snapshotIfDue();
 }

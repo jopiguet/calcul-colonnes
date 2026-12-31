@@ -503,6 +503,7 @@ export class Repository {
         vocabularySkipped: await all("SELECT * FROM vocab_skips WHERE user_id = $1", [id]),
         exerciseAnswers: await all("SELECT book_id, exercise_id, answers, results, score, total, checked_at, updated_at FROM exercise_answers WHERE user_id = $1 ORDER BY book_id, exercise_id", [id]),
         lessonAnswers: await all("SELECT course, lesson, exercise, answers, results, overrides, score, total, checked_at FROM lesson_answers WHERE user_id = $1 ORDER BY course, lesson, exercise", [id]),
+        vocabularySnapshots: await all("SELECT day, known, mastered FROM vocab_snapshots WHERE user_id = $1 ORDER BY day", [id]),
       });
     }
     const sharedWithMe = await all(
@@ -510,7 +511,8 @@ export class Repository {
       [accountId],
     );
     const feedback = await all("SELECT at, page, version, text FROM feedback WHERE account_id = $1 ORDER BY at", [accountId]);
-    return { format: "luma-export", exportedAt: new Date().toISOString(), account, signInMethods: methods, players, sharedWithMe, feedback };
+    const events = await all("SELECT at, kind, user_id, detail FROM events WHERE account_id = $1 ORDER BY at", [accountId]);
+    return { format: "luma-export", exportedAt: new Date().toISOString(), account, signInMethods: methods, players, sharedWithMe, feedback, events };
   }
 
   // ------------------------------------------------------------- feedback

@@ -1,7 +1,7 @@
 {
   "name": "calcul-colonnes",
   "private": true,
-  "version": "9.8.3",
+  "version": "10.0.0",
   "type": "module",
   "engines": {
     "node": ">=20.12"
@@ -19,11 +19,13 @@
     "test:e2e": "playwright test",
     "vocab:import": "tsx server/vocab-import.ts",
     "vocab:export": "tsx server/vocab-export.ts",
+    "metrics:report": "tsx server/metrics-print.ts",
     "characters:build": "tsx server/characters-build.ts",
     "quiz:import": "tsx server/quiz-import.ts",
     "quiz:flags": "tsx server/quiz-flags.ts",
     "check:vocab": "tsx server/check-vocab.ts",
     "check:family": "tsx server/check-family.ts",
+    "check:metrics": "tsx server/check-metrics.ts",
     "check:discover": "tsx server/check-discover.ts",
     "check:physics": "tsx server/check-physics.ts",
     "test:e2e:postgres": "node -e \"if(!process.env.E2E_DATABASE_URL){console.error('set E2E_DATABASE_URL to a database that may be emptied');process.exit(2)}\" && playwright test",

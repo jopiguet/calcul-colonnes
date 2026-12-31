@@ -232,6 +232,15 @@ The player's answers to the exercises of the language courses. See [Language cou
 |---|---|
 | `lesson_answers` | `user_id`, `course`, `lesson`, `exercise` (the key), `answers` (JSON list), `results` (JSON: each blank's result), `overrides` (JSON: blanks marked right by the player), `score`, `total`, `checked_at` |
 
+### Dashboard
+
+What the owner's dashboard needs beyond the answers. See [The owner's dashboard](metrics.md).
+
+| Table | Content |
+|---|---|
+| `events` | `at`, `kind` (`session_start`, `progress_view`, `welcome_choice`), `account_id`, `user_id`, `detail` (`account` or `player`; `some` or `all`). Kept 13 months |
+| `vocab_snapshots` | `day` (UTC day number), `user_id`, `known`, `mastered`: each player's words once a day. Kept 13 months |
+
 ### `schema_migrations`
 
 The versions of the migrations already applied.
@@ -289,6 +298,7 @@ runs: add tables and columns, rename or drop later.
 | `040_vocab_sounds` | sound books: `sounds` allowed as `vocab_books.kind` (SQLite rebuilds the table), `vocab_sounds`, `audio` on `vocab_entries` (docs/birds.md) |
 | `041_linkml_levels` | The LinkML levels, `linkmlBeginner` to `linkmlExpert`, allowed in `quiz_results.level` |
 | `042_formulas` | formula books: `formulas` allowed as `vocab_books.kind` (SQLite rebuilds the table) (docs/formulas.md) |
+| `043_metrics` | the owner's dashboard: `events`, `vocab_snapshots` (docs/metrics.md) |
 
 **File names.**
 
@@ -298,7 +308,7 @@ runs: add tables and columns, rename or drop later.
 
 **Adding a migration.**
 
-1. Create `043_name.sql` (the next number), or the pair of `043_name.sqlite.sql` and `043_name.postgres.sql`.
+1. Create `044_name.sql` (the next number), or the pair of `044_name.sqlite.sql` and `044_name.postgres.sql`.
 2. Restart the server.
 3. Never edit a migration that has already been applied somewhere: add a new one.
 

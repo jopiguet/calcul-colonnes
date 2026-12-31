@@ -38,6 +38,7 @@ import { adminRoutes } from "./admin.ts";
 import { APP_VERSION } from "./version.ts";
 import { log } from "./runtime.ts";
 import { computeQuizStats } from "../shared/quiz/stats.ts";
+import { MetricsStore } from "./metrics.ts";
 
 /** A test subject named in a query: one the levels know. */
 const isSubject = (value: string | undefined): value is ReturnType<typeof subjectOf> => value !== undefined && LEVELS.some((l) => subjectOf(l) === value);
@@ -111,7 +112,13 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   const feedbackLimit = new RateLimit(20, 15 * 60_000);
   const bank = new BankStore(db);
   const store = new AuthStore(db);
+  const metrics = new MetricsStore(db);
   const api = new Hono<AppEnv>();
+  // Each player's vocabulary once a UTC day, taken after the first request of the day (docs/metrics.md#snapshots).
+  api.use("*", async (_c, next) => {
+    await next();
+    void metrics.snapshotIfDue();
+  });
 
   api.use("*", originCheck(authConfig));
   api.use("*", loadSession(store, authConfig));
@@ -180,7 +187,12 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
       }
     })();
     if (!body || typeof body.layout !== "object" || body.layout === null || Array.isArray(body.layout)) return c.json({ error: "invalid layout" }, 400);
-    await repository.setLayout(user.id, layoutOf(body.layout));
+    const layout = layoutOf(body.layout);
+    await repository.setLayout(user.id, layout);
+    // The welcome page answered: everything, or the areas chosen (docs/metrics.md#events).
+    if (layout.welcomed && !user.layout?.welcomed) {
+      await metrics.record("welcome_choice", { accountId: c.get("session")!.accountId, userId: user.id, detail: (user.hidden?.length ?? 0) > 0 ? "some" : "all" });
+    }
     return c.body(null, 204);
   });
 
@@ -255,7 +267,17 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
     return c.json(await repository.pastTests(id, LEVELS.filter((l) => subjectOf(l) === subject), PAST_TESTS));
   });
 
-  // A player's statistics on one test subject (docs/progress.md): every test, not only the last ones.
+  // A progress page opened, for the owner's dashboard: by the account (a parent) or by the player's own login.
+  data.post("/events", async (c) => {
+    const body = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    if (body.kind !== "progress_view" || !isInt(body.userId, 1, Number.MAX_SAFE_INTEGER)) return c.json({ error: "invalid event" }, 400);
+    if (!(await repository.getUser(body.userId, scope(c)))) return c.json({ error: "unknown user" }, 404);
+    const session = c.get("session")!;
+    await metrics.record("progress_view", { accountId: session.accountId, userId: body.userId, detail: session.playerId === null ? "account" : "player" });
+    return c.body(null, 204);
+  });
+
+  // A player's statistics on one test subject (docs/user-guide.md#progress-and-review-of-mistakes): every test, not only the last ones.
   data.get("/users/:id/quiz-stats", async (c) => {
     const id = Number(c.req.param("id"));
     if (!isInt(id, 1, Number.MAX_SAFE_INTEGER)) return c.json({ error: "invalid id" }, 400);
@@ -321,7 +343,7 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   });
 
   // The owner's page: invitations, who sees which content, feedback.
-  data.route("/admin", adminRoutes({ store, repository, vocab: vocabStore, exercises: exerciseStore, publicUrl: authConfig.publicUrl, registration: authConfig.registration }));
+  data.route("/admin", adminRoutes({ store, repository, metrics, vocab: vocabStore, exercises: exerciseStore, publicUrl: authConfig.publicUrl, registration: authConfig.registration }));
   data.route("/quiz", bankRoutes(bank, repository, scope as (c: never) => Scope));
 
   api.route("/", data);

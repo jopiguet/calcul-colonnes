@@ -4,6 +4,9 @@ import type { AuthStore } from "./auth/store.ts";
 import type { Repository } from "./repository.ts";
 import type { VocabStore } from "./vocab.ts";
 import type { ExerciseStore } from "./exercises.ts";
+import type { MetricsStore } from "./metrics.ts";
+import { metricsReport } from "../shared/metrics-report.ts";
+import { isMetricsLang } from "../shared/metrics-i18n.ts";
 
 /**
  * The owner's page (docs/authentication.md#family-release): invitations to
@@ -34,6 +37,7 @@ function download(c: Context<AppEnv>, name: string, body: unknown): Response {
 export function adminRoutes(deps: {
   store: AuthStore;
   repository: Repository;
+  metrics: MetricsStore;
   vocab: VocabStore;
   exercises: ExerciseStore;
   publicUrl: URL;
@@ -42,6 +46,40 @@ export function adminRoutes(deps: {
   const { store, repository, vocab, exercises } = deps;
   const admin = new Hono<AppEnv>();
   admin.use("*", ownerOnly);
+
+  /**
+   * The dashboard (docs/metrics.md): `week`, any day of the week (YYYY-MM-DD, the present week when absent), and
+   * `tz`, the owner's offset from UTC in minutes.
+   */
+  const weekQuery = (c: Context<AppEnv>): { week: number | null; offsetMinutes: number } | null => {
+    const tz = Number(c.req.query("tz") ?? 0);
+    const raw = c.req.query("week");
+    if (!Number.isInteger(tz) || Math.abs(tz) > 14 * 60) return null;
+    if (raw === undefined || raw === "") return { week: null, offsetMinutes: tz };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+    // Noon of that day, in the owner's zone.
+    const at = Date.parse(`${raw}T12:00:00Z`) - tz * 60_000;
+    return Number.isFinite(at) ? { week: at, offsetMinutes: tz } : null;
+  };
+
+  admin.get("/metrics", async (c) => {
+    const q = weekQuery(c);
+    if (!q) return c.json({ error: "invalid week" }, 400);
+    return c.json(await deps.metrics.metrics(q));
+  });
+
+  /** The same week as a Markdown file, in the owner's language (fr, es or en). */
+  admin.get("/metrics/report", async (c) => {
+    const q = weekQuery(c);
+    const lang = c.req.query("lang") ?? "fr";
+    if (!q || !isMetricsLang(lang)) return c.json({ error: "invalid week" }, 400);
+    const m = await deps.metrics.metrics(q);
+    return c.body(metricsReport(m, lang), 200, {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": `attachment; filename="luma-week-${m.week.start}.md"`,
+      "Cache-Control": "no-store",
+    });
+  });
 
   admin.get("/", async (c) => {
     const books = await vocab.books(true);

@@ -58,8 +58,8 @@ The ⚙️ button at the top opens *⚙️ Paramètres* (not shown in a player's
 session). The page has an address of its own, `#settings/<section>`: the
 browser's Back button leaves it for the screen it was opened from, as does
 *Retour* at the bottom; a reload stays on the same section. Its sections are
-tabs on a wide screen, a drop-down list on a phone. *Contenus* and *Famille*
-are only for the owner's account.
+tabs on a wide screen, a drop-down list on a phone. *Tableau de bord*,
+*Contenus* and *Famille* are only for the owner's account.
 
 **👤 Joueurs.** One player at a time, chosen in the *Joueur* list (the player
 in play first). Each part opens and closes from its title:
@@ -84,6 +84,14 @@ in play first). Each part opens and closes from its title:
   - **Sign out other devices:** for a lost phone or a shared computer.
   - **Sign out:** this device only.
 
+**📊 Tableau de bord** (the owner's account only): how Luma is used and whether
+people learn with it, one week at a time, in totals only. See [The owner's dashboard](metrics.md).
+
+- **Semaine:** the weeks since the first answer, the present one first; *⬇ Rapport de la semaine* downloads the week as a Markdown file.
+- **Porte 1 · ils reviennent:** the families active in their 8th week (the bar marks 60%), and the learners whose first-try answers are rising.
+- **The four tiles:** active learners (10 answers or more in the week), active days per learner, week-8 retention, progress pages opened by a parent.
+- **Ce qui est appris:** accuracy gain, delayed recall of the vocabulary, words newly known, levels passed. **Utilisation:** active families, first session, flags and feedback, invitations. Then the families by week of arrival, and column arithmetic with the carries and borrows left out. On a phone the tables keep their figures and leave the definitions out.
+
 **📚 Contenus** (the owner's account only, the first one on the server):
 
 - **Ce que voient les autres comptes:** each vocabulary book (by language), each workbook, and the written questions: *Moi seulement* or *Tous les comptes*. A book you own stays *Moi seulement*; the kanji (open licences) can be shared. *Chercher un livre* narrows a long list.
@@ -96,7 +104,7 @@ in play first). Each part opens and closes from its title:
 
 **📦 Données:**
 
-- **Télécharger mes données:** everything stored about the account and its players, as a JSON file.
+- **Télécharger mes données:** everything stored about the account and its players, as a JSON file, with the sign-ins and progress pages opened that the owner's dashboard counts.
 - **Supprimer mon compte:** after typing the account's name, deletes the account, its players with all their results, its sign-ins and shares, at once and for good.
 - **🔒 Confidentialité:** what is stored, who sees it, for how long.
 

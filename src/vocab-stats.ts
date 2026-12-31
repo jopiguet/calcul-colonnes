@@ -10,7 +10,7 @@ import type { VocabLevelWord, VocabStats } from "../shared/types";
 import { TOP_BOX } from "../shared/vocab/schedule";
 import { button, el } from "./dom";
 import { currentLang } from "./i18n";
-import { vocab, type User, type VocabBookInfo } from "./store";
+import { progressViewed, vocab, type User, type VocabBookInfo } from "./store";
 import { bookTitle, statusBar } from "./vocab";
 import { vt } from "./vocab-i18n";
 
@@ -150,6 +150,7 @@ export async function statsView(ctx: StatsContext): Promise<HTMLElement> {
   const back = button("ghost small", `← ${vt("backToLessons")}`, ctx.onBack);
   wrap.append(back, el("h1", "title", vt("statsTitle")), el("p", "vocab-source", `${bookTitle(book)} · ${book.title}`));
   const s: VocabStats = await vocab.stats(ctx.user.id, book.id);
+  progressViewed(ctx.user.id);
 
   // Headline figures.
   const seen = s.words.total - s.words.new;

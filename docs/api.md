@@ -31,9 +31,10 @@ from the app's own origin.
 | `POST` | [`/api/vocab/answers`](#post-apivocabanswers) | Record an answer; the server grades it |
 | | [`/api/exercises/…`](#workbook-exercises) | Workbook exercises |
 | | [`/api/courses/…`](#language-courses) | Language courses |
+| `POST` | [`/api/events`](#post-apievents) | A progress page opened, for the owner's dashboard |
 | `POST` | [`/api/feedback`](#family-release) | Send feedback to the owner |
 | `GET` | [`/api/export`](#family-release) | Everything stored about the account (account sessions only) |
-| `GET` `POST` `DELETE` `PUT` | [`/api/admin/…`](#family-release) | The owner's page: invitations, content visibility, vocabulary export, feedback |
+| `GET` `POST` `DELETE` `PUT` | [`/api/admin/…`](#family-release) | The owner's page: invitations, content visibility, vocabulary export, feedback, the dashboard |
 
 The [authentication routes](#authentication) are under `/api/auth`.
 
@@ -61,12 +62,14 @@ See [Authentication › Family release](authentication.md#family-release).
 | `POST` | `/api/auth/register` | `invite` added | With `REGISTRATION=invite`, required once the owner exists: `403 invite_invalid` otherwise |
 | `GET` | `/api/auth/oauth/:provider/start?intent=login&invite=…` | | The invitation for a provider's sign-up |
 | `DELETE` | `/api/auth/account` | `{ "confirm": "delete-account" }` | Deletes the account and everything it owns. `409 owner_with_members` for the owner while other accounts exist |
-| `GET` | `/api/export` | | The account, its sign-in methods (no secret), its players with all their results, shares and feedback, as a file |
+| `GET` | `/api/export` | | The account, its sign-in methods (no secret), its players with all their results and vocabulary snapshots, shares, feedback and the dashboard's events, as a file |
 | `POST` | `/api/feedback` | `{ "text": "…", "page": "home" }` | At most 2,000 characters; 20 per account in 15 minutes |
 | `GET` | `/api/admin` | | Owner only (`403 owner_only` otherwise): registration mode, invitations, books with their visibility, the bank's, the last 100 feedback messages |
 | `POST` | `/api/admin/invites` | `{ "note": "Tante Rosa" }` | `{ code, link, invite }`: the link is shown once |
 | `DELETE` | `/api/admin/invites/:id` | | |
 | `PUT` | `/api/admin/books/:id` | `{ "visibility": "shared" }` | `private` or `shared` |
+| `GET` | `/api/admin/metrics?week=2027-01-04&tz=60` | | The dashboard's figures for the week holding `week` (the present week when absent), days in the zone `tz` (minutes east of UTC): `Metrics` in `shared/types.ts`, described in [The owner's dashboard](metrics.md). `400 invalid week` for a bad date or zone |
+| `GET` | `/api/admin/metrics/report?week=…&tz=…&lang=fr` | | The same week as a Markdown file, `luma-week-<monday>.md`; `lang` `fr`, `es` or `en` |
 | `GET` | `/api/admin/books/:id/export` | | The book as a format-3 file, `<book id>.json`, pictures left out ([Vocabulary](vocabulary.md#listing-and-exporting)) |
 | `GET` | `/api/admin/vocab-export` | | Every book, `{ exported, books: [file, …] }`, `vocabulary-<date>.json` |
 | `PUT` | `/api/admin/exercise-books/:id` | `{ "visibility": "shared" }` | A workbook: `private` or `shared` |
@@ -322,6 +325,18 @@ first; `topics` every topic answered, all time and over the last 30 days;
 `levels` every level taken, `best` being the best score of one test in %.
 `400` for a bad id, subject or `tz`; `404 unknown user` for a player the
 session may not see.
+
+## `POST /api/events`
+
+```json
+{ "kind": "progress_view", "userId": 3 }
+```
+
+Sent by the app when a progress page or a book's statistics open, for the
+[owner's dashboard](metrics.md#events). `204`; the same player's page within 30
+minutes is recorded once. `400 invalid event` for any other `kind`; `404 unknown user`
+for a player the session may not see. Sign-ins and the welcome page are recorded by
+the server itself.
 
 ## `POST /api/attempts`
 

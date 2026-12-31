@@ -6,7 +6,7 @@ import { bookTitle, statusBar } from "./vocab";
 import { vocabBooks } from "./home";
 import { prt } from "./progress-i18n";
 import { levelName, mistakeName, qt, skillName, statusName, testDate, topicName } from "./quiz-i18n";
-import { store, vocab, type PastTest, type User, type VocabBookInfo, type VocabProgress } from "./store";
+import { progressViewed, store, vocab, type PastTest, type User, type VocabBookInfo, type VocabProgress } from "./store";
 
 /**
  * Progress pages. The overview shows every activity of a player at a glance,
@@ -366,6 +366,7 @@ export async function progressView(ctx: ProgressContext): Promise<HTMLElement> {
   }
   if (ctx.scope === "all" || ctx.scope === "columns") allTests = false;
   const profile = await store.profile(ctx.user.id);
+  progressViewed(ctx.user.id);
   const wrap = el("section", `sheet progress-page is-${ctx.scope}`);
   wrap.append(el("h1", "title", `📈 ${qt("progressOf", { name: ctx.user.name })}`));
   if (ctx.scope === "all") {

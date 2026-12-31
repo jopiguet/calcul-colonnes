@@ -1,4 +1,5 @@
 import type {
+  Metrics,
   AuthOptions,
   AuthState,
   HomeLayout,
@@ -115,6 +116,16 @@ export const admin = {
   bankVisibility: (visibility: "private" | "shared"): Promise<void> => call("/admin/bank", { method: "PUT", body: JSON.stringify({ visibility }) }),
   exerciseBookVisibility: (id: string, visibility: "private" | "shared"): Promise<void> =>
     call(`/admin/exercise-books/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ visibility }) }),
+  /** The dashboard (docs/metrics.md): a week (any of its days; null: this one), days in the browser's time zone. */
+  metrics: (week: string | null): Promise<Metrics> =>
+    call(`/admin/metrics?tz=${-new Date().getTimezoneOffset()}${week ? `&week=${week}` : ""}`),
+  /** The same week as a Markdown file, to download. */
+  reportUrl: (week: string): string => `/api/admin/metrics/report?tz=${-new Date().getTimezoneOffset()}&week=${week}&lang=${currentLang()}`,
+};
+
+/** A progress page opened, for the owner's dashboard; never in the way if it fails. */
+export const progressViewed = (userId: number): void => {
+  void post("/events", { kind: "progress_view", userId }).catch(() => undefined);
 };
 
 /** "Send feedback": a few lines for the owner. */

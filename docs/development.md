@@ -66,6 +66,7 @@ never committed and never in a release zip.
 | `vocab.ts`, `vocab-i18n.ts` | A vocabulary book's page: lessons, cards, summary, settings (rōmaji included), and their texts |
 | `vocab-stats.ts` | A book's statistics page: figures, charts in plain HTML, hardest words |
 | `quiz-stats.ts` | A test subject's statistics, at the top of its progress page: the same panels as a book's, from `GET /api/users/:id/quiz-stats` |
+| `dashboard.ts` | The owner's dashboard, a section of the settings page: the week, gate 1, the figures and tables ([The owner's dashboard](metrics.md)) |
 | `welcome.ts` | The welcome page of a new player: the areas to learn, the rest hidden from the home page ([Home page › Welcome](home.md#welcome)) |
 | `home-layout.ts` | The home page's groups as the player arranges them: order, one line or whole, the arranging mode ([Home page › Arranging](home.md#arranging)) |
 | `bank-load.ts` | The question bank fetched for the tests and the progress page, asked again after a few minutes |
@@ -117,6 +118,7 @@ how to run it.
 | `exercises/` | Workbook exercises: the book file's format, the marking against the key, what the routes send; see [Workbook exercises](exercises.md) |
 | `lessons/` | Language courses: the lesson Markdown and its blanks (`format.ts`), the folds and the marking (`grade.ts`), what the routes send (`api.ts`); see [Language courses](language-courses.md) |
 | `discover/` | Discover engines and models: two dice, a coin, logic grids, the physics simulations, the astronomy and biology models; see [Discover](discover.md#code) |
+| `metrics.ts`, `metrics-report.ts`, `metrics-i18n.ts` | The owner's dashboard: the week's figures counted from the rows, the tables the page and the report share, their texts in three languages ([The owner's dashboard](metrics.md)) |
 
 ### `server/`
 
@@ -124,9 +126,12 @@ how to run it.
 |---|---|
 | `index.ts` | Startup: `.env`, database, migrations, backfill, HTTP server, static files |
 | `app.ts` | Middleware order, data routes and input validation |
-| `admin.ts` | The owner's routes (`/api/admin`): invitations, content visibility, feedback |
+| `admin.ts` | The owner's routes (`/api/admin`): invitations, content visibility, feedback, the dashboard and its report |
+| `metrics.ts` | The dashboard's rows, the events, the daily vocabulary snapshot and the purge after 13 months ([The owner's dashboard](metrics.md)) |
+| `metrics-print.ts` | `npm run metrics:report`: the week as Markdown on the terminal |
 | `version.ts` | The app's version, recorded with feedback |
 | `check-family.ts` | `npm run check:family` |
+| `check-metrics.ts` | `npm run check:metrics` |
 | `auth/` | Sign-in: settings, passwords, sessions, providers, routes. See [Authentication](authentication.md#code). |
 | `repository.ts` | Every SQL query; grading of attempts and tests; progress |
 | `db/index.ts` | `Database` interface; choice of engine from the environment |
@@ -220,6 +225,7 @@ Automated checks:
 | `npm run check:quiz` | The question generators: correctness, distinct options, mistake labels, rendering, determinism. See [verification](question-generators.md#verification). `CHECK_SHOW` sets how many failures are printed (25). | about ten minutes |
 | `npm run check:vocab` | Vocabulary grading and scheduling; with a file, every entry. See [Vocabulary](vocabulary.md#how-answers-are-graded). | a second |
 | `npm run check:family` | Invitations (`REGISTRATION=invite`), the owner's role, private books and bank, export, account deletion, `robots.txt`, through the real routes on a fresh SQLite file. See [Authentication › Family release](authentication.md#family-release). | a second |
+| `npm run check:metrics` | The dashboard: mistakes recognised in operations, a week of invented families, the report in three languages; events, owner-only routes, snapshot and purge on a fresh SQLite file (`CHECK_METRICS_POSTGRES`: on PostgreSQL). See [The owner's dashboard](metrics.md#checks). | a second |
 | `npm run check:discover` | The Discover engines: exact formulas against brute force, the generator on millions of trials, 1,200 logic grids. See [Discover](discover.md#checks-and-tests). | under 10 seconds |
 | `npm run check:physics` | The physics playground: every simulation against its exact solution and the conservation laws. See [Discover](discover.md#physics-checks). | about 15 seconds |
 | `npm run check:astronomy` | The astronomy models against an integration, Newton's gravity and centuries of eclipses. See [Discover](discover.md#astronomy-checks). | a few seconds |
@@ -233,7 +239,7 @@ Automated checks:
 | `npm run check:notes` | The note books: read and imported as committed, names, pitches, staves, spellings of sharps and flats. See [Notes](notes.md). | a few seconds |
 | `npm run check:birds` | The bird books: species lists, choice of recordings, the fetch against a fake xeno-canto. See [Birds](birds.md). | a few seconds |
 | `npm run check:sounds` | Every word that can be listened to has its sound, and each `sounds.json` is up to date. See [Sounds](sounds.md). | a few seconds |
-| `npm run test:e2e` | The whole app in a browser: 229 tests in 48 files | about ten minutes |
+| `npm run test:e2e` | The whole app in a browser: 235 tests in 49 files | about ten minutes |
 | `npm run test:e2e:postgres` | The same on PostgreSQL (`E2E_DATABASE_URL`, emptied first); CI runs both | about ten minutes |
 
 ### Browser tests
@@ -271,6 +277,7 @@ server; each signs up its own account.
 | `screens.spec.ts` | Computer, upright tablet and phone: a book's page in two columns or one, the width of a question, nothing wider than a phone's screen |
 | `overview.spec.ts` | The home page on a wide screen and a phone; the progress overview; a lesson's words, skipped and put back |
 | `family.spec.ts` | The owner's invitations and what other accounts see; a member's feedback, export and deletion; the owner's account kept; privacy page, never indexed |
+| `dashboard.spec.ts` | The owner's dashboard: gate, tiles and tables as the API answers, another week, the report downloaded; no dashboard for a member; a progress view counted once |
 | `sharing.spec.ts` | The activities a player sees; a player shared with another account by a single-use code |
 | `tour.spec.ts` | The guided tour: shown once, skipped and opened again, on a phone |
 | `update.spec.ts` | A new version: `version.json` checked, a quiet window reloaded, a session left to finish |
@@ -317,6 +324,7 @@ npm run check:courses
 npm run check:lessons
 npm run check:tour
 npm run check:family
+npm run check:metrics
 npm run check:exercises
 npm run check:formulas
 npm run check:notes

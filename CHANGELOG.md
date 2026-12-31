@@ -1,5 +1,26 @@
 # Changelog
 
+## 10.0.0
+
+The first release of the business plan's 10.x series: the measures that tell whether
+Luma works, before payments (10.2). See [docs/metrics.md](docs/metrics.md).
+
+- **The owner's dashboard**, a section of the settings page (`#settings/dashboard`, owner only), week by week in the owner's time zone:
+  - **Gate 1:** families active in their 8th week (the bar marks 60%), learners whose first-try accuracy rises.
+  - **Tiles:** active learners (10 answers or more in the week), active days per learner, week-8 retention, progress pages opened by a parent.
+  - **Learning:** accuracy gain (last 4 weeks with answers against the first 4, median), delayed recall (cards answered 7 days or more after the last time), words newly known, levels passed.
+  - **Use:** active families, first session within 24 hours, flags and feedback per 1,000 answers, accounts by invitation.
+  - **Families by week of arrival**, the last 12 cohorts, share active in weeks 1, 2, 4 and 8.
+  - **Column arithmetic** over 28 days against the 28 before, with the mistakes recognised from the answer: the carry left out, the borrow left out, the wrong remainder (`classifyAttempt`).
+  - Totals only; in French, Spanish and English; tables on a phone keep their figures.
+- **The weekly report:** *Rapport de la semaine* downloads the week as Markdown (`GET /api/admin/metrics/report`); `npm run metrics:report` prints it from the database of `.env`.
+- **Events** (`events`): sign-ins (`session_start`), progress pages and book statistics opened (`progress_view`, through `POST /api/events`, once per half hour and player), the welcome page answered (`welcome_choice`).
+- **Vocabulary snapshots** (`vocab_snapshots`): each player's words known and mastered once a UTC day, after the first request of the day and at maintenance.
+- **Kept 13 months**, then purged by the maintenance run; both are in the account's data download. The privacy page says what is counted and for how long, in the three languages.
+- Migration `043_metrics`. Routes `GET /api/admin/metrics`, `GET /api/admin/metrics/report`, `POST /api/events`.
+- `npm run check:metrics` (66 checks: invented families, mistakes recognised, the routes on a fresh SQLite file, or on PostgreSQL with `CHECK_METRICS_POSTGRES`), added to CI; `tests/e2e/dashboard.spec.ts`.
+- Docs: `docs/metrics.md` (new), API, database, development, architecture, authentication, user guide, README.
+
 ## 9.8.3
 
 - **Documentation brought up to date with the code** (no change to the app):

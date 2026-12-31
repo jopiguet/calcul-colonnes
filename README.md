@@ -136,6 +136,7 @@ at four levels, *Débutant* to *Expert*, like every test of the app, each with a
 - A new player first sees a welcome page: a few areas to choose from, and the home page shows only those (the rest can be put back), or everything.
 - In a written vocabulary card, the word's sound or its meaning in another language is a warning, not a mistake: the card stays open for the answer asked.
 - Each vocabulary lesson lists its words; a word the child already knows can be skipped, and put back later.
+- The owner of the server has a dashboard, week by week: whether families come back in their 8th week, whether accuracy rises, words newly known, delayed recall, column arithmetic's carries and borrows left out, cohorts by week of arrival. Totals only; the week downloads as a Markdown report.
 
 ## Quick start
 
@@ -170,10 +171,12 @@ npm start          # http://localhost:8787
 | `npm run test:e2e` | Browser tests of the whole app, on a separate server and database (see [Development › Tests](docs/development.md#tests)) |
 | `npm run vocab:import -- data/vocab-english.json` | Imports a vocabulary book, keeping progress on unchanged entries (see [Vocabulary](docs/vocabulary.md)) |
 | `npm run vocab:export -- --list` / `--all` / `<book id>…` | Lists the vocabulary books, or writes them to `data/export/` as format-3 files that `vocab:import` reads back (`--images` for the pictures) |
+| `npm run metrics:report -- [--week YYYY-MM-DD] [--tz 60] [--lang en]` | The owner's dashboard for a week, as Markdown on the terminal (see [The owner's dashboard](docs/metrics.md#the-weekly-report)) |
 | `npm run quiz:import -- data/atkins-12-concepts.json` | Imports the question bank written from a textbook, keeping old tests exact (see [Question bank](docs/question-bank.md)) |
 | `npm run quiz:flags` | Lists the questions players flagged; `-- --resolve N` closes one |
 | `npm run check:vocab` | Checks the vocabulary grading, scheduling and statistics; with a file, every entry |
 | `npm run check:family` | Checks sign-up by invitation, the owner's page, content other accounts may not see, export and account deletion (see [Authentication › Family release](docs/authentication.md#family-release)) |
+| `npm run check:metrics` | Checks the owner's dashboard: mistakes recognised, a week of invented families, the report, events and snapshots through the routes |
 | `npm run characters:build` | Builds the kanji and kana book from the EDRDG dictionaries in `data/` (see [Kanji and kana](docs/characters.md)) |
 | `npm run check:discover` | Checks the Discover engines: exact probabilities and streak formulas, the generator on millions of trials, 1,200 logic grids (see [Discover](docs/discover.md#checks-and-tests)) |
 | `npm run check:physics` | Checks the physics playground: every simulation against its exact solution, energy that does not drift, Kirchhoff's laws (see [Discover](docs/discover.md#physics-checks)) |
@@ -235,6 +238,7 @@ Settings are read from `.env` (see `.env.example`):
 | [Workbook exercises](docs/exercises.md) | Extracting a workbook's exercises from its PDF or EPUB, importing it, how answers are marked against the key |
 | [Kanji and kana](docs/characters.md) | The Characters book: school order, readings, how it works with the word books, building it |
 | [Authentication](docs/authentication.md) | Accounts and players, cookies, providers setup, passkeys and email links to come |
+| [The owner's dashboard](docs/metrics.md) | Every figure of the dashboard and how it is counted, the events and snapshots, the weekly report |
 | [Database](docs/database.md) | Schema, migrations, SQLite and PostgreSQL |
 | [API](docs/api.md) | Every endpoint with request and response examples |
 | [Deployment](docs/deployment.md) | Home server or Cloud Run, releases from GitHub Actions, Neon, security |

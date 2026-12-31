@@ -121,6 +121,7 @@ The home page needs a small part of the code, so the rest comes when first opene
 | `quiz` (every generator and written question, `src/quiz.ts`, the prompts and explanations of `src/quiz-i18n-questions.ts`) | the first test opened | ~990 KB |
 | `discover` (the experiments and their texts) | the first experiment opened | ~100 KB |
 | `katex` | the first formula shown (`src/tex.ts`: until then the TeX) | ~63 KB |
+| `dashboard` (the owner's dashboard, `src/dashboard.ts` and its texts) | the owner's *Tableau de bord* opened | ~4 KB |
 
 Rules that keep it so: the home page and the progress page import from `shared/quiz/types`,
 `bank` and `progress`, never from `shared/quiz` (its index builds every generator); the names of the
@@ -185,7 +186,8 @@ browser's own reading is only for the screen.
    - rebuilds `quiz_answers` for any test saved without them (`backfillQuizAnswers`), regenerating each from its seed with its own generator version, and fills the mistake of wrong answers saved before mistakes were recorded (`backfillMistakes`);
    - imports vocabulary books from `VOCAB_FILE` and workbooks from `EXERCISE_BOOKS` not yet present;
    - imports again the books built into the app when they change: the language courses' vocabulary (`content/courses`), the note books (`content/notes`) and the formula book (`content/formulas`);
-   - purges expired sessions.
+   - purges expired sessions, and the dashboard's events and vocabulary snapshots after 13 months;
+   - takes today's vocabulary snapshot for the owner's dashboard (then once a UTC day, after the first request of the day; [The owner's dashboard](metrics.md#snapshots)).
 4. Reads the sign-in settings and providers; off Cloud Run, purges expired sessions hourly.
 5. Serves `/api`, and `dist/` if it exists.
 

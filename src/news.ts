@@ -23,6 +23,21 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "10.0.0",
+    fr: [
+      "📊 La personne qui héberge Luma a maintenant un tableau de bord : qui revient chaque semaine, et si l'on progresse. Il ne montre que des totaux, jamais un nom.",
+      "🔒 Pour cela, Luma garde 13 mois les connexions et les pages de progrès ouvertes, et chaque jour le nombre de mots sus. Tout est dans « Télécharger mes données » ; la page Confidentialité le dit.",
+    ],
+    es: [
+      "📊 La persona que aloja Luma tiene ahora un panel: quién vuelve cada semana, y si se progresa. Solo muestra totales, nunca un nombre.",
+      "🔒 Para ello, Luma guarda 13 meses las conexiones y las páginas de progreso abiertas, y cada día el número de palabras sabidas. Todo está en «Descargar mis datos»; la página Privacidad lo explica.",
+    ],
+    en: [
+      "📊 The person who hosts Luma now has a dashboard: who comes back each week, and whether people progress. It shows totals only, never a name.",
+      "🔒 For it, Luma keeps sign-ins and progress pages opened for 13 months, and each day the number of words known. It is all in \"Download my data\"; the Privacy page says so.",
+    ],
+  },
+  {
     version: "9.8.0",
     fr: ["📊 Chaque QCM a maintenant ses statistiques, comme les livres : les 30 derniers jours, tes derniers scores, tes thèmes forts et faibles. Dans « 📈 Mes progrès ».", "👋 Les nouveaux joueurs choisissent d'abord ce qui les intéresse."],
     es: ["📊 Cada test tiene ahora sus estadísticas, como los libros: los últimos 30 días, tus últimas notas, tus temas fuertes y débiles. En «📈 Mi progreso».", "👋 Los nuevos jugadores eligen primero lo que les interesa."],

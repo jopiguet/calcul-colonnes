@@ -275,6 +275,13 @@ export class AuthStore {
        VALUES ($1, $2, $3, $4, $4, $5, $6)`,
       [s.id, s.accountId, s.playerId, s.lastSeenAt, s.expiresAt, s.userAgent],
     );
+    // A sign-in, for the owner's dashboard (docs/metrics.md#events).
+    await this.db.query("INSERT INTO events (at, kind, account_id, user_id, detail) VALUES ($1, 'session_start', $2, $3, $4)", [
+      s.lastSeenAt,
+      s.accountId,
+      s.playerId,
+      s.playerId === null ? "account" : "player",
+    ]);
   }
 
   async getSession(id: string): Promise<SessionRow | null> {

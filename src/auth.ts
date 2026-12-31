@@ -233,12 +233,13 @@ function methodLine(m: SignInMethod, options: AuthOptions, removable: boolean, o
   return item;
 }
 
-/** The parts of the settings page (#settings/<section>); the owner's two only for the owner. */
-export const SETTINGS_SECTIONS = ["players", "account", "content", "family", "data"] as const;
+/** The parts of the settings page (#settings/<section>); the owner's three only for the owner. */
+export const SETTINGS_SECTIONS = ["players", "account", "dashboard", "content", "family", "data"] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 const SECTION_TITLE: Record<SettingsSection, AuthKey> = {
   players: "sectionPlayers",
   account: "sectionAccount",
+  dashboard: "sectionDashboard",
   content: "sectionContent",
   family: "sectionFamily",
   data: "sectionData",
@@ -261,7 +262,7 @@ function part(title: string, className: string, open: boolean, ...children: (Nod
 export async function accountView(ctx: AccountContext): Promise<HTMLElement> {
   const { state } = ctx;
   const owner = state.account?.owner === true;
-  const sections = SETTINGS_SECTIONS.filter((s) => owner || (s !== "content" && s !== "family"));
+  const sections = SETTINGS_SECTIONS.filter((s) => owner || (s !== "dashboard" && s !== "content" && s !== "family"));
   const section: SettingsSection = sections.includes(ctx.section) ? ctx.section : "players";
   const wrap = el("section", "sheet account settings");
   wrap.dataset.section = section;
@@ -306,6 +307,10 @@ export async function accountView(ctx: AccountContext): Promise<HTMLElement> {
   if (section === "players") body.append(...(await playersSection(ctx, fail)));
   else if (section === "account") body.append(...(await accountSection(ctx, status, fail)));
   else if (section === "data") body.append(...dataSection({ state, onDeleted: ctx.onSignedOut }));
+  else if (section === "dashboard") {
+    const { dashboardSection } = await import("./dashboard");
+    body.append(await dashboardSection(ctx.rerender));
+  }
   else {
     const parts = await familySection(state);
     body.append(...(parts ? (section === "content" ? parts.content : parts.family) : []));
