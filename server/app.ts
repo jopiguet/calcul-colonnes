@@ -40,6 +40,7 @@ import { log } from "./runtime.ts";
 import { computeQuizStats } from "../shared/quiz/stats.ts";
 import { MetricsStore } from "./metrics.ts";
 import { AccessStore, rulesOf } from "./access.ts";
+import { apiBodyLimit, cspReportRoute, securityHeaders } from "./security.ts";
 import { areaOfSubject, canArea, type Area } from "../shared/access.ts";
 
 /** A test subject named in a query: one the levels know. */
@@ -123,7 +124,10 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
     void metrics.snapshotIfDue();
   });
 
+  // Every body Luma takes is small JSON: anything over 1 MiB is refused before it is read (docs/security.md).
+  api.use("*", apiBodyLimit());
   api.use("*", originCheck(authConfig));
+  cspReportRoute(api);
   api.use("*", loadSession(store, authConfig));
   api.get("/health", (c) => c.json({ ok: true, database: db.dialect }));
   api.route("/auth", authRoutes(store, authConfig, providers, access));
@@ -368,6 +372,8 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   });
 
   const app = new Hono<AppEnv>();
+  // The browser's defences on every response, the built app's included (docs/security.md).
+  app.use("*", securityHeaders(authConfig.secureCookies));
   // A family app: never listed by a search engine (docs/authentication.md#family-release).
   app.use("*", async (c, next) => {
     await next();

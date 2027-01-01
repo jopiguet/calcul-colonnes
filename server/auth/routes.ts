@@ -52,13 +52,17 @@ export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<
 
   const clientAddress = (c: Context): string => {
     if (config.trustProxy) {
-      // Cloudflare (tunnel or proxy) gives the visitor's address on its own.
-      const cloudflare = c.req.header("cf-connecting-ip")?.trim();
-      if (cloudflare) return cloudflare;
-      // Proxies append to X-Forwarded-For: the last entry is the one our proxy
-      // added; earlier entries come from the client and can be forged.
-      const forwarded = c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim();
-      if (forwarded) return forwarded;
+      // Cloudflare (tunnel or proxy, TRUST_PROXY=cloudflare) gives the visitor's address on its own.
+      if (config.addressHeader === "cf-connecting-ip") {
+        const cloudflare = c.req.header("cf-connecting-ip")?.trim();
+        if (cloudflare) return cloudflare;
+      } else {
+        // Each proxy of ours appends to X-Forwarded-For: the entry PROXY_HOPS from the end is the address our first
+        // proxy saw; earlier entries come from the client and can be forged.
+        const entries = c.req.header("x-forwarded-for")?.split(",").map((e) => e.trim()) ?? [];
+        const forwarded = entries.at(-(config.proxyHops ?? 1));
+        if (forwarded) return forwarded;
+      }
     }
     return getConnInfo(c).remote.address ?? "unknown";
   };

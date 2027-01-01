@@ -7,8 +7,13 @@
  *   engine production uses is tested on every change. Never point it at a
  *   database you want to keep.
  */
-import { rmSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { OWNER_EMAIL, OWNER_PASSWORD } from "./owner.ts";
+
+// What the Content Security Policy blocks during the suite, one JSON line per report (docs/security.md): after a
+// run, only the security test's own probe may be in it.
+process.env.CSP_REPORT_LOG ||= "/tmp/luma-e2e-csp.log";
+writeFileSync(process.env.CSP_REPORT_LOG, "");
 
 const postgres = process.env.E2E_DATABASE_URL?.trim();
 

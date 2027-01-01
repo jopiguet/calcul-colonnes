@@ -177,6 +177,7 @@ npm start          # http://localhost:8787
 | `npm run quiz:flags` | Lists the questions players flagged; `-- --resolve N` closes one |
 | `npm run check:vocab` | Checks the vocabulary grading, scheduling and statistics; with a file, every entry |
 | `npm run check:family` | Checks sign-up by invitation, the owner's page, account types and the access grid, export and account deletion (see [Account types and access](docs/access.md)) |
+| `npm run check:security` | Checks the security headers, the body limit, the client address behind a proxy and the cap on password hashes (see [Security](docs/security.md)) |
 | `npm run check:metrics` | Checks the owner's dashboard: mistakes recognised, a week of invented families, the report, events and snapshots through the routes |
 | `npm run characters:build` | Builds the kanji and kana book from the EDRDG dictionaries in `data/` (see [Kanji and kana](docs/characters.md)) |
 | `npm run check:discover` | Checks the Discover engines: exact probabilities and streak formulas, the generator on millions of trials, 1,200 logic grids (see [Discover](docs/discover.md#checks-and-tests)) |
@@ -244,6 +245,7 @@ Settings are read from `.env` (see `.env.example`):
 | [Database](docs/database.md) | Schema, migrations, SQLite and PostgreSQL |
 | [API](docs/api.md) | Every endpoint with request and response examples |
 | [Deployment](docs/deployment.md) | Home server or Cloud Run, releases from GitHub Actions, Neon, security |
+| [Security](docs/security.md) | The server's and the browser's defences, the client address behind a proxy, dependencies and CI, the routine for each week, release and month |
 | [Development](docs/development.md) | Code layout, conventions, adding a language, checks before a release |
 | [Changelog](CHANGELOG.md) | What changed, version by version |
 

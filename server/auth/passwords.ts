@@ -11,12 +11,32 @@ const KEY_LENGTH = 32;
 export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 200;
 
-function derive(password: string, salt: Buffer, options: ScryptOptions): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    scrypt(password.normalize("NFKC"), salt, KEY_LENGTH, { ...options, maxmem: 256 * 1024 * 1024 }, (error, key) =>
-      error ? reject(error) : resolve(key),
-    );
-  });
+/**
+ * Each derivation takes about 32 MiB: at most this many run at once, the others wait their turn, so sign-ins
+ * spread over many addresses cannot fill the instance's memory (docs/security.md).
+ */
+export const MAX_CONCURRENT_HASHES = 4;
+let running = 0;
+const waiting: (() => void)[] = [];
+/** The derivations running now and the highest count seen (check:security). */
+export const hashLoad = { running: () => running, peak: 0 };
+
+async function derive(password: string, salt: Buffer, options: ScryptOptions): Promise<Buffer> {
+  // A slot is free, or handed over by a derivation that ends (it then keeps `running` as it is).
+  if (running < MAX_CONCURRENT_HASHES) running++;
+  else await new Promise<void>((resolve) => waiting.push(resolve));
+  hashLoad.peak = Math.max(hashLoad.peak, running);
+  try {
+    return await new Promise<Buffer>((resolve, reject) => {
+      scrypt(password.normalize("NFKC"), salt, KEY_LENGTH, { ...options, maxmem: 256 * 1024 * 1024 }, (error, key) =>
+        error ? reject(error) : resolve(key),
+      );
+    });
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else running--;
+  }
 }
 
 export async function hashPassword(password: string): Promise<string> {

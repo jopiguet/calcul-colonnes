@@ -10,6 +10,7 @@ from the app's own origin.
 | Method | Path | |
 |---|---|---|
 | `GET` | [`/api/health`](#get-apihealth) | Server and database check |
+| `POST` | `/api/csp-report` | The browser's Content Security Policy reports; logged, always `204` ([Security](security.md#the-browser)) |
 | `GET` | [`/api/users`](#get-apiusers) | List players |
 | `POST` | [`/api/users`](#post-apiusers) | Add a player |
 | `DELETE` | [`/api/users/:id`](#delete-apiusersid) | Delete a player and all their results |
@@ -89,6 +90,7 @@ Errors are `{"error": "<reason>"}` with:
 | `403` | `account_only`: a player's own session on an account route. `cross_site`: change requested from another site. `not_allowed`: an area the account's type may not open. `owner_only`: an `/api/admin` route for another account |
 | `404` | `unknown user` |
 | `409` | `name already used` |
+| `413` | `too_large`: a request body over 1 MiB, refused before it is read ([Security](security.md)) |
 | `500` | `database error` (details in the server log) |
 
 ## `GET /api/health`

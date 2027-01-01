@@ -129,10 +129,12 @@ how to run it.
 | `app.ts` | Middleware order, data routes and input validation |
 | `admin.ts` | The owner's routes (`/api/admin`): accounts and their types, invitations, the access grid, feedback, the dashboard and its report |
 | `access.ts` | Account types and the access grid: `AccessStore`, `rulesOf(c)` (docs/access.md) |
+| `security.ts` | The security headers and the Content Security Policy, the 1 MiB body limit, the CSP report route ([Security](security.md)) |
 | `metrics.ts` | The dashboard's rows, the events, the daily vocabulary snapshot and the purge after 13 months ([The owner's dashboard](metrics.md)) |
 | `metrics-print.ts` | `npm run metrics:report`: the week as Markdown on the terminal |
 | `version.ts` | The app's version, recorded with feedback |
 | `check-family.ts` | `npm run check:family` |
+| `check-security.ts` | `npm run check:security` |
 | `check-metrics.ts` | `npm run check:metrics` |
 | `auth/` | Sign-in: settings, passwords, sessions, providers, routes. See [Authentication](authentication.md#code). |
 | `repository.ts` | Every SQL query; grading of attempts and tests; progress |
@@ -227,6 +229,7 @@ Automated checks:
 | `npm run check:quiz` | The question generators: correctness, distinct options, mistake labels, rendering, determinism. See [verification](question-generators.md#verification). `CHECK_SHOW` sets how many failures are printed (25). | about ten minutes |
 | `npm run check:vocab` | Vocabulary grading and scheduling; with a file, every entry. See [Vocabulary](vocabulary.md#how-answers-are-graded). | a second |
 | `npm run check:family` | Invitations (`REGISTRATION=invite`) and their types, the owner's role, account types and the access grid (protected content never for investors, closed areas), export, account deletion, `robots.txt`, through the real routes on a fresh SQLite file. See [Account types and access](access.md). | a second |
+| `npm run check:security` | The headers on every response, the body limit, the CSP report route, the client address behind a proxy (a forged header does not escape the sign-in limit), the cap on password hashes at once. See [Security](security.md). | a second |
 | `npm run check:metrics` | The dashboard: mistakes recognised in operations, a week of invented families, the report in three languages; events, owner-only routes, snapshot and purge on a fresh SQLite file (`CHECK_METRICS_POSTGRES`: on PostgreSQL). See [The owner's dashboard](metrics.md#checks). | a second |
 | `npm run check:discover` | The Discover engines: exact formulas against brute force, the generator on millions of trials, 1,200 logic grids. See [Discover](discover.md#checks-and-tests). | under 10 seconds |
 | `npm run check:physics` | The physics playground: every simulation against its exact solution and the conservation laws. See [Discover](discover.md#physics-checks). | about 15 seconds |
@@ -241,7 +244,7 @@ Automated checks:
 | `npm run check:notes` | The note books: read and imported as committed, names, pitches, staves, spellings of sharps and flats. See [Notes](notes.md). | a few seconds |
 | `npm run check:birds` | The bird books: species lists, choice of recordings, the fetch against a fake xeno-canto. See [Birds](birds.md). | a few seconds |
 | `npm run check:sounds` | Every word that can be listened to has its sound, and each `sounds.json` is up to date. See [Sounds](sounds.md). | a few seconds |
-| `npm run test:e2e` | The whole app in a browser: 235 tests in 49 files | about ten minutes |
+| `npm run test:e2e` | The whole app in a browser: 237 tests in 50 files | about ten minutes |
 | `npm run test:e2e:postgres` | The same on PostgreSQL (`E2E_DATABASE_URL`, emptied first); CI runs both | about ten minutes |
 
 ### Browser tests
@@ -296,6 +299,7 @@ server; each signs up its own account.
 | `sounds.spec.ts` | Listening to the Egyptian and Malayalam courses; a course without sounds; an unknown file refused |
 | `home-arrange.spec.ts` | The home page arranged: one line per group, cards removed and put back, what waits first |
 | `welcome.spec.ts` | The welcome page: chosen areas only, or everything; shown once |
+| `security.spec.ts` | The page's security headers; an inline script blocked by the browser and reported; a body over 1 MiB refused |
 | `settings.spec.ts` | The settings page: sections in the address, Back, a phone's drop-down list, one player at a time, the reading in Latin letters per course |
 | `other-side.spec.ts` | A written card answered with the word's sound or another language: a warning, the card stays open, nothing recorded |
 | `phone-keyboard.spec.ts` | On a phone, a written card's field gets no focus until it is tapped, so the keyboard opens |
@@ -326,6 +330,7 @@ npm run check:courses
 npm run check:lessons
 npm run check:tour
 npm run check:family
+npm run check:security
 npm run check:metrics
 npm run check:exercises
 npm run check:formulas

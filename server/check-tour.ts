@@ -83,7 +83,7 @@ try {
     return async (method: string, path: string, body?: unknown): Promise<{ status: number; json: Record<string, unknown> | null }> => {
       const response = await app.request(path, {
         method,
-        headers: { "cf-connecting-ip": "127.0.0.1", ...(body ? { "Content-Type": "application/json" } : {}), ...(cookie ? { Cookie: cookie } : {}) },
+        headers: { "x-forwarded-for": "127.0.0.1", ...(body ? { "Content-Type": "application/json" } : {}), ...(cookie ? { Cookie: cookie } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}),
       });
       const set = response.headers.get("set-cookie");

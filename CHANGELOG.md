@@ -1,5 +1,18 @@
 # Changelog
 
+## 10.1.1
+
+Security release, from the review of 10.1.0 (see [docs/security.md](docs/security.md)). Nothing changes for users.
+
+- **Dependencies:** hono 4.13.28 (wildcard middleware could be skipped by RegExpRouter, and five other advisories), @hono/node-server 2.2.0, vite 8.4.6 (dev server remote code execution), parse5 8.1.1 through jsdom 31.3.0; katex 0.19.8, Playwright 1.66.1, TypeScript 7.1.2 and the other minor and patch updates of Dependabot's npm group. `npm audit`: 0 vulnerabilities.
+- **Client address behind a proxy:** `TRUST_PROXY=true` read `CF-Connecting-IP` first, a header nothing sets on Cloud Run: a client could send its own and escape the per-address sign-in limit. `true` now reads only the `X-Forwarded-For` entry `PROXY_HOPS` from the end (default 1); `TRUST_PROXY=cloudflare` reads `CF-Connecting-IP`. **Behind a Cloudflare tunnel, change `TRUST_PROXY=true` to `cloudflare`.**
+- **Security headers** on every response: a Content Security Policy (scripts from the build only, no framing, no plugins), HSTS over HTTPS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`. Violations are reported to `POST /api/csp-report` and logged.
+- **Request bodies over 1 MiB** are refused (`413 too_large`) before they are read.
+- **At most four password hashes at once** (about 32 MiB each); the others wait, so sign-ins spread over many addresses cannot fill the instance.
+- **CI:** `npm audit --omit=dev --audit-level=moderate` before the build; GitHub Actions pinned by commit SHA.
+- `npm run check:security` (36 checks), in CI; `tests/e2e/security.spec.ts` (the headers, an inline script blocked and reported, a large body refused); the test server collects CSP reports in `/tmp/luma-e2e-csp.log`.
+- Docs: `docs/security.md` (new), deployment, authentication, API, development, README, `.env.example`.
+
 ## 10.1.0
 
 Account types and a management page of its own for the owner. See [docs/access.md](docs/access.md).
