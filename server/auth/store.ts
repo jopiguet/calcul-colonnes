@@ -1,3 +1,4 @@
+import { DEFAULT_TYPE, isAccountType, type AccountType } from "../../shared/access.ts";
 import { createHash, randomBytes } from "node:crypto";
 import type { Database, Row } from "../db/index.ts";
 
@@ -14,6 +15,8 @@ export interface Account {
   /** The owner runs the server (invitations, content, feedback); every other account is a member. */
   role: Role;
   createdAt: number;
+  /** What the account may open (docs/access.md): family, friends or investors. */
+  accountType: AccountType;
 }
 
 /** An invitation to create an account, as the owner sees it. */
@@ -24,6 +27,8 @@ export interface Invite {
   expiresAt: number;
   usedAt: number | null;
   usedBy: string | null;
+  /** The type of the account it creates. */
+  accountType: AccountType;
 }
 
 export type CredentialType = "password" | "oauth" | "passkey" | "email_link";
@@ -48,6 +53,7 @@ export interface SessionRow {
   expiresAt: number;
   lastSeenAt: number;
   owner?: boolean;
+  accountType?: AccountType;
 }
 
 export interface Flow {
@@ -70,6 +76,7 @@ const toAccount = (r: Row): Account => ({
   name: String(r.name),
   role: r.role === "owner" ? "owner" : "member",
   createdAt: Number(r.created_at),
+  accountType: isAccountType(r.account_type) ? r.account_type : DEFAULT_TYPE,
 });
 
 const toCredential = (r: Row): Credential => ({
@@ -112,8 +119,8 @@ export class AuthStore {
     const first = (await this.accountCount()) === 0;
     // The first account runs the server.
     const rows = await this.db.query(
-      "INSERT INTO accounts (email, name, role, created_at) VALUES ($1, $2, $3, $4) RETURNING *",
-      [email, name, first ? "owner" : "member", Date.now()],
+      "INSERT INTO accounts (email, name, role, created_at, account_type) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+      [email, name, first ? "owner" : "member", Date.now(), first ? "family" : DEFAULT_TYPE],
     );
     const account = toAccount(rows[0]!);
     let claimed = 0;
@@ -143,14 +150,14 @@ export class AuthStore {
   // ------------------------------------------------------------- invitations
 
   /** A new invitation; returns the code (only its SHA-256 is stored). */
-  async createInvite(createdBy: number, note: string, lifetime: number): Promise<{ code: string; invite: Invite }> {
+  async createInvite(createdBy: number, note: string, lifetime: number, accountType: AccountType = DEFAULT_TYPE): Promise<{ code: string; invite: Invite }> {
     const code = randomBytes(18).toString("base64url");
     const now = Date.now();
     await this.db.query(
-      "INSERT INTO account_invites (id, created_by, note, created_at, expires_at) VALUES ($1, $2, $3, $4, $5)",
-      [hashCode(code), createdBy, note, now, now + lifetime],
+      "INSERT INTO account_invites (id, created_by, note, created_at, expires_at, account_type) VALUES ($1, $2, $3, $4, $5, $6)",
+      [hashCode(code), createdBy, note, now, now + lifetime, accountType],
     );
-    return { code, invite: { id: hashCode(code), note, createdAt: now, expiresAt: now + lifetime, usedAt: null, usedBy: null } };
+    return { code, invite: { id: hashCode(code), note, createdAt: now, expiresAt: now + lifetime, usedAt: null, usedBy: null, accountType } };
   }
 
   /** Whether a code can still be used (to say so before the sign-up form is filled). */
@@ -171,13 +178,39 @@ export class AuthStore {
     return rows.length > 0;
   }
 
+  /** The invitation's account: it takes the type the invitation gives. */
   async inviteUsedBy(code: string, accountId: number): Promise<void> {
     await this.db.query("UPDATE account_invites SET used_by = $1 WHERE id = $2", [accountId, hashCode(code)]);
+    await this.db.query("UPDATE accounts SET account_type = (SELECT account_type FROM account_invites WHERE id = $1) WHERE id = $2 AND role <> 'owner'", [
+      hashCode(code),
+      accountId,
+    ]);
+  }
+
+  /** Every account but the owner's, for the owner's page. */
+  async accounts(): Promise<{ id: number; name: string; email: string | null; createdAt: number; accountType: AccountType; players: number }[]> {
+    const rows = await this.db.query(
+      `SELECT a.id, a.name, a.email, a.created_at, a.account_type, (SELECT COUNT(*) FROM users u WHERE u.account_id = a.id) AS players
+         FROM accounts a WHERE a.role <> 'owner' ORDER BY a.created_at`,
+    );
+    return rows.map((r) => ({
+      id: Number(r.id),
+      name: String(r.name),
+      email: (r.email as string | null) ?? null,
+      createdAt: Number(r.created_at),
+      accountType: isAccountType(r.account_type) ? r.account_type : DEFAULT_TYPE,
+      players: Number(r.players ?? 0),
+    }));
+  }
+
+  /** An account's type, set by the owner; the owner's own account keeps everything. */
+  async setAccountType(accountId: number, type: AccountType): Promise<boolean> {
+    return (await this.db.query("UPDATE accounts SET account_type = $1 WHERE id = $2 AND role <> 'owner' RETURNING id", [type, accountId])).length > 0;
   }
 
   async invites(): Promise<Invite[]> {
     const rows = await this.db.query(
-      `SELECT i.id, i.note, i.created_at, i.expires_at, i.used_at, a.name AS used_name
+      `SELECT i.id, i.note, i.created_at, i.expires_at, i.used_at, i.account_type, a.name AS used_name
          FROM account_invites i LEFT JOIN accounts a ON a.id = i.used_by ORDER BY i.created_at DESC`,
     );
     return rows.map((r) => ({
@@ -187,6 +220,7 @@ export class AuthStore {
       expiresAt: Number(r.expires_at),
       usedAt: num(r.used_at),
       usedBy: r.used_name === null || r.used_name === undefined ? null : String(r.used_name),
+      accountType: isAccountType(r.account_type) ? r.account_type : DEFAULT_TYPE,
     }));
   }
 
@@ -285,7 +319,7 @@ export class AuthStore {
   }
 
   async getSession(id: string): Promise<SessionRow | null> {
-    const rows = await this.db.query("SELECT s.*, a.role FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.id = $1", [id]);
+    const rows = await this.db.query("SELECT s.*, a.role, a.account_type FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.id = $1", [id]);
     const r = rows[0];
     if (!r) return null;
     return {
@@ -295,6 +329,7 @@ export class AuthStore {
       expiresAt: Number(r.expires_at),
       lastSeenAt: Number(r.last_seen_at),
       owner: r.role === "owner",
+      accountType: isAccountType(r.account_type) ? r.account_type : DEFAULT_TYPE,
     };
   }
 

@@ -5,6 +5,7 @@
  * checks every entry: its own text is accepted in both directions, and no
  * entry is unaskable.
  */
+import { AREAS, OWNER_RULES, type AccessRules } from "../shared/access.ts";
 import { missingLetters } from "../shared/vocab/letters.ts";
 import { readFileSync } from "node:fs";
 import { acceptedForms, answerLangOf, grade, writable, type AnswerLang, type Verdict } from "../shared/vocab/grade.ts";
@@ -14,6 +15,9 @@ import { computeStats } from "../shared/vocab/stats.ts";
 import { buildSession, canWrite, distractors, localise, progressKey, type ProgressMap, type SessionEntry } from "../shared/vocab/session.ts";
 import { kanaToRomaji } from "../shared/vocab/kana.ts";
 import { kanaLessons, kanaSound, kunReading, meaningOf, pickExamples, readingsOf } from "./characters-build.ts";
+
+/** Another account, of a type that opens every area and no item. */
+const FRIEND: AccessRules = { owner: false, type: "friends", areas: [...AREAS], items: [] };
 
 let failures = 0;
 function expect(label: string, actual: unknown, wanted: unknown): void {
@@ -686,9 +690,10 @@ expect("status mastered", entryStatus(TOP_BOX, TOP_BOX), "mastered");
         const hashOf = async (term: string): Promise<string> => String((await db.query("SELECT image FROM vocab_entries WHERE term = $1", [term]))[0]!.image);
         const sceneHash = await hashOf("der Rotor");
         expect("pictures: a copy of a picture is the same picture", await hashOf("das Cockpit"), sceneHash);
-        expect("pictures: the owner sees them, another account not in a private book", [Boolean(await store.image(sceneHash, true)), Boolean(await store.image(sceneHash, false))], [true, false]);
-        await store.setVisibility(pictureBook, "shared");
-        expect("pictures: a shared book's, every account", (await store.image(sceneHash, false))?.mime, "image/png");
+        expect("pictures: the owner sees them, another account not in a private book", [Boolean(await store.image(sceneHash, OWNER_RULES)), Boolean(await store.image(sceneHash, FRIEND))], [true, false]);
+        expect("pictures: a book ticked for the account's type", (await store.image(sceneHash, { ...FRIEND, items: ["book:pictures"] }))?.mime, "image/png");
+        expect("pictures: never to investors while protected", Boolean(await store.image(sceneHash, { ...FRIEND, type: "investors", items: ["book:pictures"] })), false);
+        expect("pictures: an imported book is protected", (await store.books()).find((b) => b.slug === "pictures")?.protected, true);
         expect("pictures: the book counts them", (await store.books()).find((b) => b.slug === "pictures")?.pictures, 4);
         // Recall cards: the picture alone says the word for a numbered part or a picture of its own, not for a scene.
         for (const row of await db.query(`SELECT e.id FROM vocab_entries e JOIN vocab_sections s ON s.id = e.section_id JOIN vocab_lessons l ON l.id = s.lesson_id WHERE l.book_id = $1`, [pictureBook])) {
@@ -699,7 +704,7 @@ expect("status mastered", entryStatus(TOP_BOX, TOP_BOX), "mastered");
         expect("pictures: recall cards", Object.entries(recall).sort(), Object.entries({ blue: [false, 0, false], cockpit: [true, 2, true], helicopter: [true, 0, false], rotor: [true, 1, true], umbrella: [true, 0, true] }));
         // The scene's words removed: its picture goes with them.
         await store.import(pictured([{ term: "der Schirm", meaning: "umbrella", image: await hashOf("der Schirm") }, { term: "blau", meaning: "blue" }]), { replace: true, images: [] });
-        expect("pictures: one no entry shows is removed", [Boolean(await store.image(sceneHash, true)), Number((await db.query("SELECT COUNT(*) AS n FROM vocab_images"))[0]!.n)], [false, 1]);
+        expect("pictures: one no entry shows is removed", [Boolean(await store.image(sceneHash, OWNER_RULES)), Number((await db.query("SELECT COUNT(*) AS n FROM vocab_images"))[0]!.n)], [false, 1]);
       }
 
       // Format 3: a sign's type, readings by language and functions; every reading an answer.

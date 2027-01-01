@@ -11,6 +11,7 @@
  * <out>/images/<hash>.<ext> and named in the entries; without, entries keep
  * their words and the file imports on its own.
  */
+import { OWNER_RULES } from "../shared/access.ts";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,10 +36,10 @@ if (/vocab-export\.[jt]s$/.test(main) && main === fileURLToPath(import.meta.url)
   try {
     await migrate(db);
     const store = new VocabStore(db);
-    const books = await store.books(true);
+    const books = await store.books();
     if (flag("--list")) {
       for (const b of books) {
-        console.log(`${b.slug.padEnd(28)} ${b.kind.padEnd(12)} ${`${b.term}→${b.meaning}`.padEnd(8)} ${String(b.entries).padStart(6)} words  ${b.visibility.padEnd(8)} ${b.title}`);
+        console.log(`${b.slug.padEnd(28)} ${b.kind.padEnd(12)} ${`${b.term}→${b.meaning}`.padEnd(8)} ${String(b.entries).padStart(6)} words  ${(b.protected ? "protected" : "open").padEnd(9)} ${b.title}`);
       }
     } else {
       const chosen = flag("--all") ? books.map((b) => b.slug) : slugs;
@@ -49,17 +50,17 @@ if (/vocab-export\.[jt]s$/.test(main) && main === fileURLToPath(import.meta.url)
       }
       mkdirSync(out, { recursive: true });
       for (const slug of chosen) {
-        const exported = await store.exportBook(slug, true, flag("--images"));
+        const exported = await store.exportBook(slug, undefined, flag("--images"));
         if (!exported) continue;
         for (const image of exported.images) {
-          const stored = await store.image(image.hash, true);
+          const stored = await store.image(image.hash, OWNER_RULES);
           if (!stored) continue;
           mkdirSync(join(out, "images"), { recursive: true });
           writeFileSync(join(out, image.path), Buffer.from(stored.data, "base64"));
         }
         // A sound book's recordings: always written, the book does not import without them.
         for (const sound of exported.sounds) {
-          const stored = await store.sound(sound.hash, true);
+          const stored = await store.sound(sound.hash, OWNER_RULES);
           if (!stored) continue;
           mkdirSync(join(out, "sounds"), { recursive: true });
           writeFileSync(join(out, sound.path), Buffer.from(stored.data, "base64"));

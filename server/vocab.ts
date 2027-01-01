@@ -7,7 +7,10 @@
  */
 import { Hono } from "hono";
 import type { Database, Param, Row } from "./db/index.ts";
+import type { Context } from "hono";
 import type { AppEnv } from "./auth/middleware.ts";
+import { canBook, builtInBook, OWNER_RULES, type AccessRules } from "../shared/access.ts";
+import { rulesOf, type AccessStore } from "./access.ts";
 import type { Repository, Scope } from "./repository.ts";
 import { answerLangOf, COUNTS_AS_RIGHT, display, grade, normalise } from "../shared/vocab/grade.ts";
 import { kanaToRomaji } from "../shared/vocab/kana.ts";
@@ -351,10 +354,15 @@ export class VocabStore {
       } else {
         const last = await tx.query("SELECT COALESCE(MAX(position), -1) AS p FROM vocab_books");
         const inserted = await tx.query(
-          `INSERT INTO vocab_books (slug, position, title, kind, term_lang, meaning_lang, ordering, credit, visibility)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-          // A new book is the owner's only, except the characters (open licences); the owner can share it later.
-          [book.id, n(last[0]?.p) + 1, book.title, book.kind, book.term, book.meaning, book.order ?? "book", book.credit ?? "", book.kind === "characters" ? "shared" : "private"],
+          `INSERT INTO vocab_books (slug, position, title, kind, term_lang, meaning_lang, ordering, credit, visibility, from_book)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+          // A new book is protected and in no type's line of the grid (docs/access.md), except Luma's own books and
+          // the characters (open licences), which follow their area.
+          [
+            book.id, n(last[0]?.p) + 1, book.title, book.kind, book.term, book.meaning, book.order ?? "book", book.credit ?? "",
+            book.kind === "characters" ? "shared" : "private",
+            builtInBook(book.id) || book.kind === "characters" ? 0 : 1,
+          ],
         );
         bookId = n(inserted[0]!.id);
       }
@@ -532,12 +540,11 @@ export class VocabStore {
     }
   }
 
-  /** The books an account sees: all for the owner, the shared ones for the others. */
-  async books(owner = true): Promise<VocabBookInfo[]> {
-    const books = await this.db.query(
-      `SELECT id, slug, title, kind, term_lang, meaning_lang, ordering, credit, visibility FROM vocab_books
-        ${owner ? "" : "WHERE visibility = 'shared'"} ORDER BY position`,
-    );
+  /** The books an account sees: all for the owner, those its type may open for the others (docs/access.md). */
+  async books(rules: AccessRules = OWNER_RULES): Promise<VocabBookInfo[]> {
+    const books = (
+      await this.db.query(`SELECT id, slug, title, kind, term_lang, meaning_lang, ordering, credit, from_book FROM vocab_books ORDER BY position`)
+    ).filter((b) => canBook(rules, { slug: String(b.slug), kind: String(b.kind), fromBook: n(b.from_book) !== 0 }));
     const lessons = await this.db.query("SELECT id, book_id, title, subtitle FROM vocab_lessons ORDER BY position");
     const sections = await this.db.query(
       `SELECT s.id, s.lesson_id, s.title, s.subtitle, COUNT(e.id) AS entries,
@@ -568,7 +575,7 @@ export class VocabStore {
           meaning: String(b.meaning_lang),
           order: (b.ordering === "alphabetical" ? "alphabetical" : "book") as VocabBookInfo["order"],
           credit: String(b.credit ?? ""),
-          visibility: (b.visibility === "shared" ? "shared" : "private") as VocabBookInfo["visibility"],
+          protected: n(b.from_book) !== 0,
           entries: own.reduce((sum, l) => sum + l.sections.reduce((t, s) => t + s.entries, 0), 0),
           pictures: own.reduce((sum, l) => sum + l.sections.reduce((t, s) => t + s.pictures, 0), 0),
           readings: own.reduce((sum, l) => sum + l.sections.reduce((t, s) => t + s.readings, 0), 0),
@@ -580,10 +587,10 @@ export class VocabStore {
 
   /**
    * Whether an account may see what belongs to this book, lesson, section or
-   * entry: the owner always; another account only in a shared book.
+   * entry: the owner always; another account when its type may open the book.
    */
-  async visible(kind: "book" | "lesson" | "section" | "entry", id: number, owner: boolean): Promise<boolean> {
-    if (owner) return true;
+  async visible(kind: "book" | "lesson" | "section" | "entry", id: number, rules: AccessRules): Promise<boolean> {
+    if (rules.owner) return true;
     const from = {
       book: "vocab_books b WHERE b.id = $1",
       lesson: "vocab_lessons l JOIN vocab_books b ON b.id = l.book_id WHERE l.id = $1",
@@ -591,8 +598,19 @@ export class VocabStore {
       entry: `vocab_entries e JOIN vocab_sections s ON s.id = e.section_id JOIN vocab_lessons l ON l.id = s.lesson_id
               JOIN vocab_books b ON b.id = l.book_id WHERE e.id = $1`,
     }[kind];
-    const rows = await this.db.query(`SELECT b.visibility FROM ${from}`, [id]);
-    return rows[0]?.visibility === "shared";
+    const b = (await this.db.query(`SELECT b.slug, b.kind, b.from_book FROM ${from}`, [id]))[0];
+    return b !== undefined && canBook(rules, { slug: String(b.slug), kind: String(b.kind), fromBook: n(b.from_book) !== 0 });
+  }
+
+  /** A book's slug and whether it is protected, for the owner's grid. */
+  async bookRef(id: number): Promise<{ slug: string; kind: string; fromBook: boolean } | null> {
+    const rows = await this.db.query("SELECT slug, kind, from_book FROM vocab_books WHERE id = $1", [id]);
+    return rows[0] ? { slug: String(rows[0].slug), kind: String(rows[0].kind), fromBook: n(rows[0].from_book) !== 0 } : null;
+  }
+
+  /** Marks a book protected (from a book, or a licence that forbids commercial use) or not. */
+  async setProtected(id: number, value: boolean): Promise<boolean> {
+    return (await this.db.query("UPDATE vocab_books SET from_book = $1 WHERE id = $2 RETURNING id", [value ? 1 : 0, id])).length > 0;
   }
 
   /** A picture, if an entry the player may see shows it. */
@@ -603,14 +621,14 @@ export class VocabStore {
    * the file (vocab:export --images); without, an entry keeps its words and
    * loses its picture, so the file imports on its own. Null for a book not seen.
    */
-  async exportBook(slugOrId: string | number, owner = true, withImages = false): Promise<VocabExport | null> {
+  async exportBook(slugOrId: string | number, rules: AccessRules = OWNER_RULES, withImages = false): Promise<VocabExport | null> {
     const books = await this.db.query(
-      `SELECT id, slug, title, kind, term_lang, meaning_lang, ordering, credit FROM vocab_books
-        WHERE ${typeof slugOrId === "number" ? "id" : "slug"} = $1 ${owner ? "" : "AND visibility = 'shared'"}`,
+      `SELECT id, slug, title, kind, term_lang, meaning_lang, ordering, credit, from_book FROM vocab_books
+        WHERE ${typeof slugOrId === "number" ? "id" : "slug"} = $1`,
       [slugOrId],
     );
     const b = books[0];
-    if (!b) return null;
+    if (!b || !canBook(rules, { slug: String(b.slug), kind: String(b.kind), fromBook: n(b.from_book) !== 0 })) return null;
     const bookId = n(b.id);
     const lessons = await this.db.query("SELECT id, title, subtitle FROM vocab_lessons WHERE book_id = $1 ORDER BY position", [bookId]);
     const sections = await this.db.query(
@@ -691,22 +709,22 @@ export class VocabStore {
     };
   }
 
-  async image(hash: string, owner: boolean): Promise<{ mime: string; data: string } | null> {
-    const rows = await this.db.query(
-      `SELECT i.mime, i.data FROM vocab_images i WHERE i.hash = $1 AND EXISTS (
-         SELECT 1 ${ENTRY_JOINS} WHERE e.image = i.hash AND ($2 = 1 OR b.visibility = 'shared'))`,
-      [hash, owner ? 1 : 0],
-    );
+  async image(hash: string, rules: AccessRules): Promise<{ mime: string; data: string } | null> {
+    if (!(await this.seenIn("image", hash, rules))) return null;
+    const rows = await this.db.query("SELECT mime, data FROM vocab_images WHERE hash = $1", [hash]);
     return rows[0] ? { mime: String(rows[0].mime), data: String(rows[0].data) } : null;
   }
 
+  /** Whether a picture or a recording is in a book the account may open. */
+  private async seenIn(column: "image" | "audio", hash: string, rules: AccessRules): Promise<boolean> {
+    const books = await this.db.query(`SELECT DISTINCT b.slug, b.kind, b.from_book ${ENTRY_JOINS} WHERE e.${column} = $1`, [hash]);
+    return books.some((b) => canBook(rules, { slug: String(b.slug), kind: String(b.kind), fromBook: n(b.from_book) !== 0 }));
+  }
+
   /** A sound book's recording, for an account that sees the book. */
-  async sound(hash: string, owner: boolean): Promise<{ mime: string; data: string } | null> {
-    const rows = await this.db.query(
-      `SELECT a.mime, a.data FROM vocab_sounds a WHERE a.hash = $1 AND EXISTS (
-         SELECT 1 ${ENTRY_JOINS} WHERE e.audio = a.hash AND ($2 = 1 OR b.visibility = 'shared'))`,
-      [hash, owner ? 1 : 0],
-    );
+  async sound(hash: string, rules: AccessRules): Promise<{ mime: string; data: string } | null> {
+    if (!(await this.seenIn("audio", hash, rules))) return null;
+    const rows = await this.db.query("SELECT mime, data FROM vocab_sounds WHERE hash = $1", [hash]);
     return rows[0] ? { mime: String(rows[0].mime), data: String(rows[0].data) } : null;
   }
 
@@ -1220,23 +1238,23 @@ export const MAX_SKIPS = 500;
 const MAX_SHELF = 12;
 const PURPOSES: SessionPurpose[] = ["learn", "review", "due", "hard"];
 
-export function vocabRoutes(store: VocabStore, repository: Repository, scope: (c: never) => Scope): Hono<AppEnv> {
+export function vocabRoutes(store: VocabStore, repository: Repository, scope: (c: never) => Scope, access: AccessStore): Hono<AppEnv> {
   const routes = new Hono<AppEnv>();
   const allowed = async (c: unknown, userId: number): Promise<boolean> =>
     Boolean(await repository.getUser(userId, scope(c as never)));
 
-  // A book you own is the owner's only (docs/authentication.md#family-release).
-  const owner = (c: { get(key: "session"): AppEnv["Variables"]["session"] }): boolean => c.get("session")?.owner === true;
-  const hidden = (c: Parameters<typeof owner>[0], kind: "book" | "lesson" | "section" | "entry", id: number) =>
-    store.visible(kind, id, owner(c)).then((ok) => !ok);
+  // What an account sees follows its type's line of the owner's grid (docs/access.md).
+  const rules = (c: Context<AppEnv>): Promise<AccessRules> => rulesOf(c, access);
+  const hidden = async (c: Context<AppEnv>, kind: "book" | "lesson" | "section" | "entry", id: number) =>
+    !(await store.visible(kind, id, await rules(c)));
 
-  routes.get("/books", async (c) => c.json(await store.books(owner(c))));
+  routes.get("/books", async (c) => c.json(await store.books(await rules(c))));
 
   // A picture of a picture dictionary, by its SHA-256: the same bytes forever.
   routes.get("/images/:hash", async (c) => {
     const hash = c.req.param("hash");
     if (!/^[0-9a-f]{64}$/.test(hash)) return c.json({ error: "unknown image" }, 404);
-    const image = await store.image(hash, owner(c));
+    const image = await store.image(hash, await rules(c));
     if (!image) return c.json({ error: "unknown image" }, 404);
     return c.body(new Uint8Array(Buffer.from(image.data, "base64")), 200, {
       "Content-Type": image.mime,
@@ -1249,7 +1267,7 @@ export function vocabRoutes(store: VocabStore, repository: Repository, scope: (c
   routes.get("/sounds/:hash", async (c) => {
     const hash = c.req.param("hash");
     if (!/^[0-9a-f]{64}$/.test(hash)) return c.json({ error: "unknown sound" }, 404);
-    const sound = await store.sound(hash, owner(c));
+    const sound = await store.sound(hash, await rules(c));
     if (!sound) return c.json({ error: "unknown sound" }, 404);
     return c.body(new Uint8Array(Buffer.from(sound.data, "base64")), 200, {
       "Content-Type": sound.mime,

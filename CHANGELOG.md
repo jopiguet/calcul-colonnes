@@ -1,5 +1,21 @@
 # Changelog
 
+## 10.1.0
+
+Account types and a management page of its own for the owner. See [docs/access.md](docs/access.md).
+
+- **Account types:** every account is *Famille*, *Amis* or *Investisseurs* (`accounts.account_type`). An invitation names the type of the account it creates; without one, an account is a friend; the owner's is family. The owner changes an account's type on the management page.
+- **The access grid** replaces *Moi seulement / Tous les comptes*: a line per area (maths, sciences, languages, computing, economics, discover, sounds), per vocabulary book imported, per workbook and for the written questions; a column per type (`content_access`).
+  - An item needs its area and its own line. Luma's own books (courses, notes, formulas) and the characters follow their area.
+  - **Protected content** (from a book, or under a licence that forbids commercial use) never opens to investors: its cell is greyed out, the server answers `409 protected_content`. A book is protected when imported (`vocab_books.from_book`); the owner can mark one it wrote, or one under an open licence, as not protected. Workbooks and the written questions are always protected.
+  - A closed area leaves the home page and the welcome page of that type's accounts (`account.areas` in the session); its routes answer `403 not_allowed` (`POST /api/attempts`, `POST /api/quizzes` of its subjects, `/api/courses/*`, `/api/exercises/*`), its books are not listed.
+  - One set of rules for the server and the browser: `shared/access.ts`; `server/access.ts` reads the grid, with a ten-second cache cleared on each change.
+- **🛠 Gestion**, the owner's management page (`#manage/<section>`, the 🛠 button of the top bar): *📊 Tableau de bord*, *👪 Comptes* (accounts and types, invitations, feedback), *🔐 Accès* (the grid), *📤 Exports*. The settings page keeps *Joueurs*, *Compte*, *Données*.
+- **Migration `044_account_types`** keeps what each account saw: every area open to every type; what was shared opened to family and friends. Every existing account but the owner's becomes a friend.
+- Routes: `PUT /api/admin/access`, `PUT /api/admin/books/:id/protected`, `PUT /api/admin/accounts/:id/type`; `POST /api/admin/invites` takes `type`; `GET /api/admin` returns the accounts, the grid and its rows. `PUT /api/admin/books/:id`, `/api/admin/exercise-books/:id` and `/api/admin/bank` are gone. `VocabBookInfo.visibility` becomes `protected`.
+- `npm run check:family`: 93 checks (the rules alone; investors, protected content, closed areas, type changes through the routes). `tests/e2e/family.spec.ts` covers the management page and the grid.
+- Docs: `docs/access.md` (new), API, authentication, database, user guide, metrics, vocabulary, exercises, question bank, development, README.
+
 ## 10.0.0
 
 The first release of the business plan's 10.x series: the measures that tell whether

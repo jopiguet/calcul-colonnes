@@ -58,8 +58,9 @@ The ⚙️ button at the top opens *⚙️ Paramètres* (not shown in a player's
 session). The page has an address of its own, `#settings/<section>`: the
 browser's Back button leaves it for the screen it was opened from, as does
 *Retour* at the bottom; a reload stays on the same section. Its sections are
-tabs on a wide screen, a drop-down list on a phone. *Tableau de bord*,
-*Contenus* and *Famille* are only for the owner's account.
+tabs on a wide screen, a drop-down list on a phone: *Joueurs*, *Compte*,
+*Données*. The owner's account also has a 🛠 button, for its
+[management page](#management-page).
 
 **👤 Joueurs.** One player at a time, chosen in the *Joueur* list (the player
 in play first). Each part opens and closes from its title:
@@ -84,24 +85,6 @@ in play first). Each part opens and closes from its title:
   - **Sign out other devices:** for a lost phone or a shared computer.
   - **Sign out:** this device only.
 
-**📊 Tableau de bord** (the owner's account only): how Luma is used and whether
-people learn with it, one week at a time, in totals only. See [The owner's dashboard](metrics.md).
-
-- **Semaine:** the weeks since the first answer, the present one first; *⬇ Rapport de la semaine* downloads the week as a Markdown file.
-- **Porte 1 · ils reviennent:** the families active in their 8th week (the bar marks 60%), and the learners whose first-try answers are rising.
-- **The four tiles:** active learners (10 answers or more in the week), active days per learner, week-8 retention, progress pages opened by a parent.
-- **Ce qui est appris:** accuracy gain, delayed recall of the vocabulary, words newly known, levels passed. **Utilisation:** active families, first session, flags and feedback, invitations. Then the families by week of arrival, and column arithmetic with the carries and borrows left out. On a phone the tables keep their figures and leave the definitions out.
-
-**📚 Contenus** (the owner's account only, the first one on the server):
-
-- **Ce que voient les autres comptes:** each vocabulary book (by language), each workbook, and the written questions: *Moi seulement* or *Tous les comptes*. A book you own stays *Moi seulement*; the kanji (open licences) can be shared. *Chercher un livre* narrows a long list.
-- **Exporter le vocabulaire:** each vocabulary book (the language courses' included) as a JSON file, *⬇️ JSON* on its line, or every book in one file. The files are in the format the import reads back, without pictures or progress.
-
-**👪 Famille** (the owner's account only):
-
-- **Invitations:** *Créer une invitation*, with a note saying for whom, gives a link valid once for two weeks; send it, and it opens the sign-up form. The list says which were used, and by whom.
-- **Avis reçus:** what the others sent with *💬 Envoyer un avis*.
-
 **📦 Données:**
 
 - **Télécharger mes données:** everything stored about the account and its players, as a JSON file, with the sign-ins and progress pages opened that the owner's dashboard counts.
@@ -115,6 +98,41 @@ owner of the server), the version with *Nouveautés* (what each release brought,
 in a few lines), *🔒 Confidentialité*, and *🧭 Visite guidée* (the
 [guided tour](#guided-tour)). After an update, the home page shows
 once what is new.
+
+## Management page
+
+The 🛠 button at the top (the owner's account only, the first one on the
+server) opens *🛠 Gestion*, apart from the settings: `#manage/<section>`,
+with the same Back, *Retour* and reload behaviour. See
+[Account types and access](access.md).
+
+**📊 Tableau de bord:** how Luma is used and whether people learn with it,
+one week at a time, in totals only. See [The owner's dashboard](metrics.md).
+
+- **Semaine:** the weeks since the first answer, the present one first; *⬇ Rapport de la semaine* downloads the week as a Markdown file.
+- **Porte 1 · ils reviennent:** the families active in their 8th week (the bar marks 60%), and the learners whose first-try answers are rising.
+- **The four tiles:** active learners (10 answers or more in the week), active days per learner, week-8 retention, progress pages opened by a parent.
+- **Ce qui est appris:** accuracy gain, delayed recall of the vocabulary, words newly known, levels passed. **Utilisation:** active families, first session, flags and feedback, invitations. Then the families by week of arrival, and column arithmetic with the carries and borrows left out. On a phone the tables keep their figures and leave the definitions out.
+
+**👪 Comptes:**
+
+- **Comptes et types:** every other account, with its email, when it was created and its players, and its type: *Famille*, *Amis* or *Investisseurs*. Changing the type applies at once.
+- **Invitations:** *Créer une invitation*, with a note saying for whom and the type of the account it creates, gives a link valid once for two weeks; send it, and it opens the sign-up form. The list says each one's type, which were used, and by whom.
+- **Avis reçus:** what the others sent with *💬 Envoyer un avis*.
+
+**🔐 Accès:** the grid, a line per area of the app (maths, sciences,
+languages, computing, economics, discover, sounds), then per vocabulary book
+you imported, per workbook, and the written questions; a column per type. A
+ticked cell opens the line to that type. A closed area leaves the home page of
+that type's accounts. 🔒 marks what comes from a book you own: its
+*Investisseurs* cell is greyed out and never opens. Untick a book's 🔒 if you
+wrote it or it is under an open licence. The language courses' books, the note
+books, the formulas and the kanji follow their area. *Chercher un livre*
+narrows a long list.
+
+**📤 Exports:** each vocabulary book (the language courses' included) as a
+JSON file, *⬇️ JSON* on its line, or every book in one file. The files are in
+the format the import reads back, without pictures or progress.
 
 ## Guided tour
 

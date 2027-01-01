@@ -15,7 +15,7 @@ import {
   saveUserId,
   type Settings,
 } from "./settings";
-import { SETTINGS_SECTIONS, accountView, signInView, type SettingsSection, takeInviteFromAddress, takeRedirectMessage } from "./auth";
+import { SETTINGS_SECTIONS, accountView, pageOf, signInView, type SettingsSection, takeInviteFromAddress, takeRedirectMessage } from "./auth";
 import { at, errorText } from "./auth-i18n";
 import { landingView } from "./landing";
 import "katex/dist/katex.min.css";
@@ -234,8 +234,9 @@ async function render(): Promise<void> {
           section: settingsSection,
           onSection: (section) => {
             settingsSection = section;
+            lastSection[pageOf(section)] = section;
             // The address follows the section, without a new history entry: Back leaves the settings at once.
-            history.replaceState(history.state, "", `#settings/${section}`);
+            history.replaceState(history.state, "", sectionHash(section));
             void render();
           },
           currentPlayer: state.user?.id ?? null,
@@ -317,6 +318,7 @@ async function render(): Promise<void> {
           showProgress: () => openProgress(fresh, "play", "all"),
           canHide: !playerSession() && fresh.sharedBy === undefined,
           rerender: () => void render(),
+          areas: state.auth?.account?.areas,
         }),
       );
     } else if (state.settings.mode === "vocab") {
@@ -460,25 +462,30 @@ function openProgress(user: User, back: View, scope: ProgressScope = "all"): voi
 }
 
 // ------------------------------------------------------------- settings and the browser's Back button
-// The settings page has an entry of its own in the browser's history (#settings/<section>): the browser's Back
-// button, or the page's own, goes back to where it was opened from (docs/user-guide.md#settings).
+// The settings page has an entry of its own in the browser's history (#settings/<section>), and so has the
+// owner's management page (#manage/<section>): the browser's Back button, or the page's own, goes back to where
+// it was opened from (docs/user-guide.md#settings, docs/access.md).
 
 let settingsSection: SettingsSection = "players";
+/** The section each page last showed, to open it again. */
+const lastSection: Record<"settings" | "manage", SettingsSection> = { settings: "players", manage: "dashboard" };
+const sectionHash = (section: SettingsSection): string => `#${pageOf(section)}/${section}`;
 /** The screen the settings were opened from. */
 let beforeSettings: View = "play";
 /** True when opening the settings pushed a history entry: leaving them goes back over it. */
 let settingsEntry = false;
 
 const settingsHash = (hash: string): SettingsSection | null | undefined => {
-  const m = /^#settings(?:\/([a-z]+))?$/.exec(hash);
+  const m = /^#(settings|manage)(?:\/([a-z]+))?$/.exec(hash);
   if (!m) return undefined;
-  return SETTINGS_SECTIONS.find((s) => s === m[1]) ?? null;
+  return SETTINGS_SECTIONS.find((s) => s === m[2]) ?? (m[1] === "manage" ? lastSection.manage : null);
 };
 
-function openSettings(section?: SettingsSection): void {
+/** Opens the settings, or with "manage" the owner's management page, on a section or the one it last showed. */
+function openSettings(section?: SettingsSection | "manage"): void {
   if (state.view !== "account") beforeSettings = state.view;
-  if (section) settingsSection = section;
-  history.pushState({ settings: true }, "", `#settings/${settingsSection}`);
+  settingsSection = section === "manage" ? lastSection.manage : (section ?? lastSection.settings);
+  history.pushState({ settings: true }, "", sectionHash(settingsSection));
   settingsEntry = true;
   show("account");
 }
@@ -498,6 +505,7 @@ window.addEventListener("popstate", () => {
     // Forward again, or back from a page opened from the settings (privacy).
     if (state.view !== "account") beforeSettings = state.view;
     settingsSection = section ?? settingsSection;
+    lastSection[pageOf(settingsSection)] = settingsSection;
     state.view = "account";
     void render();
   } else if (state.view === "account") {
@@ -630,6 +638,13 @@ function topBar(): HTMLElement {
     account.setAttribute("aria-label", at("account"));
     account.title = at("account");
     left.append(account);
+    // The owner's management page, apart from the settings (docs/access.md).
+    if (state.auth.account?.owner) {
+      const manage = button("ghost chip icon-chip manage-open", "🛠", () => openSettings("manage"));
+      manage.setAttribute("aria-label", at("manageOpen"));
+      manage.title = at("manageOpen");
+      left.append(manage);
+    }
   }
 
   const language = el("select", "language");
@@ -1046,8 +1061,8 @@ async function enter(justSignedIn = false): Promise<void> {
     updateSettings({ mode: "home" });
     if (reopen !== undefined && !state.auth.player) {
       beforeSettings = state.view;
-      if (reopen) settingsSection = reopen;
-      history.replaceState(null, "", `#settings/${settingsSection}`);
+      if (reopen) settingsSection = lastSection[pageOf(reopen)] = reopen;
+      history.replaceState(null, "", sectionHash(settingsSection));
       state.view = "account";
     }
     await render();

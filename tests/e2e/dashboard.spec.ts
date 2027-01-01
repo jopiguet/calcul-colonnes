@@ -4,17 +4,17 @@ import { newPlayer, signIn } from "./helpers";
 import { OWNER_EMAIL, OWNER_PASSWORD } from "./owner";
 import type { Metrics } from "../../shared/types";
 
-/** The owner's dashboard (docs/metrics.md): its section of the settings page. */
+/** The owner's dashboard (docs/metrics.md): the first section of the management page. */
 async function ownerDashboard(page: Page): Promise<void> {
   await signIn(page, OWNER_EMAIL, OWNER_PASSWORD);
-  await page.locator(".icon-chip").first().click();
+  await page.locator(".manage-open").click();
   await page.locator(".settings-select").selectOption("dashboard");
   await page.locator(".settings[data-section=dashboard] .dashboard-gate").waitFor();
 }
 
 test("the owner's dashboard: the gate, the week's figures and tables, another week, the report", async ({ page }) => {
   await ownerDashboard(page);
-  await expect(page).toHaveURL(/#settings\/dashboard$/);
+  await expect(page).toHaveURL(/#manage\/dashboard$/);
   await expect(page.locator(".dashboard-week-title")).toHaveText(/^Semaine du \d{1,2} \S+ \d{4} au \d{1,2} \S+ \d{4}$/);
   await expect(page.locator(".dashboard-gate-title")).toHaveText("Porte 1 · ils reviennent");
   await expect(page.locator(".dashboard-gate-line strong")).toHaveCount(2);
@@ -53,6 +53,7 @@ test("only the owner has a dashboard; a progress page opened is counted, once", 
   const other = await browser.newContext();
   const member = await other.newPage();
   const name = await newPlayer(member, "Counted");
+  await expect(member.locator(".manage-open")).toHaveCount(0);
   await member.locator(".icon-chip").first().click();
   await expect(member.locator(".settings-select option[value=dashboard]")).toHaveCount(0);
   expect((await member.request.get("/api/admin/metrics")).status()).toBe(403);

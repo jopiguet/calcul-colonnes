@@ -1,14 +1,14 @@
+import { ACCOUNT_TYPES, LOCKED_TYPES, type AccountType } from "../shared/access";
 import type { AuthState } from "../shared/types";
-import { at, errorText } from "./auth-i18n";
+import { at, errorText, type AuthKey } from "./auth-i18n";
 import { button, el } from "./dom";
 import { currentLang } from "./i18n";
-import { admin, ApiError, auth, exportData, type AdminState } from "./store";
+import { admin, ApiError, auth, exportData, type AccessRow, type AdminState } from "./store";
 
 /**
- * The account page's last sections (docs/authentication.md#family-release):
- * the account's data (download, privacy, deletion), and for the owner of the
- * server, the family and friends: invitations, what the other accounts see,
- * and the feedback they send.
+ * The settings page's data section (the account's download, privacy,
+ * deletion), and the owner's management page (docs/access.md): the accounts
+ * and their types, invitations, feedback; the access grid; the exports.
  */
 
 const errorOf = (e: unknown): string => (e instanceof ApiError ? e.code : "unknown");
@@ -68,34 +68,90 @@ export function dataSection(opts: { state: AuthState; onDeleted(): void }): HTML
   return [el("h2", "subtitle", at("yourData")), el("p", "hint left", at("yourDataHint")), actions, el("p", "hint left", at("deleteAccountHint")), privacy, note];
 }
 
-/**
- * The owner's two sections of the settings page: the family (invitations, feedback) and the content the other
- * accounts see (each book's visibility, the vocabulary export). Null for any other account.
- */
-export async function familySection(state: AuthState): Promise<{ family: HTMLElement[]; content: HTMLElement[] } | null> {
-  if (!state.account?.owner) return null;
+/** The management page's sections besides the dashboard. */
+export type ManageSection = "accounts" | "access" | "exports";
+
+const TYPE_NAME: Record<AccountType, AuthKey> = { family: "typeFamily", friends: "typeFriends", investors: "typeInvestors" };
+export const typeName = (type: AccountType): string => at(TYPE_NAME[type]);
+
+/** A select of the account types. */
+function typeSelect(value: AccountType, label: string, onChange: (type: AccountType) => void): HTMLSelectElement {
+  const select = el("select", "family-type");
+  select.setAttribute("aria-label", label);
+  for (const type of ACCOUNT_TYPES) {
+    const option = el("option", undefined, typeName(type));
+    option.value = type;
+    option.selected = type === value;
+    select.append(option);
+  }
+  select.addEventListener("change", () => onChange(select.value as AccountType));
+  return select;
+}
+
+/** One section of the owner's management page; empty for any other account. */
+export async function manageSection(state: AuthState, section: ManageSection): Promise<HTMLElement[]> {
+  if (!state.account?.owner) return [];
   let data: AdminState;
   try {
     data = await admin.state();
   } catch {
-    return null;
+    return [];
   }
-  const box = el("section", "family-admin");
-  const contentBox = el("section", "family-admin family-content-section");
+  // The areas' names, as the welcome page gives them (its chunk, loaded here).
+  const { areaLabel } = await import("./welcome");
+  const box = el("section", `family-admin manage-${section}`);
   const note = status();
-  const contentNote = status();
   let filter = "";
+  let inviteType: AccountType = "friends";
+  const fail = (e: unknown): void => say(note, false, errorText(errorOf(e)));
+
   const draw = (): void => {
-    box.replaceChildren(
-      el("h2", "subtitle", `👪 ${at("family")}`),
-      el("p", "hint left", at("familyHint")),
-      el("p", "family-mode", at("registrationMode", { mode: at(data.registration === "invite" ? "modeInvite" : data.registration === "closed" ? "modeClosed" : "modeOpen") })),
-      ...(data.registration === "invite" ? [] : [el("p", "hint left", at("inviteModeWarning"))]),
-      note,
-      invitations(),
-      feedback(),
-    );
-    contentBox.replaceChildren(contentNote, content(), vocabExport());
+    if (section === "accounts") {
+      box.replaceChildren(
+        el("p", "family-mode", at("registrationMode", { mode: at(data.registration === "invite" ? "modeInvite" : data.registration === "closed" ? "modeClosed" : "modeOpen") })),
+        ...(data.registration === "invite" ? [] : [el("p", "hint left", at("inviteModeWarning"))]),
+        note,
+        accounts(),
+        invitations(),
+        feedback(),
+      );
+    } else if (section === "access") box.replaceChildren(note, grid());
+    else box.replaceChildren(note, vocabExport());
+  };
+
+  /** The other accounts, each with its type. */
+  const accounts = (): HTMLElement => {
+    const part = el("div", "family-part");
+    part.append(el("h2", "subtitle", at("accountsTitle")), el("p", "hint left", at("accountsHint")));
+    if (data.accounts.length === 0) part.append(el("p", "empty small", at("accountsNone")));
+    else {
+      const list = el("ul", "methods family-accounts");
+      for (const account of data.accounts) {
+        const item = el("li", "method");
+        item.dataset.account = account.name;
+        const text = el("div", "method-text");
+        text.append(
+          el("span", "method-name", account.name),
+          el("span", "method-label", [account.email, day(account.createdAt), at("accountPlayers", { n: account.players })].filter(Boolean).join(" · ")),
+        );
+        item.append(
+          text,
+          typeSelect(account.accountType, at("accountTypeOf", { name: account.name }), async (type) => {
+            try {
+              await admin.setAccountType(account.id, type);
+              account.accountType = type;
+              say(note, true, `✓ ${account.name} · ${typeName(type)}`);
+            } catch (e) {
+              fail(e);
+              draw();
+            }
+          }),
+        );
+        list.append(item);
+      }
+      part.append(list);
+    }
+    return part;
   };
 
   const invitations = (): HTMLElement => {
@@ -108,19 +164,21 @@ export async function familySection(state: AuthState): Promise<{ family: HTMLEle
     input.maxLength = 60;
     input.autocomplete = "off";
     label.append(el("span", "field-label", at("inviteNote")), input);
+    const typeLabel = el("label", "field");
+    typeLabel.append(el("span", "field-label", at("inviteType")), typeSelect(inviteType, at("inviteType"), (type) => (inviteType = type)));
     const create = el("button", "primary", at("createInvite"));
     create.type = "submit";
-    form.append(label, create);
+    form.append(label, typeLabel, create);
     const shown = el("div", "family-link");
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       create.disabled = true;
       try {
-        const made = await admin.invite(input.value);
+        const made = await admin.invite(input.value, inviteType);
         data.invites.unshift(made.invite);
         draw();
         // The link is shown once: only its hash is kept on the server.
-        const box2 = document.querySelector(".family-link");
+        const box2 = box.querySelector(".family-link");
         if (box2) {
           const link = el("input", "family-link-input");
           link.readOnly = true;
@@ -132,7 +190,7 @@ export async function familySection(state: AuthState): Promise<{ family: HTMLEle
           box2.replaceChildren(el("p", "hint left", at("inviteLink", { date: day(made.invite.expiresAt) })), link, copy);
         }
       } catch (e) {
-        say(note, false, errorText(errorOf(e)));
+        fail(e);
         create.disabled = false;
       }
     });
@@ -144,7 +202,7 @@ export async function familySection(state: AuthState): Promise<{ family: HTMLEle
         const item = el("li", "method");
         const text = el("div", "method-text");
         const state = invite.usedAt ? at("inviteUsed", { name: invite.usedBy ?? "—" }) : invite.expiresAt < Date.now() ? at("inviteExpired") : at("inviteValid", { date: day(invite.expiresAt) });
-        text.append(el("span", "method-name", invite.note || at("inviteNoNote")), el("span", "method-label", `${day(invite.createdAt)} · ${state}`));
+        text.append(el("span", "method-name", invite.note || at("inviteNoNote")), el("span", "method-label", `${typeName(invite.accountType)} · ${day(invite.createdAt)} · ${state}`));
         item.append(
           text,
           button("ghost small", at("remove"), async () => {
@@ -153,7 +211,7 @@ export async function familySection(state: AuthState): Promise<{ family: HTMLEle
               data.invites = data.invites.filter((i) => i.id !== invite.id);
               draw();
             } catch (e) {
-              say(note, false, errorText(errorOf(e)));
+              fail(e);
             }
           }),
         );
@@ -164,72 +222,114 @@ export async function familySection(state: AuthState): Promise<{ family: HTMLEle
     return part;
   };
 
-  /** Each book, and the bank: only me, or every account; a search box narrows the list of books. */
-  const content = (): HTMLElement => {
+  /**
+   * The grid: a line per area, book, workbook and the written questions; a column per account type. A protected
+   * line cannot be ticked for investors; a book's 🔒 says whether it is protected.
+   */
+  const grid = (): HTMLElement => {
     const part = el("div", "family-part");
-    part.append(el("h2", "subtitle", at("content")), el("p", "hint left", at("contentHint")));
-    const row = (title: string, value: "private" | "shared", set: (v: "private" | "shared") => Promise<void>): HTMLElement => {
-      const line = el("div", "family-content");
-      line.dataset.search = title.toLowerCase();
-      const choice = el("div", "segmented compact");
-      for (const v of ["private", "shared"] as const) {
-        const b = button(v === value ? "segment on" : "segment", at(v === "private" ? "visibilityPrivate" : "visibilityShared"), async () => {
-          try {
-            await set(v);
-            draw();
-          } catch (e) {
-            say(contentNote, false, errorText(errorOf(e)));
+    part.append(el("h2", "subtitle", at("sectionAccess")), el("p", "hint left", at("accessHint")), el("p", "hint left", at("accessLockedHint")));
+    const rowTitle = (row: AccessRow): string =>
+      row.kind === "area" ? areaLabel(row.area) : row.kind === "bank" ? at("bankLabel") : row.kind === "workbook" ? `✏️ ${row.title}` : `${row.title} · ${(row.term ?? "").toUpperCase()}`;
+    const table = el("table", "access-grid");
+    const head = el("tr");
+    head.append(el("th", "access-name"), ...data.types.map((type) => el("th", "access-type", typeName(type))), el("th", "access-protected", at("accessProtected")));
+    const thead = el("thead");
+    thead.append(head);
+    table.append(thead);
+    const lines: HTMLTableRowElement[] = [];
+    const section = (title: string, rows: AccessRow[]): void => {
+      if (rows.length === 0) return;
+      const caption = el("tr", "access-section");
+      const cell = el("th", undefined, title);
+      cell.colSpan = data.types.length + 2;
+      caption.append(cell);
+      const body = el("tbody");
+      body.append(caption);
+      for (const row of rows) {
+        const title = rowTitle(row);
+        const line = el("tr", "access-row");
+        line.dataset.content = row.key;
+        line.dataset.search = title.toLowerCase();
+        line.append(el("td", "access-name", title));
+        for (const type of data.types) {
+          const td = el("td", "access-cell");
+          const box2 = el("input");
+          box2.type = "checkbox";
+          box2.dataset.type = type;
+          box2.checked = (data.access.grid[row.key] ?? []).includes(type);
+          const locked = row.protected && LOCKED_TYPES.includes(type);
+          box2.disabled = locked;
+          box2.setAttribute("aria-label", at("accessCell", { title, type: typeName(type) }));
+          if (locked) {
+            td.classList.add("locked");
+            td.title = at("accessLocked");
           }
-        });
-        b.setAttribute("aria-pressed", String(v === value));
-        choice.append(b);
+          box2.addEventListener("change", async () => {
+            const allowed = box2.checked;
+            try {
+              await admin.setAccess(row.key, type, allowed);
+              const now = new Set(data.access.grid[row.key] ?? []);
+              if (allowed) now.add(type);
+              else now.delete(type);
+              data.access.grid[row.key] = [...now];
+            } catch (e) {
+              box2.checked = !allowed;
+              fail(e);
+            }
+          });
+          td.append(box2);
+          line.append(td);
+        }
+        // A book says whether it is protected; a workbook and the written questions always are.
+        const mark = el("td", "access-protected");
+        if (row.kind === "book" && row.id !== undefined) {
+          const guard = el("input");
+          guard.type = "checkbox";
+          guard.checked = row.protected;
+          guard.setAttribute("aria-label", at("accessProtectedOf", { title }));
+          guard.addEventListener("change", async () => {
+            try {
+              await admin.setProtected(row.id!, guard.checked);
+              row.protected = guard.checked;
+              // Protected again: investors lose it on the server too.
+              if (row.protected) data.access.grid[row.key] = (data.access.grid[row.key] ?? []).filter((t) => !LOCKED_TYPES.includes(t));
+              draw();
+            } catch (e) {
+              guard.checked = !guard.checked;
+              fail(e);
+            }
+          });
+          mark.append(guard);
+        } else if (row.protected) mark.append(el("span", "access-lock", "🔒"));
+        line.append(mark);
+        lines.push(line);
+        body.append(line);
       }
-      line.append(el("span", "family-content-name", title), choice);
-      return line;
+      table.append(body);
     };
+    const rows = data.access.rows;
+    const books = rows.filter((r) => r.kind === "book").sort((a, b) => (a.term ?? "").localeCompare(b.term ?? "") || a.title.localeCompare(b.title));
+    section(at("accessAreas"), rows.filter((r) => r.kind === "area"));
+    section(at("contentBooks"), books);
+    section(at("contentWorkbooks"), rows.filter((r) => r.kind === "workbook"));
+    section(at("contentOther"), rows.filter((r) => r.kind === "bank"));
+
     const search = el("input", "family-content-filter");
     search.type = "search";
     search.placeholder = at("contentFilter");
     search.setAttribute("aria-label", at("contentFilter"));
     search.value = filter;
-    const lines: HTMLElement[] = [];
     const apply = (): void => {
       filter = search.value;
       const q = filter.trim().toLowerCase();
       for (const line of lines) line.hidden = q !== "" && !(line.dataset.search ?? "").includes(q);
     };
     search.addEventListener("input", apply);
-    if (data.books.length + (data.exerciseBooks ?? []).length > 6) part.append(search);
-
-    // Vocabulary books by the language studied: several share a title ("3000 words and phrases").
-    part.append(el("h3", "field-label", at("contentBooks")));
-    const byLang = [...data.books].sort((a, b) => a.term.localeCompare(b.term) || a.title.localeCompare(b.title));
-    for (const book of byLang) {
-      const line = row(`${book.title} · ${book.term.toUpperCase()}`, book.visibility, async (v) => {
-        await admin.bookVisibility(book.id, v);
-        book.visibility = v;
-      });
-      lines.push(line);
-      part.append(line);
-    }
-    if ((data.exerciseBooks ?? []).length > 0) {
-      part.append(el("h3", "field-label", at("contentWorkbooks")));
-      for (const book of data.exerciseBooks ?? []) {
-        const line = row(`✏️ ${book.title}`, book.visibility, async (v) => {
-          await admin.exerciseBookVisibility(book.id, v);
-          book.visibility = v;
-        });
-        lines.push(line);
-        part.append(line);
-      }
-    }
-    part.append(
-      el("h3", "field-label", at("contentOther")),
-      row(at("bankLabel"), data.bank, async (v) => {
-        await admin.bankVisibility(v);
-        data.bank = v;
-      }),
-    );
+    if (rows.length - 8 > 6) part.append(search);
+    const scroll = el("div", "access-scroll");
+    scroll.append(table);
+    part.append(scroll);
     apply();
     return part;
   };
@@ -237,7 +337,7 @@ export async function familySection(state: AuthState): Promise<{ family: HTMLEle
   /** Each vocabulary book as a JSON file for vocab:import, and all of them in one (docs/vocabulary.md#listing-and-exporting). */
   const vocabExport = (): HTMLElement => {
     const part = el("div", "family-part");
-    part.append(el("h3", "field-label", at("exportTitle")), el("p", "hint left", at("exportHint")));
+    part.append(el("h2", "subtitle", at("exportTitle")), el("p", "hint left", at("exportHint")));
     const link = (href: string, label: string): HTMLAnchorElement => {
       const a = el("a", "button ghost small family-export-link", label);
       a.href = href;
@@ -274,5 +374,5 @@ export async function familySection(state: AuthState): Promise<{ family: HTMLEle
   };
 
   draw();
-  return { family: [box], content: [contentBox] };
+  return [box];
 }

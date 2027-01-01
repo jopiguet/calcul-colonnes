@@ -69,6 +69,12 @@ type Key = keyof (typeof TEXTS)["fr"];
 const wt = (key: Key, values: Record<string, string> = {}): string =>
   (TEXTS[currentLang()] as Record<Key, string>)[key].replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
 
+/** An area of the app with its icon, as the welcome page names it (the owner's access grid uses it too). */
+export const areaLabel = (id: string): string => {
+  const interest = INTERESTS.find((i) => i.id === id);
+  return interest ? `${interest.icon} ${wt(interest.id as Key)}` : id;
+};
+
 export interface WelcomeContext {
   user: User;
   /** The home groups that have activities, with them. */

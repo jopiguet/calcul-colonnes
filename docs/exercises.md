@@ -16,8 +16,8 @@ answer as right himself (*J'avais juste*); free answers (*Over to you*,
 The books' pages and keys are not in the project. They are extracted from
 your PDF by a script, into `data/` (never committed, never shipped), and
 imported into the database. Like the question bank, a book is the owner's
-account only until the owner shares it (*Compte › Famille et amis › Ce que voient
-les autres comptes*).
+account only until the owner opens it to an account type (*🛠 Gestion › 🔐 Accès*,
+[Account types and access](access.md)); never to investors.
 
 | File | Content |
 |---|---|
@@ -61,7 +61,7 @@ x idioms-in-use-advanced               English_Idioms_in_USE_Advanced.pdf
 ```
 
 With `DATABASE_URL` in `.env`, the import goes to Neon; each book is then
-shared or not from the account page.
+opened to account types from the management page.
 
 The first argument is the book's profile; the script knows these:
 
@@ -258,7 +258,8 @@ All under `/api/exercises`, for a player of the session's account
 | `PUT /override` | `{userId, book, exercise, item, right}`: the player's mark; `null` gives the item back to the key |
 | `DELETE /answers?userId=&book=&unit=` | Starts the unit again |
 
-The owner shares a book with `PUT /api/admin/exercise-books/:id`
-(`{"visibility": "shared"}`). At startup, `EXERCISE_BOOKS` (folders,
+The owner opens a book to a type with `PUT /api/admin/access`
+(`{"content": "workbook:<id>", "type": "friends", "allowed": true}`); the
+routes are those of the languages area. At startup, `EXERCISE_BOOKS` (folders,
 comma-separated) imports the books not yet on the server: the tests use it
 for their invented book.

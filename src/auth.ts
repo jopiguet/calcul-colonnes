@@ -6,7 +6,7 @@ import { at, errorText, type AuthKey } from "./auth-i18n";
 import { button, el } from "./dom";
 import { currentLang, t } from "./i18n";
 import { ApiError, auth, lessons, store, workbook } from "./store";
-import { dataSection, familySection } from "./family";
+import { dataSection, manageSection } from "./family";
 
 /**
  * Sign-in screen and account page. Sign-in with a provider is a full-page
@@ -233,16 +233,23 @@ function methodLine(m: SignInMethod, options: AuthOptions, removable: boolean, o
   return item;
 }
 
-/** The parts of the settings page (#settings/<section>); the owner's three only for the owner. */
-export const SETTINGS_SECTIONS = ["players", "account", "dashboard", "content", "family", "data"] as const;
+/**
+ * The sections of two pages: the settings (#settings/<section>: players, account, data) and the owner's
+ * management page (#manage/<section>: dashboard, accounts, access, exports; docs/access.md).
+ */
+export const SETTINGS_SECTIONS = ["players", "account", "data", "dashboard", "accounts", "access", "exports"] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+export const MANAGE_SECTIONS: readonly SettingsSection[] = ["dashboard", "accounts", "access", "exports"];
+export type SettingsPage = "settings" | "manage";
+export const pageOf = (section: SettingsSection): SettingsPage => (MANAGE_SECTIONS.includes(section) ? "manage" : "settings");
 const SECTION_TITLE: Record<SettingsSection, AuthKey> = {
   players: "sectionPlayers",
   account: "sectionAccount",
-  dashboard: "sectionDashboard",
-  content: "sectionContent",
-  family: "sectionFamily",
   data: "sectionData",
+  dashboard: "sectionDashboard",
+  accounts: "sectionAccounts",
+  access: "sectionAccess",
+  exports: "sectionExports",
 };
 
 /** The player whose settings are open: kept while the page is redrawn. */
@@ -262,10 +269,13 @@ function part(title: string, className: string, open: boolean, ...children: (Nod
 export async function accountView(ctx: AccountContext): Promise<HTMLElement> {
   const { state } = ctx;
   const owner = state.account?.owner === true;
-  const sections = SETTINGS_SECTIONS.filter((s) => owner || (s !== "dashboard" && s !== "content" && s !== "family"));
-  const section: SettingsSection = sections.includes(ctx.section) ? ctx.section : "players";
-  const wrap = el("section", "sheet account settings");
+  // The page of the section asked for; the management page is the owner's only.
+  const page: SettingsPage = owner ? pageOf(ctx.section) : "settings";
+  const sections = SETTINGS_SECTIONS.filter((s) => pageOf(s) === page);
+  const section: SettingsSection = sections.includes(ctx.section) ? ctx.section : sections[0]!;
+  const wrap = el("section", `sheet account settings ${page === "manage" ? "manage" : ""}`.trim());
   wrap.dataset.section = section;
+  wrap.dataset.page = page;
   const status = message();
 
   // Sections: tabs on a wide screen, a drop-down list on a phone (docs/user-guide.md#settings).
@@ -290,7 +300,7 @@ export async function accountView(ctx: AccountContext): Promise<HTMLElement> {
   nav.append(tabs, pick);
 
   wrap.append(
-    el("h1", "title", at("accountTitle")),
+    el("h1", "title", at(page === "manage" ? "manageTitle" : "accountTitle")),
     el("p", "account-who", [state.account?.name, state.account?.email].filter(Boolean).join(" · ")),
     nav,
     status,
@@ -311,10 +321,7 @@ export async function accountView(ctx: AccountContext): Promise<HTMLElement> {
     const { dashboardSection } = await import("./dashboard");
     body.append(await dashboardSection(ctx.rerender));
   }
-  else {
-    const parts = await familySection(state);
-    body.append(...(parts ? (section === "content" ? parts.content : parts.family) : []));
-  }
+  else body.append(...(await manageSection(state, section)));
 
   const back = button("primary settings-back", t("back"), ctx.onBack);
   wrap.append(back);

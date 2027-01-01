@@ -39,6 +39,8 @@ import { APP_VERSION } from "./version.ts";
 import { log } from "./runtime.ts";
 import { computeQuizStats } from "../shared/quiz/stats.ts";
 import { MetricsStore } from "./metrics.ts";
+import { AccessStore, rulesOf } from "./access.ts";
+import { areaOfSubject, canArea, type Area } from "../shared/access.ts";
 
 /** A test subject named in a query: one the levels know. */
 const isSubject = (value: string | undefined): value is ReturnType<typeof subjectOf> => value !== undefined && LEVELS.some((l) => subjectOf(l) === value);
@@ -113,6 +115,7 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   const bank = new BankStore(db);
   const store = new AuthStore(db);
   const metrics = new MetricsStore(db);
+  const access = new AccessStore(db);
   const api = new Hono<AppEnv>();
   // Each player's vocabulary once a UTC day, taken after the first request of the day (docs/metrics.md#snapshots).
   api.use("*", async (_c, next) => {
@@ -123,7 +126,7 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   api.use("*", originCheck(authConfig));
   api.use("*", loadSession(store, authConfig));
   api.get("/health", (c) => c.json({ ok: true, database: db.dialect }));
-  api.route("/auth", authRoutes(store, authConfig, providers));
+  api.route("/auth", authRoutes(store, authConfig, providers, access));
 
   // Everything below needs a session, and sees only what the session may see.
   const data = new Hono<AppEnv>();
@@ -252,6 +255,7 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   data.post("/attempts", async (c) => {
     const attempt = parseAttempt(await c.req.json().catch(() => null));
     if (!attempt) return c.json({ error: "invalid attempt" }, 400);
+    if (!canArea(await rulesOf(c, access), "maths")) return c.json({ error: "not_allowed" }, 403);
     if (!(await repository.getUser(attempt.userId, scope(c)))) return c.json({ error: "unknown user" }, 404);
     return c.json(await repository.addAttempt(attempt), 201);
   });
@@ -304,8 +308,10 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
     await bank.refresh(); // a bank imported since the server started
     const quiz = parseQuiz(await c.req.json().catch(() => null));
     if (!quiz) return c.json({ error: "invalid quiz" }, 400);
-    // Written questions only for an account that sees the bank.
-    if (quiz.bank && !(await bankVisible(repository, c.get("session")!.owner))) return c.json({ error: "invalid quiz" }, 400);
+    // A test of an area the account's type may open; written questions only for an account that sees the bank.
+    const rules = await rulesOf(c, access);
+    if (!canArea(rules, areaOfSubject(subjectOf(quiz.level)))) return c.json({ error: "not_allowed" }, 403);
+    if (quiz.bank && !bankVisible(rules)) return c.json({ error: "invalid quiz" }, 400);
     if (!(await repository.getUser(quiz.userId, scope(c)))) return c.json({ error: "unknown user" }, 404);
     return c.json(await repository.addQuiz(quiz), 201);
   });
@@ -317,9 +323,16 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   });
 
   const vocabStore = new VocabStore(db);
-  data.route("/vocab", vocabRoutes(vocabStore, repository, scope as (c: never) => Scope));
+  data.route("/vocab", vocabRoutes(vocabStore, repository, scope as (c: never) => Scope, access));
   const exerciseStore = new ExerciseStore(db);
-  data.route("/exercises", exerciseRoutes(exerciseStore, repository, scope as (c: never) => Scope));
+  // The workbooks and the courses are the languages area (docs/access.md).
+  const area = (a: Area) => async (c: Parameters<typeof rulesOf>[0], next: () => Promise<void>) => {
+    if (!canArea(await rulesOf(c, access), a)) return c.json({ error: "not_allowed" }, 403);
+    await next();
+  };
+  data.use("/exercises/*", area("languages"));
+  data.use("/courses/*", area("languages"));
+  data.route("/exercises", exerciseRoutes(exerciseStore, repository, scope as (c: never) => Scope, access));
   data.route("/courses", lessonRoutes(new LessonStore(db), repository, scope as (c: never) => Scope));
 
   // "Send feedback": a few lines for the owner, with the page and the version.
@@ -343,8 +356,8 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   });
 
   // The owner's page: invitations, who sees which content, feedback.
-  data.route("/admin", adminRoutes({ store, repository, metrics, vocab: vocabStore, exercises: exerciseStore, publicUrl: authConfig.publicUrl, registration: authConfig.registration }));
-  data.route("/quiz", bankRoutes(bank, repository, scope as (c: never) => Scope));
+  data.route("/admin", adminRoutes({ store, repository, metrics, access, vocab: vocabStore, exercises: exerciseStore, publicUrl: authConfig.publicUrl, registration: authConfig.registration }));
+  data.route("/quiz", bankRoutes(bank, repository, scope as (c: never) => Scope, access));
 
   api.route("/", data);
 

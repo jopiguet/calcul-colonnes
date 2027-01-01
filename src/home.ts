@@ -3,6 +3,7 @@
  * waiting (concepts to review, words due). Opened after choosing a player and
  * from the ← link of every activity.
  */
+import { areaOfGroup, type Area } from "../shared/access";
 import { button, el } from "./dom";
 import { arrangeHome, dueCount } from "./home-layout";
 import { appFooter, newsBanner } from "./news";
@@ -185,6 +186,8 @@ export interface HomeContext {
   canHide?: boolean;
   /** Draws the home page again. */
   rerender?: () => void;
+  /** The areas the account's type may open (docs/access.md); every area when absent. */
+  areas?: readonly Area[];
 }
 
 let booksCache: { books: VocabBookInfo[]; at: number } | null = null;
@@ -602,11 +605,16 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
   // (docs/home.md#arranging). Activities the player's account hides are not shown; a group left empty goes too.
   const catalog = activityCatalog(books, exerciseBooks, courses);
   const titled = (group: HTMLElement): string => group.querySelector(".activity-group-title")?.textContent ?? "";
-  const named: [string, HTMLElement][] = [
+  // The groups of the areas the account's type may open (docs/access.md).
+  const areaOpen = (group: string): boolean => {
+    const area = areaOfGroup(group);
+    return !ctx.areas || area === null || ctx.areas.includes(area);
+  };
+  const named: [string, HTMLElement][] = ([
     ["maths", maths], ["sciences", sciences], ["computing", computing], ["economics", economics], ["courses", courseGroup],
     ["languages", languages], ["characters", characters], ["sounds", soundGroup], ["workbooks", workbooks], ["discover", discover], ["physics", physics], ["astronomy", astronomy],
     ["curiosities", curiosities], ["chembio", chembio],
-  ];
+  ] as [string, HTMLElement][]).filter(([id]) => areaOpen(id));
 
   // A new player, on its own account: what it would like to learn, once (docs/home.md#welcome).
   const untouched =

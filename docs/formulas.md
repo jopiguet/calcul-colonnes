@@ -1,6 +1,6 @@
 # Formulas: physical constants and equations
 
-Since 9.6.0 the **Sciences** group has a book of physics, built into the app and shared with every account:
+Since 9.6.0 the **Sciences** group has a book of physics, built into the app and open to every account type whose sciences area is open ([Account types and access](access.md)):
 *Physique : constantes et équations*. It runs on the vocabulary engine ([Vocabulary](vocabulary.md)): Leitner
 boxes, sessions, statistics, *Passer ce mot*. What is new is the grading: a constant's value to three
 significant digits, an equation in any equivalent form, typed in LaTeX or on a plain keyboard.

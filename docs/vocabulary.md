@@ -44,7 +44,7 @@ own, and stay in your database:
 
 - **Extraction:** the scripts in `tools/` read your copy of a PDF or EPUB and write a JSON file to `data/`, which is ignored by version control.
 - **Storage:** the import puts the entries in your database (SQLite or Neon). They are never part of the project, a build or a release.
-- **Access:** keep the app behind its sign-in, with `REGISTRATION=invite` (or `closed`) if the server is reachable from the internet. A book is imported *private*: only the owner's account (the first one) sees it, whoever else has an account. The owner can share a book under an open licence from the Account page (see [Authentication › Family release](authentication.md#family-release)).
+- **Access:** keep the app behind its sign-in, with `REGISTRATION=invite` (or `closed`) if the server is reachable from the internet. A book is imported *protected* and in no account type's line: only the owner's account (the first one) sees it, whoever else has an account. The owner opens it to family or friends on the management page (*🛠 Gestion › 🔐 Accès*); a book you wrote or one under an open licence can be marked not protected, and then opened to investors too (see [Account types and access](access.md)).
 
 The tests use nine invented books (`tests/e2e/fixtures/`): 27 Spanish
 entries, two German books (5 German–English entries, 10 German–French ones), 5 Arabic ones, 5 cuneiform signs (format 3), 4 Latin words (format 3), 5 Portuguese ones with two drawn pictures (`vocab-pictures/`), 20 English ones, 13 Japanese ones and 17 characters.
@@ -325,7 +325,7 @@ ones: `…, 640 pictures stored`.
 - **Images › L'image seule**, on the book's page: when the picture says which word (it is the entry's own, or a numbered part), the meaning is hidden until the answer: *Qu'est-ce que c'est, en allemand ?* A scene shared by several words is always shown with its meaning.
 
 The pictures are served by `GET /api/vocab/images/:sha256`, to an account that
-may see a book showing them (the owner, or every account once it is shared),
+may see a book showing them (the owner, or an account whose type the book is open to),
 with a year's cache: a picture's address changes with its bytes.
 
 ## Shelves
@@ -358,7 +358,7 @@ format-3 fields (type, gender, genitive, principal parts, forms, readings,
 functions) included. A player's progress is not exported.
 
 ```bash
-npm run vocab:export -- --list                          # id, kind, languages, words, visibility, title
+npm run vocab:export -- --list                          # id, kind, languages, words, protected or open, title
 npm run vocab:export -- course-malayalam test-german    # data/export/<id>.json
 npm run vocab:export -- --all --out data/export         # every book
 npm run vocab:export -- course-malayalam --images       # with its pictures, data/export/images/<hash>.<ext>
@@ -369,8 +369,8 @@ picture, so the file imports on its own; with it, the pictures are written
 beside the files and named in the entries (`"image":
 "images/<sha-256>.png"`, with `"part"`).
 
-In the app, only the owner can export, on its Account page (*👪 Famille et
-amis*, *Exporter le vocabulaire*): every book with its word count and a
+In the app, only the owner can export, on its management page (*🛠 Gestion ›
+📤 Exports*): every book with its word count and a
 *⬇️ JSON* link (`GET /api/admin/books/<id>/export`, a file named
 `<book id>.json`), and every book in one file (`GET /api/admin/vocab-export`,
 `{ "exported", "books": [file, …] }`, `vocabulary-<date>.json`). Both leave

@@ -23,7 +23,7 @@ test("notes: two books in the Sons group, for every account", async ({ page }) =
   await expect(group.locator("[data-activity='vocab-notes-ear']")).toContainText("Notes à l'oreille");
   await expect(group.locator("[data-activity='vocab-notes-ear']")).toContainText("Écouter une note, la nommer");
   await expect(group.locator("[data-activity='vocab-notes-staff']")).toContainText("Notes sur la portée");
-  expect((await noteBook(page, "notes-ear")).visibility).toBe("shared");
+  expect((await noteBook(page, "notes-ear")).protected).toBe(false);
 });
 
 test("notes by ear: the sound is the question, the names in French", async ({ page }) => {

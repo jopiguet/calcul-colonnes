@@ -7685,17 +7685,106 @@ button.vocab-sound-play {
   flex: 0 1 2.6rem;
 }
 
-/* ---- the owner's dashboard (#settings/dashboard, docs/metrics.md) ---- */
+/* ---- the owner's management page (#manage/<section>, docs/access.md) and its dashboard (docs/metrics.md) ---- */
 
-/* The dashboard's tables want room: the page widens on a computer. */
+/* The dashboard's tables and the access grid want room: the page widens on a computer. */
 @media (min-width: 64rem) {
-  #app:has(.settings[data-section="dashboard"]) {
+  #app:has(.settings.manage) {
     max-width: 62rem;
   }
 }
 
-.account.settings[data-section="dashboard"] {
+.account.settings.manage {
   max-width: none;
+}
+
+/* The access grid: a line per area or item, a column per account type; scrolls sideways on a phone. */
+.access-scroll {
+  overflow-x: auto;
+  margin-top: 0.6rem;
+}
+
+.access-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.access-grid th,
+.access-grid td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.access-grid .access-name {
+  text-align: left;
+  min-width: 10rem;
+}
+
+.access-grid thead th {
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.access-grid .access-section th {
+  padding-top: 0.9rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.access-grid input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Protected content for investors: greyed, never ticked. */
+.access-grid td.locked {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--line) 55%, transparent) 6px 8px);
+}
+
+.access-grid td.locked input {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.access-grid tr[hidden] {
+  display: none;
+}
+
+/* On a phone: a narrower name column and the types' names wrapped, so the grid fits more often. */
+@media (max-width: 34rem) {
+  .access-grid {
+    font-size: 0.85rem;
+  }
+
+  .access-grid .access-name {
+    min-width: 0;
+  }
+
+  .access-grid thead th {
+    white-space: normal;
+    font-size: 0.75rem;
+  }
+
+  .access-grid th,
+  .access-grid td {
+    padding: 0.35rem 0.25rem;
+  }
+}
+
+.family-accounts .family-type,
+.family-invite .family-type {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
 }
 
 .dashboard {

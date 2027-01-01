@@ -34,7 +34,7 @@ from the app's own origin.
 | `POST` | [`/api/events`](#post-apievents) | A progress page opened, for the owner's dashboard |
 | `POST` | [`/api/feedback`](#family-release) | Send feedback to the owner |
 | `GET` | [`/api/export`](#family-release) | Everything stored about the account (account sessions only) |
-| `GET` `POST` `DELETE` `PUT` | [`/api/admin/…`](#family-release) | The owner's page: invitations, content visibility, vocabulary export, feedback, the dashboard |
+| `GET` `POST` `DELETE` `PUT` | [`/api/admin/…`](#family-release) | The owner's management page: accounts and their types, invitations, the access grid, vocabulary export, feedback, the dashboard |
 
 The [authentication routes](#authentication) are under `/api/auth`.
 
@@ -48,9 +48,12 @@ What a session sees:
 | Player (their own sign-in) | That player only | `POST /api/users`, `DELETE /api/users/:id` and the account routes of `/api/auth` answer `403 account_only` |
 
 A player outside the scope answers `404 unknown user`, like one that does not
-exist. A vocabulary book the account may not see (private, and not the
-owner's account) answers `404` like one that does not exist, and the question
-bank is empty for it (see [Family release](#family-release)).
+exist. What an account may open follows its type and the owner's grid
+([Account types and access](access.md)): a vocabulary book or a workbook it
+may not see answers `404` like one that does not exist, the question bank is
+empty for it, and a route of a closed area (`POST /api/attempts`,
+`POST /api/quizzes` of that subject, `/api/courses/*`, `/api/exercises/*`)
+answers `403 not_allowed`.
 
 ## Family release
 
@@ -64,16 +67,16 @@ See [Authentication › Family release](authentication.md#family-release).
 | `DELETE` | `/api/auth/account` | `{ "confirm": "delete-account" }` | Deletes the account and everything it owns. `409 owner_with_members` for the owner while other accounts exist |
 | `GET` | `/api/export` | | The account, its sign-in methods (no secret), its players with all their results and vocabulary snapshots, shares, feedback and the dashboard's events, as a file |
 | `POST` | `/api/feedback` | `{ "text": "…", "page": "home" }` | At most 2,000 characters; 20 per account in 15 minutes |
-| `GET` | `/api/admin` | | Owner only (`403 owner_only` otherwise): registration mode, invitations, books with their visibility, the bank's, the last 100 feedback messages |
-| `POST` | `/api/admin/invites` | `{ "note": "Tante Rosa" }` | `{ code, link, invite }`: the link is shown once |
+| `GET` | `/api/admin` | | Owner only (`403 owner_only` otherwise): registration mode, `types`, the other `accounts` with their type, `invites`, `access` (`rows`: areas, books, workbooks and the written questions, each with `protected`; `grid`: the types each row is open to), `books` (for the exports), the last 100 feedback messages |
+| `POST` | `/api/admin/invites` | `{ "note": "Tante Rosa", "type": "investors" }` | `{ code, link, invite }`: the link is shown once. `type` `family`, `friends` (the default) or `investors` |
 | `DELETE` | `/api/admin/invites/:id` | | |
-| `PUT` | `/api/admin/books/:id` | `{ "visibility": "shared" }` | `private` or `shared` |
+| `PUT` | `/api/admin/access` | `{ "content": "book:collins-spanish", "type": "friends", "allowed": false }` | One cell of the grid. `content`: `area:<area>`, `book:<slug>`, `workbook:<id>` or `bank`. `409 protected_content` for protected content and investors, `404 unknown_content` for a row not in the grid |
+| `PUT` | `/api/admin/books/:id/protected` | `{ "protected": false }` | Whether a book you imported comes from a book; protected again, investors lose it at once. `404` for a book that follows its area |
+| `PUT` | `/api/admin/accounts/:id/type` | `{ "type": "family" }` | An account's type; `404` for the owner's own account |
 | `GET` | `/api/admin/metrics?week=2027-01-04&tz=60` | | The dashboard's figures for the week holding `week` (the present week when absent), days in the zone `tz` (minutes east of UTC): `Metrics` in `shared/types.ts`, described in [The owner's dashboard](metrics.md). `400 invalid week` for a bad date or zone |
 | `GET` | `/api/admin/metrics/report?week=…&tz=…&lang=fr` | | The same week as a Markdown file, `luma-week-<monday>.md`; `lang` `fr`, `es` or `en` |
 | `GET` | `/api/admin/books/:id/export` | | The book as a format-3 file, `<book id>.json`, pictures left out ([Vocabulary](vocabulary.md#listing-and-exporting)) |
 | `GET` | `/api/admin/vocab-export` | | Every book, `{ exported, books: [file, …] }`, `vocabulary-<date>.json` |
-| `PUT` | `/api/admin/exercise-books/:id` | `{ "visibility": "shared" }` | A workbook: `private` or `shared` |
-| `PUT` | `/api/admin/bank` | `{ "visibility": "shared" }` | The written questions |
 
 ## Errors
 
@@ -83,7 +86,7 @@ Errors are `{"error": "<reason>"}` with:
 |---|---|
 | `400` | Invalid input: `invalid name`, `invalid id`, `invalid attempt`, `invalid quiz`, `invalid since` |
 | `401` | `not_signed_in`: no valid session |
-| `403` | `account_only`: a player's own session on an account route. `cross_site`: change requested from another site |
+| `403` | `account_only`: a player's own session on an account route. `cross_site`: change requested from another site. `not_allowed`: an area the account's type may not open. `owner_only`: an `/api/admin` route for another account |
 | `404` | `unknown user` |
 | `409` | `name already used` |
 | `500` | `database error` (details in the server log) |
@@ -751,13 +754,15 @@ the end of this section. Redirects from provider sign-in carry them as
 ```json
 {
   "authenticated": true,
-  "account": { "id": 1, "name": "Joachim", "email": "joachim@example.ch" },
+  "account": { "id": 1, "name": "Joachim", "email": "joachim@example.ch", "owner": true, "type": "family", "areas": ["maths", "sciences", "languages", "computing", "economics", "discover", "sounds"] },
   "player": null,
   "onboarded": true
 }
 ```
 
-`player` is `{ "id": 3, "name": "Léa" }` for a player's own session. Signed
+`type` is the account's type and `areas` the areas it may open
+([Account types and access](access.md)); the home page shows the groups of
+those areas only. `player` is `{ "id": 3, "name": "Léa" }` for a player's own session. Signed
 out: `{ "authenticated": false }`.
 
 `onboarded` is `false` until the [guided tour](user-guide.md#guided-tour) is

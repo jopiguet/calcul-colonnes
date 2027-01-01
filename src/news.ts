@@ -23,6 +23,21 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "10.1.0",
+    fr: [
+      "👪 Chaque compte a maintenant un type : famille, amis ou investisseurs. La personne qui héberge Luma choisit ce que chaque type peut ouvrir ; le contenu tiré d'un livre n'est jamais montré aux investisseurs.",
+      "🛠 Tableau de bord, comptes, accès et exports ont leur propre page, à part des paramètres.",
+    ],
+    es: [
+      "👪 Cada cuenta tiene ahora un tipo: familia, amigos o inversores. Quien aloja Luma elige lo que cada tipo puede abrir; el contenido sacado de un libro nunca se muestra a los inversores.",
+      "🛠 Panel, cuentas, acceso y exportaciones tienen su propia página, aparte de los ajustes.",
+    ],
+    en: [
+      "👪 Each account now has a type: family, friends or investors. The person who hosts Luma chooses what each type may open; content taken from a book is never shown to investors.",
+      "🛠 Dashboard, accounts, access and exports have a page of their own, apart from the settings.",
+    ],
+  },
+  {
     version: "10.0.0",
     fr: [
       "📊 La personne qui héberge Luma a maintenant un tableau de bord : qui revient chaque semaine, et si l'on progresse. Il ne montre que des totaux, jamais un nom.",

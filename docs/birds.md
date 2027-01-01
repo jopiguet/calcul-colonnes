@@ -52,7 +52,7 @@ npm run vocab:import -- data/birds/europe/birds.json
   3. then quality A before B, no other species heard in the background, the book's countries in their order, a length near 30 seconds.
 - **Trimming.** With `ffmpeg` installed, each recording is cut to its first 20 seconds, mono, 64 kb/s MP3, with a one-second fade: about 160 KB each. Without it (or with `--no-trim`), recordings are kept whole and those over 4 MB left out.
 - **What it writes,** in `data/birds/<book>/`: `birds.json` (the sound book), `sounds/xc<id>.mp3`, and `CREDITS.md` (every recording, its recordist, country and licence). A recording already there is not fetched again: a run stopped midway goes on where it was.
-- **Importing.** `npm run vocab:import -- data/birds/<book>/birds.json`, or name the files in `VOCAB_FILE` for the server to import them at start ([Vocabulary › Import](vocabulary.md)). A new book is the owner's only; share it from *⚙️ Paramètres › 📚 Contenus*. Importing again after a new fetch keeps the players' progress.
+- **Importing.** `npm run vocab:import -- data/birds/<book>/birds.json`, or name the files in `VOCAB_FILE` for the server to import them at start ([Vocabulary › Import](vocabulary.md)). A new book is the owner's only; open it to account types from *🛠 Gestion › 🔐 Accès* ([Account types and access](access.md)). Importing again after a new fetch keeps the players' progress.
 - **Size.** About 250 recordings for the three books, 40 MB in the database (base64).
 
 The API documentation could not be read when the script was written (xeno-canto turns automated readers away):

@@ -58,7 +58,7 @@ never committed and never in a release zip.
 | `workbook.ts`, `workbook-i18n.ts` | Workbook exercises: a book's units, a unit's exercises filled in on the page, the correction; their texts |
 | `store.ts` | API calls; `auth` calls; `SignedOutError` when the session has ended |
 | `auth.ts` | Sign-in screen (and invitation links) and the settings page: its sections (`#settings/<section>`, tabs or a drop-down list), one player at a time |
-| `family.ts` | The settings page's *Données* section (download, deletion), and the owner's *Contenus* (content visibility, vocabulary export) and *Famille* (invitations, feedback) |
+| `family.ts` | The settings page's *Données* section (download, deletion), and the owner's management page: *Comptes* (accounts and their types, invitations, feedback), *Accès* (the grid), *Exports* |
 | `privacy.ts` | The privacy page (`#privacy`), in the three languages |
 | `news.ts` | Version, release news (shown once after an update) and *Envoyer un avis*, at the bottom of the home page |
 | `landing.ts` | Landing page for first visits, with its texts in the three languages |
@@ -66,7 +66,7 @@ never committed and never in a release zip.
 | `vocab.ts`, `vocab-i18n.ts` | A vocabulary book's page: lessons, cards, summary, settings (rōmaji included), and their texts |
 | `vocab-stats.ts` | A book's statistics page: figures, charts in plain HTML, hardest words |
 | `quiz-stats.ts` | A test subject's statistics, at the top of its progress page: the same panels as a book's, from `GET /api/users/:id/quiz-stats` |
-| `dashboard.ts` | The owner's dashboard, a section of the settings page: the week, gate 1, the figures and tables ([The owner's dashboard](metrics.md)) |
+| `dashboard.ts` | The owner's dashboard, the first section of the management page: the week, gate 1, the figures and tables ([The owner's dashboard](metrics.md)) |
 | `welcome.ts` | The welcome page of a new player: the areas to learn, the rest hidden from the home page ([Home page › Welcome](home.md#welcome)) |
 | `home-layout.ts` | The home page's groups as the player arranges them: order, one line or whole, the arranging mode ([Home page › Arranging](home.md#arranging)) |
 | `bank-load.ts` | The question bank fetched for the tests and the progress page, asked again after a few minutes |
@@ -118,6 +118,7 @@ how to run it.
 | `exercises/` | Workbook exercises: the book file's format, the marking against the key, what the routes send; see [Workbook exercises](exercises.md) |
 | `lessons/` | Language courses: the lesson Markdown and its blanks (`format.ts`), the folds and the marking (`grade.ts`), what the routes send (`api.ts`); see [Language courses](language-courses.md) |
 | `discover/` | Discover engines and models: two dice, a coin, logic grids, the physics simulations, the astronomy and biology models; see [Discover](discover.md#code) |
+| `access.ts` | Account types, areas, the grid's keys and the rules `canArea`, `canBook`, `canWorkbook`, `canBank`, shared by the server and the browser ([Account types and access](access.md)) |
 | `metrics.ts`, `metrics-report.ts`, `metrics-i18n.ts` | The owner's dashboard: the week's figures counted from the rows, the tables the page and the report share, their texts in three languages ([The owner's dashboard](metrics.md)) |
 
 ### `server/`
@@ -126,7 +127,8 @@ how to run it.
 |---|---|
 | `index.ts` | Startup: `.env`, database, migrations, backfill, HTTP server, static files |
 | `app.ts` | Middleware order, data routes and input validation |
-| `admin.ts` | The owner's routes (`/api/admin`): invitations, content visibility, feedback, the dashboard and its report |
+| `admin.ts` | The owner's routes (`/api/admin`): accounts and their types, invitations, the access grid, feedback, the dashboard and its report |
+| `access.ts` | Account types and the access grid: `AccessStore`, `rulesOf(c)` (docs/access.md) |
 | `metrics.ts` | The dashboard's rows, the events, the daily vocabulary snapshot and the purge after 13 months ([The owner's dashboard](metrics.md)) |
 | `metrics-print.ts` | `npm run metrics:report`: the week as Markdown on the terminal |
 | `version.ts` | The app's version, recorded with feedback |
@@ -224,7 +226,7 @@ Automated checks:
 |---|---|---|
 | `npm run check:quiz` | The question generators: correctness, distinct options, mistake labels, rendering, determinism. See [verification](question-generators.md#verification). `CHECK_SHOW` sets how many failures are printed (25). | about ten minutes |
 | `npm run check:vocab` | Vocabulary grading and scheduling; with a file, every entry. See [Vocabulary](vocabulary.md#how-answers-are-graded). | a second |
-| `npm run check:family` | Invitations (`REGISTRATION=invite`), the owner's role, private books and bank, export, account deletion, `robots.txt`, through the real routes on a fresh SQLite file. See [Authentication › Family release](authentication.md#family-release). | a second |
+| `npm run check:family` | Invitations (`REGISTRATION=invite`) and their types, the owner's role, account types and the access grid (protected content never for investors, closed areas), export, account deletion, `robots.txt`, through the real routes on a fresh SQLite file. See [Account types and access](access.md). | a second |
 | `npm run check:metrics` | The dashboard: mistakes recognised in operations, a week of invented families, the report in three languages; events, owner-only routes, snapshot and purge on a fresh SQLite file (`CHECK_METRICS_POSTGRES`: on PostgreSQL). See [The owner's dashboard](metrics.md#checks). | a second |
 | `npm run check:discover` | The Discover engines: exact formulas against brute force, the generator on millions of trials, 1,200 logic grids. See [Discover](discover.md#checks-and-tests). | under 10 seconds |
 | `npm run check:physics` | The physics playground: every simulation against its exact solution and the conservation laws. See [Discover](discover.md#physics-checks). | about 15 seconds |

@@ -1,4 +1,5 @@
 /** Types shared by the browser app and the API server. */
+import type { AccountType, Area } from "./access";
 import type { EntryInfo } from "./vocab/format";
 
 export type Operator = "+" | "−" | "×" | "÷";
@@ -218,8 +219,11 @@ export interface Profile {
 /** Who is signed in. A player session (own login of a child) is limited to that player. */
 export interface AuthState {
   authenticated: boolean;
-  /** `owner`: the account that runs the server (invitations, content, feedback). */
-  account?: { id: number; name: string; email: string | null; owner?: boolean };
+  /**
+   * `owner`: the account that runs the server (the management page). `type`: family, friends or investors, and
+   * `areas`, the areas of the app that type may open (docs/access.md); every area for the owner.
+   */
+  account?: { id: number; name: string; email: string | null; owner?: boolean; type?: AccountType; areas?: Area[] };
   player?: { id: number; name: string } | null;
   /** The guided tour was seen by this account (or, on a player's own login, this player). */
   onboarded?: boolean;
@@ -332,8 +336,8 @@ export interface VocabBookInfo {
   order: "book" | "alphabetical";
   /** Where the content comes from (a licence's attribution), "" when nothing to say. */
   credit: string;
-  /** "private": seen by the owner's account only (a book you own); "shared": by every account. */
-  visibility: "private" | "shared";
+  /** From a book, or under a licence that forbids commercial use: never opened to investors (docs/access.md). */
+  protected: boolean;
   entries: number;
   /** Entries with a picture (a picture dictionary), 0 for most books. */
   pictures: number;

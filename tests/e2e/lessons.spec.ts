@@ -52,9 +52,9 @@ test("a Latin lesson: strict, free and choice answers are marked and kept", asyn
 
 test("the course vocabulary is a shared book", async ({ page }) => {
   await newPlayer(page, "Marcus");
-  const books = (await (await page.request.get("/api/vocab/books")).json()) as { slug: string; visibility: string; lessons: unknown[] }[];
+  const books = (await (await page.request.get("/api/vocab/books")).json()) as { slug: string; protected: boolean; lessons: unknown[] }[];
   const latin = books.find((b) => b.slug === "course-latin");
-  expect(latin?.visibility).toBe("shared");
+  expect(latin?.protected).toBe(false);
   expect(latin?.lessons.length).toBeGreaterThanOrEqual(31);
   await openActivity(page, "lessons-latin");
   await page.locator(".lessons-practise").click();

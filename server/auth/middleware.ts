@@ -1,9 +1,11 @@
 import type { MiddlewareHandler } from "hono";
+import type { AccessRules } from "../../shared/access.ts";
 import type { AuthConfig } from "./config.ts";
 import { readSession, type Session } from "./sessions.ts";
 import type { AuthStore } from "./store.ts";
 
-export type AppEnv = { Variables: { session: Session | null } };
+/** `access`: the request's access rules, read once (server/access.ts, docs/access.md). */
+export type AppEnv = { Variables: { session: Session | null; access?: AccessRules } };
 
 /**
  * Cross-site request protection, on top of SameSite=Lax cookies: a request

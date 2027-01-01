@@ -1,3 +1,4 @@
+import { OWNER_RULES } from "../shared/access.ts";
 import { importNoteBooks } from "./notes.ts";
 import { importFormulaBooks } from "./formulas.ts";
 import { existsSync, readFileSync } from "node:fs";
@@ -72,7 +73,7 @@ export async function maintain(db: Database): Promise<void> {
   const exerciseDirs = (process.env.EXERCISE_BOOKS ?? "").split(",").map((f) => f.trim()).filter(Boolean);
   if (exerciseDirs.length > 0) {
     const exercises = new ExerciseStore(db);
-    const present = new Set((await exercises.books(true, 0)).map((b) => b.id));
+    const present = new Set((await exercises.books(OWNER_RULES, 0)).map((b) => b.id));
     for (const dir of exerciseDirs) {
       if (!existsSync(`${dir}/book.json`)) {
         log.warn(`exercises: EXERCISE_BOOKS ${dir} has no book.json`);

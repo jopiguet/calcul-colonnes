@@ -1,7 +1,7 @@
 # The owner's dashboard
 
-The owner of the server (the first account) has a **📊 Tableau de bord** section on the
-settings page (`#settings/dashboard`). It answers two questions for one week at a time:
+The owner of the server (the first account) has a **📊 Tableau de bord** section on its
+management page, *🛠 Gestion* (`#manage/dashboard`; [Account types and access](access.md)). It answers two questions for one week at a time:
 do the families come back, and do the learners learn. It shows totals only: no name, no
 player, no account leaves the database.
 

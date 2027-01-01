@@ -1,3 +1,4 @@
+import type { AccountType, Area } from "../shared/access";
 import type {
   Metrics,
   AuthOptions,
@@ -97,25 +98,40 @@ export const auth = {
     `/api/auth/oauth/${encodeURIComponent(provider)}/start?intent=${intent}${player ? `&player=${player}` : ""}${invite ? `&invite=${encodeURIComponent(invite)}` : ""}`,
 };
 
-/** What the owner's page shows (server/admin.ts). */
+/** One line of the owner's access grid (server/admin.ts, docs/access.md). */
+export interface AccessRow {
+  key: string;
+  kind: "area" | "book" | "workbook" | "bank";
+  area: Area;
+  title: string;
+  /** From a book, or under a licence that forbids commercial use: never for investors. */
+  protected: boolean;
+  /** A vocabulary book's id and language. */
+  id?: number;
+  term?: string;
+}
+
+/** What the owner's management page shows (server/admin.ts). */
 export interface AdminState {
   registration: "open" | "invite" | "closed";
-  invites: { id: string; note: string; createdAt: number; expiresAt: number; usedAt: number | null; usedBy: string | null }[];
-  books: { id: number; slug: string; title: string; kind: string; term: string; entries: number; visibility: "private" | "shared" }[];
-  bank: "private" | "shared";
-  exerciseBooks: { id: string; title: string; visibility: "private" | "shared" }[];
+  types: AccountType[];
+  accounts: { id: number; name: string; email: string | null; createdAt: number; accountType: AccountType; players: number }[];
+  invites: { id: string; note: string; createdAt: number; expiresAt: number; usedAt: number | null; usedBy: string | null; accountType: AccountType }[];
+  access: { rows: AccessRow[]; grid: Record<string, AccountType[]> };
+  books: { id: number; slug: string; title: string; term: string; entries: number }[];
   feedback: { id: number; at: number; account: string | null; player: string | null; page: string; version: string; text: string }[];
 }
 
 export const admin = {
   state: (): Promise<AdminState> => call("/admin"),
-  invite: (note: string): Promise<{ code: string; link: string; invite: AdminState["invites"][number] }> => post("/admin/invites", { note }),
+  invite: (note: string, type: AccountType): Promise<{ code: string; link: string; invite: AdminState["invites"][number] }> => post("/admin/invites", { note, type }),
   removeInvite: (id: string): Promise<void> => call(`/admin/invites/${id}`, { method: "DELETE" }),
-  bookVisibility: (id: number, visibility: "private" | "shared"): Promise<void> =>
-    call(`/admin/books/${id}`, { method: "PUT", body: JSON.stringify({ visibility }) }),
-  bankVisibility: (visibility: "private" | "shared"): Promise<void> => call("/admin/bank", { method: "PUT", body: JSON.stringify({ visibility }) }),
-  exerciseBookVisibility: (id: string, visibility: "private" | "shared"): Promise<void> =>
-    call(`/admin/exercise-books/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ visibility }) }),
+  setAccess: (content: string, type: AccountType, allowed: boolean): Promise<void> =>
+    call("/admin/access", { method: "PUT", body: JSON.stringify({ content, type, allowed }) }),
+  setProtected: (bookId: number, value: boolean): Promise<void> =>
+    call(`/admin/books/${bookId}/protected`, { method: "PUT", body: JSON.stringify({ protected: value }) }),
+  setAccountType: (accountId: number, type: AccountType): Promise<void> =>
+    call(`/admin/accounts/${accountId}/type`, { method: "PUT", body: JSON.stringify({ type }) }),
   /** The dashboard (docs/metrics.md): a week (any of its days; null: this one), days in the browser's time zone. */
   metrics: (week: string | null): Promise<Metrics> =>
     call(`/admin/metrics?tz=${-new Date().getTimezoneOffset()}${week ? `&week=${week}` : ""}`),

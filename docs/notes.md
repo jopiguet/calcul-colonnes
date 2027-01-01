@@ -1,7 +1,7 @@
 # Notes: reading and hearing music
 
-Since 9.1.0 the **🎧 Sons** group has two books of musical notes, built into the app and shared with every
-account: one to name a note heard, one to name a note read on a staff. They run on the vocabulary engine, as
+Since 9.1.0 the **🎧 Sons** group has two books of musical notes, built into the app and open to every
+account type whose sounds area is open: one to name a note heard, one to name a note read on a staff. They run on the vocabulary engine, as
 the birds do ([Birds](birds.md), [Vocabulary](vocabulary.md)): Leitner boxes, sessions, statistics.
 
 - [The two books](#the-two-books)

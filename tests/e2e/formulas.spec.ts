@@ -16,7 +16,7 @@ test("formulas: a card in Sciences, for every account", async ({ page }) => {
   await expect(card).toContainText("199 formules à découvrir");
   await expect(card.locator("xpath=ancestor::div[contains(@class,'activity-group')]").locator(".activity-group-title")).toHaveText("Sciences");
   const book = await formulaBook(page);
-  expect(book.visibility).toBe("shared");
+  expect(book.protected).toBe(false);
   expect(book.kind).toBe("formulas");
 });
 

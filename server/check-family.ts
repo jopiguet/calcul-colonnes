@@ -1,7 +1,8 @@
 /**
  * Checks of the family release (npm run check:family), on a fresh SQLite file
  * through the real routes: sign-up by invitation (REGISTRATION=invite), the
- * owner's role, content an account may not see, and deleting an account.
+ * owner's role, account types and the access grid (docs/access.md), content
+ * an account may not see, and deleting an account.
  * The browser tests run with open registration; this covers invite mode.
  */
 import { mkdtempSync, rmSync } from "node:fs";
@@ -9,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "./app.ts";
 import type { AuthConfig } from "./auth/config.ts";
+import { AREAS, OWNER_RULES, canBank, canBook, canItem, canWorkbook, isContentKey, type AccessRules } from "../shared/access.ts";
 
 let failures = 0;
 let checks = 0;
@@ -18,6 +20,21 @@ function expect(label: string, actual: unknown, wanted: unknown): void {
     failures++;
     console.error(`✘ ${label}: got ${JSON.stringify(actual)}, wanted ${JSON.stringify(wanted)}`);
   }
+}
+
+// The rules alone (shared/access.ts).
+{
+  const friend: AccessRules = { owner: false, type: "friends", areas: ["languages"], items: ["book:mine", "workbook:w", "bank"] };
+  const investor: AccessRules = { ...friend, type: "investors" };
+  expect("rules: the owner opens everything", [canBook(OWNER_RULES, { slug: "x", kind: "translation", fromBook: true }), canBank(OWNER_RULES), OWNER_RULES.areas.length], [true, true, AREAS.length]);
+  expect("rules: a ticked book in an open area", canBook(friend, { slug: "mine", kind: "translation", fromBook: true }), true);
+  expect("rules: a ticked book in a closed area", canBook(friend, { slug: "mine", kind: "formulas", fromBook: false }), false);
+  expect("rules: a book not ticked", canBook(friend, { slug: "other", kind: "translation", fromBook: false }), false);
+  expect("rules: Luma's books and the characters follow their area", [canBook(friend, { slug: "course-swedish", kind: "translation", fromBook: true }), canBook(friend, { slug: "kana", kind: "characters", fromBook: true }), canBook(friend, { slug: "notes-ear", kind: "sounds", fromBook: false })], [true, true, false]);
+  expect("rules: investors never protected content, even ticked", [canBook(investor, { slug: "mine", kind: "translation", fromBook: true }), canWorkbook(investor, "w"), canBank(investor)], [false, false, false]);
+  expect("rules: investors, content not protected", canBook(investor, { slug: "mine", kind: "translation", fromBook: false }), true);
+  expect("rules: an item of a closed area", canItem({ ...friend, areas: [] }, "workbook:w", "languages", true), false);
+  expect("rules: the grid's keys", ["area:maths", "area:cooking", "book:a-b", "workbook:w1", "bank", "book:", "x"].map(isContentKey), [true, false, true, true, true, false, false]);
 }
 
 const dir = mkdtempSync(join(tmpdir(), "luma-family-"));
@@ -108,7 +125,9 @@ try {
   expect("expired: refused", (await stranger("POST", "/api/auth/register", account("Late", "late@example.test", old.code))).json, { error: "invite_invalid" });
 
   // Rosa is a member: no owner's page; the owner's book is not hers, the characters are.
-  expect("member: not the owner", ((await rosa("GET", "/api/auth/session")).json as { account: { owner: boolean } }).account.owner, false);
+  const rosaSession = ((await rosa("GET", "/api/auth/session")).json as { account: { owner: boolean; type: string; areas: string[] } }).account;
+  expect("member: not the owner", rosaSession.owner, false);
+  expect("member: a friend by default, every area", [rosaSession.type, rosaSession.areas.length], ["friends", 7]);
   expect("member: owner's page refused", (await rosa("GET", "/api/admin")).status, 403);
   const seen = ((await rosa("GET", "/api/vocab/books")).json as { slug: string }[]).map((b) => b.slug);
   expect("member: shared books only", seen, ["kana"]);
@@ -137,14 +156,57 @@ try {
   expect("member: a unit refused", (await rosa("GET", `/api/exercises/books/test-workbook/units/1?userId=${player.id}`)).status, 404);
   expect("member: an image refused", (await rosa("GET", "/api/exercises/image/test-workbook/1.1")).status, 404);
   expect("member: a correction refused", (await rosa("POST", "/api/exercises/check", { userId: player.id, book: "test-workbook", unit: 1, answers: {} })).status, 404);
-  expect("owner shares the workbook", (await owner("PUT", "/api/admin/exercise-books/test-workbook", { visibility: "shared" })).status, 204);
+  expect("owner opens the workbook to friends", (await owner("PUT", "/api/admin/access", { content: "workbook:test-workbook", type: "friends", allowed: true })).status, 204);
   expect("member: the workbook seen", ((await rosa("GET", `/api/exercises/books?userId=${player.id}`)).json as { id: string }[]).map((b) => b.id), ["test-workbook"]);
   expect("member: an image now", (await rosa("GET", "/api/exercises/image/test-workbook/1.1")).status, 200);
 
   // Shared by the owner: seen.
-  expect("owner shares the book", (await owner("PUT", `/api/admin/books/${ownedId}`, { visibility: "shared" })).status, 204);
+  expect("owner opens the book to friends", (await owner("PUT", "/api/admin/access", { content: "book:owned", type: "friends", allowed: true })).status, 204);
   expect("member: now seen", ((await rosa("GET", "/api/vocab/books")).json as { slug: string }[]).map((b) => b.slug), ["owned", "kana"]);
   expect("member: written questions refused in a test", (await rosa("POST", "/api/quizzes", { userId: player.id, seed: 1, level: "chemistry", topics: ["gases"], count: 5, answers: [-1, -1, -1, -1, -1], bank: 1 })).status, 400);
+
+  // Account types (docs/access.md): an investor sees what is not protected, and the areas ticked for investors.
+  const forIvo = (await owner("POST", "/api/admin/invites", { note: "Ivo", type: "investors" })).json as { code: string; invite: { accountType: string } };
+  expect("an invitation carries its type", forIvo.invite.accountType, "investors");
+  expect("an unknown type refused", (await owner("POST", "/api/admin/invites", { note: "x", type: "paying" })).status, 400);
+  const ivo = browser();
+  expect("investor: created", (await ivo("POST", "/api/auth/register", account("Ivo", "ivo@example.test", forIvo.code))).status, 201);
+  expect("investor: the invitation's type", ((await ivo("GET", "/api/auth/session")).json as { account: { type: string } }).account.type, "investors");
+  const ivoPlayer = (await ivo("POST", "/api/users", { name: "Ivo" })).json as { id: number };
+  expect("investor: the characters, not the owner's book", ((await ivo("GET", "/api/vocab/books")).json as { slug: string }[]).map((b) => b.slug), ["kana"]);
+  expect("protected content never opens to investors", (await owner("PUT", "/api/admin/access", { content: "book:owned", type: "investors", allowed: true })).json, { error: "protected_content" });
+  expect("nor a workbook", (await owner("PUT", "/api/admin/access", { content: "workbook:test-workbook", type: "investors", allowed: true })).status, 409);
+  expect("nor the written questions", (await owner("PUT", "/api/admin/access", { content: "bank", type: "investors", allowed: true })).status, 409);
+  expect("investor: no workbook", (await ivo("GET", `/api/exercises/books?userId=${ivoPlayer.id}`)).json, []);
+  expect("an unknown line refused", (await owner("PUT", "/api/admin/access", { content: "book:nothing", type: "friends", allowed: true })).status, 404);
+  expect("a bad line refused", (await owner("PUT", "/api/admin/access", { content: "area:cooking", type: "friends", allowed: true })).status, 400);
+  // The owner says the book is not protected (a licence that allows it): it can open to investors.
+  expect("owner: the book not protected", (await owner("PUT", `/api/admin/books/${ownedId}/protected`, { protected: false })).status, 204);
+  expect("then it opens to investors", (await owner("PUT", "/api/admin/access", { content: "book:owned", type: "investors", allowed: true })).status, 204);
+  expect("investor: the book seen", ((await ivo("GET", "/api/vocab/books")).json as { slug: string }[]).map((b) => b.slug), ["owned", "kana"]);
+  expect("protected again: investors lose it at once", (await owner("PUT", `/api/admin/books/${ownedId}/protected`, { protected: true })).status, 204);
+  await new Promise((r) => setTimeout(r, 0));
+  expect("investor: the book gone", ((await ivo("GET", "/api/vocab/books")).json as { slug: string }[]).map((b) => b.slug), ["kana"]);
+  expect("the grid no longer has it", ((await owner("GET", "/api/admin")).json as { access: { grid: Record<string, string[]> } }).access.grid["book:owned"], ["friends"]);
+  // An area closed: its tests and its books refused, and the browser told.
+  expect("owner closes maths to investors", (await owner("PUT", "/api/admin/access", { content: "area:maths", type: "investors", allowed: false })).status, 204);
+  expect("investor: no maths in the session", ((await ivo("GET", "/api/auth/session")).json as { account: { areas: string[] } }).account.areas.includes("maths"), false);
+  expect("investor: an arithmetic attempt refused", (await ivo("POST", "/api/attempts", { userId: ivoPlayer.id, maximum: 10, operator: "+", top: 1, bottom: 2, given: 3 })).status, 403);
+  expect("investor: a maths test refused", (await ivo("POST", "/api/quizzes", { userId: ivoPlayer.id, seed: 1, level: "school", topics: ["derivatives"], count: 1, answers: [0] })).status, 403);
+  expect("friend: arithmetic still open", (await rosa("POST", "/api/attempts", { userId: player.id, maximum: 10, operator: "+", top: 1, bottom: 2, given: 3 })).status, 201);
+  expect("owner closes languages to investors", (await owner("PUT", "/api/admin/access", { content: "area:languages", type: "investors", allowed: false })).status, 204);
+  expect("investor: no characters then", (await ivo("GET", "/api/vocab/books")).json, []);
+  expect("investor: no courses", (await ivo("GET", `/api/courses?userId=${ivoPlayer.id}`)).status, 403);
+  // The owner moves an account to another type; the owner's own account is not among them.
+  const accounts = ((await owner("GET", "/api/admin")).json as { accounts: { id: number; name: string; accountType: string }[] }).accounts;
+  expect("the accounts and their types", accounts.map((a) => [a.name, a.accountType]), [["Rosa", "friends"], ["Ivo", "investors"]]);
+  const ivoId = accounts.find((a) => a.name === "Ivo")!.id;
+  expect("owner makes Ivo family", (await owner("PUT", `/api/admin/accounts/${ivoId}/type`, { type: "family" })).status, 204);
+  expect("family: every area again", ((await ivo("GET", "/api/auth/session")).json as { account: { areas: string[] } }).account.areas.length, 7);
+  expect("an account of a member cannot change types", (await rosa("PUT", `/api/admin/accounts/${ivoId}/type`, { type: "friends" })).status, 403);
+  const ownerId = ((await owner("GET", "/api/auth/session")).json as { account: { id: number } }).account.id;
+  expect("the owner's own type is not changed", (await owner("PUT", `/api/admin/accounts/${ownerId}/type`, { type: "investors" })).status, 404);
+  expect("Ivo leaves", (await ivo("DELETE", "/api/auth/account", { confirm: "delete-account" })).status, 204);
 
   // Feedback and export.
   expect("feedback sent", (await rosa("POST", "/api/feedback", { text: "Super", page: "home" })).status, 204);

@@ -4,47 +4,72 @@ import { newPlayer, signIn, signUp, PASSWORD } from "./helpers";
 import { OWNER_EMAIL, OWNER_PASSWORD } from "./owner";
 
 /** The owner's account (created by the test server) on a section of its settings page. */
-async function ownerAccountPage(page: Page, section: "family" | "content" | "data" = "family"): Promise<void> {
+async function ownerAccountPage(page: Page, section: "players" | "account" | "data" = "data"): Promise<void> {
   await signIn(page, OWNER_EMAIL, OWNER_PASSWORD);
   await page.locator(".icon-chip").first().click();
   await page.locator(".settings-select").selectOption(section);
   await page.locator(`.settings[data-section=${section}]`).waitFor();
 }
 
-test("the owner invites, and chooses what the other accounts see: a private book and the bank are theirs only", async ({ page, browser }) => {
-  await ownerAccountPage(page);
-  await expect(page.locator(".family-admin h2")).toHaveText("👪 Famille et amis");
+/** The owner's management page (docs/access.md), on one of its sections. */
+async function ownerManagePage(page: Page, section: "dashboard" | "accounts" | "access" | "exports", signedIn = false): Promise<void> {
+  if (!signedIn) await signIn(page, OWNER_EMAIL, OWNER_PASSWORD);
+  await page.locator(".manage-open").click();
+  await page.locator(".settings-select").selectOption(section);
+  await page.locator(`.settings.manage[data-section=${section}]`).waitFor();
+}
+
+/** Ticks or unticks one cell of the access grid, and waits for the server. */
+async function setCell(page: Page, content: string, type: string, allowed: boolean): Promise<void> {
+  const cell = page.locator(`.access-grid tr[data-content='${content}'] input[data-type=${type}]`);
+  const saved = page.waitForResponse((r) => r.url().endsWith("/api/admin/access") && r.request().method() === "PUT");
+  if (allowed) await cell.check();
+  else await cell.uncheck();
+  expect((await saved).status()).toBe(204);
+}
+
+test("the owner's page apart from the settings: accounts with a type, invitations, the access grid", async ({ page, browser }) => {
+  await ownerManagePage(page, "accounts");
+  await expect(page.locator(".settings.manage h1")).toHaveText("🛠 Gestion");
+  await expect(page).toHaveURL(/#manage\/accounts$/);
+  await expect(page.locator(".settings-select option")).toHaveText(["📊 Tableau de bord", "👪 Comptes", "🔐 Accès", "📤 Exports"]);
   await expect(page.locator(".family-mode")).toHaveText("Création de comptes : ouverte à tous.");
 
-  // An invitation: the link shown once, then listed with its note.
+  // An invitation for an investor: the link shown once, then listed with its note and its type.
   await page.fill(".family-invite input[name=note]", "Tante Rosa");
+  await page.locator(".family-invite .family-type").selectOption("investors");
   await page.click(".family-invite button[type=submit]");
   await expect(page.locator(".family-link-input")).toHaveValue(/\/#join=[A-Za-z0-9_-]{20,}$/);
   await expect(page.locator(".family-invites .method").first()).toContainText("Tante Rosa");
-  await expect(page.locator(".family-invites .method").first()).toContainText("Valable jusqu'au");
+  await expect(page.locator(".family-invites .method").first()).toContainText("Investisseurs · ");
 
-  // A member sees the Spanish book and the bank while they are shared…
-  await page.locator(".settings-select").selectOption("content");
+  // A new account is a friend: it sees the Spanish book, the written questions and economics.
   const other = await browser.newContext();
   const member = await other.newPage();
   await newPlayer(member, "Member");
   await member.locator(".home-link").click();
   await expect(member.locator("[data-activity='vocab-collins-spanish']")).toBeVisible();
+  await expect(member.locator(".activity-group[data-group='economics']")).toBeVisible();
   expect(((await (await member.request.get("/api/quiz/bank")).json()) as { revision: number }).revision).toBeGreaterThan(0);
+  const memberAccount = ((await (await member.request.get("/api/auth/session")).json()) as { account: { email: string; type: string } }).account;
+  expect(memberAccount.type).toBe("friends");
 
-  // …not once the owner keeps them.
-  const spanish = page.locator(".family-content", { hasText: "3000 words and phrases · ES" });
-  const bank = page.locator(".family-content", { hasText: "Questions écrites" });
+  // The grid: a book from a book is never for investors; the owner closes things to friends.
+  await page.locator(".settings-select").selectOption("access");
+  await page.locator(".access-grid").waitFor();
+  await expect(page.locator(".access-grid tr[data-content='book:collins-spanish'] input[data-type=investors]")).toBeDisabled();
+  await expect(page.locator(".access-grid tr[data-content='bank'] input[data-type=investors]")).toBeDisabled();
+  await expect(page.locator(".access-grid tr[data-content='area:maths'] input[data-type=investors]")).toBeEnabled();
+  await expect(page.locator(".access-grid tr[data-content='book:test-characters']")).toHaveCount(0); // follows its area
   try {
-    await spanish.getByText("Moi seulement").click();
-    await expect(spanish.locator(".segment.on")).toHaveText("Moi seulement");
-    await bank.getByText("Moi seulement").click();
-    await expect(bank.locator(".segment.on")).toHaveText("Moi seulement");
+    await setCell(page, "book:collins-spanish", "friends", false);
+    await setCell(page, "bank", "friends", false);
+    await setCell(page, "area:economics", "friends", false);
 
     expect(((await (await member.request.get("/api/quiz/bank")).json()) as { revision: number }).revision).toBe(0);
     const books = (await (await member.request.get("/api/vocab/books")).json()) as { slug: string; id: number }[];
     expect(books.map((b) => b.slug)).not.toContain("collins-spanish");
-    expect(books.map((b) => b.slug)).toContain("test-characters"); // open licence: shared
+    expect(books.map((b) => b.slug)).toContain("test-characters");
     const all = (await (await page.request.get("/api/vocab/books")).json()) as { slug: string; id: number }[];
     const id = all.find((b) => b.slug === "collins-spanish")!.id;
     const users = (await (await member.request.get("/api/users")).json()) as { id: number }[];
@@ -52,12 +77,24 @@ test("the owner invites, and chooses what the other accounts see: a private book
     await member.reload();
     await member.locator(".home").waitFor();
     await expect(member.locator("[data-activity='vocab-collins-spanish']")).toHaveCount(0);
+    await expect(member.locator(".activity-group[data-group='economics']")).toHaveCount(0);
+
+    // The owner makes the member family: the book is back.
+    await page.locator(".settings-select").selectOption("accounts");
+    const line = page.locator(".family-accounts .method", { hasText: memberAccount.email });
+    await expect(line.locator(".family-type")).toHaveValue("friends");
+    const saved = page.waitForResponse((r) => /\/api\/admin\/accounts\/\d+\/type$/.test(r.url()));
+    await line.locator(".family-type").selectOption("family");
+    expect((await saved).status()).toBe(204);
+    expect(((await (await member.request.get("/api/auth/session")).json()) as { account: { type: string } }).account.type).toBe("family");
+    expect(((await (await member.request.get("/api/vocab/books")).json()) as { slug: string }[]).map((b) => b.slug)).toContain("collins-spanish");
+    await page.locator(".settings-select").selectOption("access");
+    await page.locator(".access-grid").waitFor();
   } finally {
     // The other tests' accounts see everything again.
-    await spanish.getByText("Tous les comptes").click();
-    await expect(spanish.locator(".segment.on")).toHaveText("Tous les comptes");
-    await bank.getByText("Tous les comptes").click();
-    await expect(bank.locator(".segment.on")).toHaveText("Tous les comptes");
+    await setCell(page, "book:collins-spanish", "friends", true);
+    await setCell(page, "bank", "friends", true);
+    await setCell(page, "area:economics", "friends", true);
   }
   await other.close();
 });
@@ -70,6 +107,7 @@ test("a member: no owner's section; feedback reaches the owner; the data downloa
     return (await page.locator(".account-who").innerText()).split(" · ")[1]!;
   })();
   await expect(page.locator(".family-admin")).toHaveCount(0);
+  await expect(page.locator(".manage-open")).toHaveCount(0);
   expect((await page.request.get("/api/admin")).status()).toBe(403);
 
   // The data, as a file.
@@ -98,7 +136,7 @@ test("a member: no owner's section; feedback reaches the owner; the data downloa
 
   const ownerContext = await browser.newContext();
   const owner = await ownerContext.newPage();
-  await ownerAccountPage(owner);
+  await ownerManagePage(owner, "accounts");
   await expect(owner.locator(".family-feedback")).toContainText(words);
   await expect(owner.locator(".family-feedback li", { hasText: words })).toContainText("Parent · home");
   await ownerContext.close();
@@ -147,7 +185,7 @@ test("an invitation link opens the sign-up form; the sign-in screen links the pr
 });
 
 test("the vocabulary export is on the owner's page only, as format-3 files", async ({ page, browser }) => {
-  await ownerAccountPage(page, "content");
+  await ownerManagePage(page, "exports");
   const part = page.locator(".family-part", { hasText: "Exporter le vocabulaire" });
   await expect(part.locator(".family-export").first()).toContainText("Tous les livres, en un fichier");
   const line = part.locator(".family-export[data-book='test-latin']");
