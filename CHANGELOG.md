@@ -1,5 +1,15 @@
 # Changelog
 
+## 10.1.2
+
+CodeQL's first findings (GitHub code scanning on 10.1.1), all fixed. Nothing changes for users: 24,040 generated tests, every level and topic, are identical before and after.
+
+- **TeX text escaping:** the SQL tables (`shared/quiz/sql-output.ts`, names and column headers) and the cron schedules (`shared/quiz/linux.ts`) escaped only `_` or `*`. They now go through `texText` (`shared/quiz/tex-text.ts`, new), which escapes every TeX special, the backslash first (`\textbackslash{}`, `\{`, `\}`, `\$`, `\&`, `\#`, `\^`, `\_`, `\%`, `\~`). The SQL shown also doubles a quote inside a string.
+- **Markdown report cells** (`shared/metrics-report.ts`) escape the backslash before the pipe.
+- **A percent sign** in the Cloud availability options (`shared/quiz/gcp-output.ts`) is replaced everywhere, not only the first.
+- **Lettered answers** (`shared/exercises/grade.ts`): the regular expression that recognises "a and c are true" had overlapping `\s+` and `\s*`, which backtracks in quadratic time on long runs of spaces (134 ms on 20,000). It now has one way to match: linear time, and the same answers accepted (300,000 random answers compared).
+- `docs/security.md`: CodeQL in the routine, `texText`, and regular expressions on typed text.
+
 ## 10.1.1
 
 Security release, from the review of 10.1.0 (see [docs/security.md](docs/security.md)). Nothing changes for users.

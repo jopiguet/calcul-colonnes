@@ -101,7 +101,8 @@ export function metricsView(m: Metrics, lang: MetricsLang): MetricsView {
 /** The week as a Markdown file: the same figures and tables as the page. */
 export function metricsReport(m: Metrics, lang: MetricsLang): string {
   const v = metricsView(m, lang);
-  const cell = (s: string): string => s.replace(/\|/g, "\\|");
+  // A Markdown table cell: backslashes first, then the pipes that would end the cell.
+  const cell = (s: string): string => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
   const table = (x: MetricsTable): string[] => [
     `## ${x.title}`,
     "",

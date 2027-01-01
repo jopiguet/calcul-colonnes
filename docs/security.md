@@ -78,13 +78,19 @@ Every response, the built app's files included, carries:
   reach the production image.
 - **GitHub Actions** are pinned by commit SHA, the version in a comment;
   Dependabot updates both.
+- **CodeQL** (GitHub's code scanning) reads the code on every push to `main`.
+  Its first run on 10.1.1 found six places where text went into TeX or a
+  Markdown table with only some special characters escaped, and one regular
+  expression that could backtrack; 10.1.2 fixes them. Text inside a KaTeX text
+  command goes through `texText` (`shared/quiz/tex-text.ts`), which escapes
+  every TeX special, the backslash first.
 - **The image** is rebuilt from `node:22-slim` at each release. Without a
   release for a month, run one anyway for the base image's patches.
 
 ## Routine
 
 **Each week:** merge Dependabot's pull requests; read the repository's
-security alerts.
+security alerts, code scanning (CodeQL) included.
 
 **Each release:**
 
@@ -92,7 +98,10 @@ security alerts.
 2. A new route checks the session, the player scope and, for content, the
    access rules; a check or a browser test proves the refusal, not only the
    success.
-3. Text from users goes through `textContent`; no new `innerHTML`.
+3. Text from users goes through `textContent`; no new `innerHTML`. Text put
+   into TeX goes through `texText`, into a Markdown table through its cell
+   escape. A regular expression run on typed text has one way to match each
+   character (no `\s+\s*`, no nested repetition).
 4. Values go to SQL as parameters.
 5. New secrets go to Secret Manager and `.env.example` (`CHANGE_ME`), never
    into the code, a test or a command line.

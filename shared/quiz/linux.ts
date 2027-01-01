@@ -11,6 +11,7 @@
  * A written list only grows: a new question gets `since: <new QUIZ_VERSION>`,
  * so a saved test, rebuilt at its own version, draws from the list it had.
  */
+import { texText } from "./tex-text";
 import type { Rng } from "./rng";
 import { LEVELS_VERSION, type Draft, type Generator, type Localized, type MistakeKey, type Option } from "./types";
 import type { Install, L3, LinuxQuestion } from "./linux/types";
@@ -25,6 +26,9 @@ import { scripting } from "./linux/scripting";
 import { git } from "./linux/git";
 import { vim } from "./linux/vim";
 import { awkFields, paramExpansion, sedSubstitute } from "./linux-output";
+
+/** A crontab line in typewriter type: TeX's specials escaped, each star braced, the spaces kept. */
+const cronTex = (schedule: string): string => `\\texttt{${texText(schedule).replace(/\*/g, "{*}").replace(/ /g, "\\ ")}}`;
 
 export type { Install, L3, LinuxQuestion };
 
@@ -231,10 +235,10 @@ const cron: Generator = (rng) => {
   }
   if (swapped && shape === "daily") wrong.push(swapped);
   return {
-    prompt: { key: "cron", tex: `\\texttt{${schedule.replace(/\*/g, "{*}").replace(/ /g, "\\ ")}}` },
+    prompt: { key: "cron", tex: cronTex(schedule) },
     correct: { ...correct, tex: `${correct.tex}:0` },
     wrong: wrong.map((w, i) => ({ ...w, tex: `${w.tex}:${i + 1}` })),
-    explanation: { key: "cron", tex: `\\texttt{${schedule.replace(/\*/g, "{*}").replace(/ /g, "\\ ")}}` },
+    explanation: { key: "cron", tex: cronTex(schedule) },
     verify: { kind: "choice" },
   };
 };

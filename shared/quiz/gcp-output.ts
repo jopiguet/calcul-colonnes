@@ -478,7 +478,7 @@ export const availability: Generator = (rng: Rng) => {
   const series = parts.reduce((x, y) => x * y, 1);
   const parallel = 1 - parts.reduce((x, y) => x * (1 - y), 1);
   const real = layout === "series" ? series : parallel;
-  const o = (x: number, mistake?: MistakeKey): Option => opt(pct(x), same(pct(x).replace("%", " %")), mistake);
+  const o = (x: number, mistake?: MistakeKey): Option => opt(pct(x), same(pct(x).replace(/%/g, " %")), mistake);
   const shown = parts.map((p) => `${(p * 100).toFixed(2).replace(/\.?0+$/, "")} %`);
   return draft(
     `avail ${layout} ${parts.join(" ")}`,

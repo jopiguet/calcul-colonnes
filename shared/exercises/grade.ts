@@ -79,7 +79,8 @@ export function readKey(answer: string): Key {
   return { alternatives, anyOrder, shown: answer.trim() };
 }
 
-const LETTERS = /^([a-h])((\s+(and|or)?\s*[a-h])*)(\s+(is|are)\s+(true|correct|right))?$/;
+// One way to read each answer (normalise leaves single spaces), so the test takes linear time whatever is typed.
+const LETTERS = /^[a-h](?:\s(?:(?:and|or)\s?)?[a-h])*(?:\s(?:is|are)\s(?:true|correct|right))?$/;
 
 /** "a and c are true" → "ac"; null if the answer is not letters. */
 function lettersOf(s: string): string | null {

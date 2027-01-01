@@ -10,6 +10,7 @@
  * every query shown on a real SQLite database and compares the options with
  * what it returns.
  */
+import { texText } from "./tex-text";
 import type { Rng } from "./rng";
 import type { Draft, Generator, Localized, MistakeKey, Option } from "./types";
 import type { L3 } from "./linux/types";
@@ -61,7 +62,7 @@ function drawData(rng: Rng): Data {
   return { owners, pets: rng.shuffle(pets) };
 }
 
-const sqlValue = (v: Cell): string => (v === null ? "NULL" : typeof v === "number" ? String(v) : `'${v}'`);
+const sqlValue = (v: Cell): string => (v === null ? "NULL" : typeof v === "number" ? String(v) : `'${v.replace(/'/g, "''")}'`);
 
 /** The statements that create and fill the tables (for the check, and the explanation's record). */
 export function setupOf(d: Data): string {
@@ -73,13 +74,13 @@ export function setupOf(d: Data): string {
   ].join("\n");
 }
 
-const tt = (s: string): string => `\\texttt{${s.replace(/_/g, "\\_")}}`;
+const tt = (s: string): string => `\\texttt{${texText(s)}}`;
 const cell = (v: Cell): string => (v === null ? "\\textsf{NULL}" : tt(String(v)));
 
 /** A table as KaTeX shows it: its name, then its columns and rows. */
 function tableTex(name: string, columns: string[], rows: Cell[][], numeric: boolean[]): string {
   const spec = `|${numeric.map((n) => (n ? "r" : "l")).join("|")}|`;
-  const head = columns.map((c) => `\\textsf{\\textbf{${c.replace(/_/g, "\\_")}}}`).join(" & "); // KaTeX has no bold typewriter
+  const head = columns.map((c) => `\\textsf{\\textbf{${texText(c)}}}`).join(" & "); // KaTeX has no bold typewriter
   const body = rows.map((r) => r.map(cell).join(" & ")).join(" \\\\ ");
   return `\\begin{array}{c}${tt(name)}\\\\[2pt]\\begin{array}{${spec}}\\hline ${head} \\\\ \\hline ${body} \\\\ \\hline\\end{array}\\end{array}`;
 }
