@@ -1,4 +1,5 @@
 /** Types shared by the browser app and the API server. */
+import type { AccountType, Area } from "./access";
 import type { EntryInfo } from "./vocab/format";
 
 export type Operator = "+" | "−" | "×" | "÷";
@@ -11,8 +12,21 @@ export interface User {
   hidden?: string[];
   /** How the player arranged its home page (docs/home.md#arranging). */
   layout?: HomeLayout;
+  /** The player's display choices, kept on the server so they follow it on every device. */
+  prefs?: UserPrefs;
   /** Set when another account owns the player and shares it with this one: that account's name. */
   sharedBy?: string;
+}
+
+/** Whether a reading (romaji, transliteration) shows: always, after the answer, or never. */
+export type ReadingMode = "always" | "after" | "never";
+
+/** A player's display choices (docs/vocabulary.md#the-reading-in-latin-letters). */
+export interface UserPrefs {
+  /** Per course (readingCourse(): a language course's books share one key, any other book is its own). */
+  readings?: Record<string, ReadingMode>;
+  /** 8.9.0: one choice for every book, still the default of a course without its own until one is set. */
+  reading?: ReadingMode;
 }
 
 /** The home page as a player arranged it: what is not listed keeps its place after what is. */
@@ -23,6 +37,8 @@ export interface HomeLayout {
   cards?: Record<string, string[]>;
   /** Groups shown whole rather than on one line. */
   open?: string[];
+  /** The welcome page (docs/home.md#welcome) answered: not shown again. */
+  welcomed?: boolean;
 }
 
 /** An account a player is shared with (seen by the player's own account). */
@@ -131,6 +147,63 @@ export interface PastTest {
   bank: number | null;
 }
 
+/** A player's statistics on one test subject (GET /api/users/:id/quiz-stats, shared/quiz/stats.ts). */
+export interface QuizStats {
+  totals: { tests: number; questions: number; right: number; activeDays: number; streak: number; first: number | null };
+  /** The last 30 days, oldest first, in the player's time zone. */
+  days: { day: string; tests: number; answers: number; right: number }[];
+  /** The last tests, oldest first. */
+  scores: { at: number; level: string; count: number; correct: number }[];
+  /** Every topic answered, all time and the last 30 days. */
+  topics: { topic: string; answers: number; right: number; recentAnswers: number; recentRight: number; last: number }[];
+  /** Every level taken; best: the best score of one test, in %. */
+  levels: { level: string; tests: number; questions: number; right: number; best: number }[];
+}
+
+/** The owner's dashboard for one week (GET /api/admin/metrics, shared/metrics.ts, docs/metrics.md). */
+export interface Metrics {
+  /** The week shown: its Monday and its Sunday (the owner's days), and the weeks there is data for, newest first. */
+  week: { start: string; end: string };
+  weeks: string[];
+  /** Gate 1: families past their 8th week, and how many were active in it; learners measured for accuracy, and rising. */
+  gate: { reached: number; active: number; measured: number; rising: number };
+  use: {
+    learners: number;
+    activeLearners: number;
+    families: number;
+    activeFamilies: number;
+    /** Days with at least one answer, per active learner. */
+    activeDays: number | null;
+    /** Active families whose account opened a progress page in the week. */
+    parentViews: number;
+    /** Learners created in the week, and those who answered within 24 hours. */
+    newLearners: number;
+    firstSession: number;
+    /** Quiz flags and feedback per 1,000 answers in the week. */
+    flagsPer1000: number | null;
+    flags: number;
+    feedback: number;
+    answers: number;
+    /** Accounts other than the owner's, and those that joined by invitation. */
+    accounts: number;
+    invited: number;
+  };
+  /** Families by the week of their first answer, the last 12 cohorts, newest first: share active in weeks 1, 2, 4, 8 (null: not yet). */
+  cohorts: { start: string; families: number; shares: (number | null)[] }[];
+  learning: {
+    /** Learners with 8 weeks of answers: the median change of first-try accuracy, in points, last 4 weeks against first 4. */
+    accuracy: { measured: number; rising: number; median: number | null };
+    /** Vocabulary answers in the week to a card last seen 7 or more days before. */
+    recall: { answers: number; right: number };
+    /** Words newly known in the week, per active learner with snapshots on both sides. */
+    words: { learners: number; gained: number };
+    /** Column arithmetic, the last 28 days and the 28 before: answers and mistakes by operator, and the mistakes recognised. */
+    arithmetic: { operator: Operator; answers: number; wrong: number; carry: number; borrow: number; remainder: number; previousAnswers: number; previousWrong: number }[];
+    /** Levels passed (a first test at 80% or more) in the last 28 days, and the learners active then. */
+    levels: { passed: number; learners: number };
+  };
+}
+
 export interface Profile {
   user: User;
   skills: SkillProgress[];
@@ -146,8 +219,11 @@ export interface Profile {
 /** Who is signed in. A player session (own login of a child) is limited to that player. */
 export interface AuthState {
   authenticated: boolean;
-  /** `owner`: the account that runs the server (invitations, content, feedback). */
-  account?: { id: number; name: string; email: string | null; owner?: boolean };
+  /**
+   * `owner`: the account that runs the server (the management page). `type`: family, friends or investors, and
+   * `areas`, the areas of the app that type may open (docs/access.md); every area for the owner.
+   */
+  account?: { id: number; name: string; email: string | null; owner?: boolean; type?: AccountType; areas?: Area[] };
   player?: { id: number; name: string } | null;
   /** The guided tour was seen by this account (or, on a player's own login, this player). */
   onboarded?: boolean;
@@ -211,12 +287,25 @@ export interface VocabCard {
   met?: boolean;
   /** A session across a shelf's books: the title of the word's book. */
   source?: string;
+  /** A session across a shelf's books: the word's book (its reading follows that book's course). */
+  sourceBook?: number;
   /** Picture dictionary: the picture's hash (GET /api/vocab/images/:hash). */
   image?: string;
   /** The word's number on the picture (a labelled diagram). */
   part?: number;
   /** Recall: the picture alone says which word (the entry's own picture, or a numbered part). */
   pictureAlone?: boolean;
+  /**
+   * Sound book: the recording's hash (GET /api/vocab/sounds/:hash). The recording is the question: the prompt
+   * (the scientific name) is shown only with the answer.
+   */
+  audio?: string;
+  /** A typed answer: the letters its book's answers use that a usual keyboard lacks (ł, š, ḥ, ʿ…), as buttons. */
+  letters?: string[];
+  /** Formula book: a constant's value or an equation (docs/formulas.md). */
+  formula?: "constant" | "equation";
+  /** Formula book, recall: the constant with a box for its value, or the equation's symbols (LaTeX). */
+  hint?: string;
 }
 
 export interface VocabSectionInfo {
@@ -239,7 +328,7 @@ export interface VocabBookInfo {
   id: number;
   slug: string;
   title: string;
-  kind: "translation" | "definition" | "characters";
+  kind: "translation" | "definition" | "characters" | "sounds" | "formulas";
   /** Language studied, and language of the meanings ("es", "en"). */
   term: string;
   meaning: string;
@@ -247,11 +336,13 @@ export interface VocabBookInfo {
   order: "book" | "alphabetical";
   /** Where the content comes from (a licence's attribution), "" when nothing to say. */
   credit: string;
-  /** "private": seen by the owner's account only (a book you own); "shared": by every account. */
-  visibility: "private" | "shared";
+  /** From a book, or under a licence that forbids commercial use: never opened to investors (docs/access.md). */
+  protected: boolean;
   entries: number;
   /** Entries with a picture (a picture dictionary), 0 for most books. */
   pictures: number;
+  /** Entries with a reading in Latin letters (rōmaji, a transliteration), 0 for a book in Latin letters. */
+  readings: number;
   lessons: VocabLessonInfo[];
 }
 
@@ -280,6 +371,19 @@ export interface VocabWord {
   skipped: boolean;
 }
 
+/** A word started in a book, with where each of its cards stands (GET /api/vocab/books/:id/words). */
+export interface VocabLevelWord {
+  id: number;
+  term: string;
+  reading: string;
+  meaning: string;
+  status: "learning" | "known" | "mastered";
+  /** The Leitner box of each card started (a kanji also has "read"). */
+  boxes: Partial<Record<"recognise" | "recall" | "read", number>>;
+  /** Wrong answers, all cards together. */
+  wrong: number;
+}
+
 /** A lesson's words, section by section. */
 export interface VocabLessonWords {
   lesson: { id: number; title: string; subtitle: string };
@@ -288,8 +392,11 @@ export interface VocabLessonWords {
 
 export interface VocabProgress {
   sections: Record<number, VocabSectionProgress>;
-  /** Per book: cards due, entries started; for a Characters book, characters met in the player's words and not started. */
-  books: Record<number, { due: number; started: number; met?: number }>;
+  /**
+   * Per book: cards due, entries started; for a Characters book, characters met in the player's words and not started;
+   * the difficult words (answered wrong at least once), when there are any.
+   */
+  books: Record<number, { due: number; started: number; met?: number; hard?: number }>;
   due: number;
   /** Answers since the `since` given. */
   today: { answers: number; right: number };
@@ -316,7 +423,13 @@ export interface VocabRelated {
 }
 
 export interface VocabAnswerResult {
-  verdict: "right" | "accent" | "typo" | "article" | "wrong";
+  /**
+   * "other": a written answer that is the word's other side, not the one asked (its sound when its
+   * meaning is asked, its meaning in another language, its meaning when its sound is asked). Not graded,
+   * not recorded: the player is warned and answers again; `other` says what was typed, nothing else is set.
+   */
+  verdict: "right" | "accent" | "typo" | "article" | "wrong" | "other";
+  other?: "sound" | "meaning" | "language";
   correct: boolean;
   /** The answer as printed in the book. */
   expected: string;

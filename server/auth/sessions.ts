@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { DEFAULT_TYPE, type AccountType } from "../../shared/access.ts";
 import type { AuthConfig } from "./config.ts";
 import type { AuthStore } from "./store.ts";
 
@@ -14,8 +15,10 @@ export interface Session {
   accountId: number;
   /** Set when a player signed in with their own login: access limited to them. */
   playerId: number | null;
-  /** The owner's account (or one of its players): sees every book and the written questions. */
+  /** The owner's account (or one of its players): sees everything. */
   owner: boolean;
+  /** What the account may open otherwise (docs/access.md). */
+  accountType: AccountType;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -61,7 +64,8 @@ export async function startSession(
     userAgent: c.req.header("user-agent")?.slice(0, 200) ?? null,
   });
   setCookie(c, sessionCookieName(config), token, cookieOptions(config, config.sessionDays * 24 * 60 * 60));
-  return { id, accountId, playerId, owner: (await store.getAccount(accountId))?.role === "owner" };
+  const account = await store.getAccount(accountId);
+  return { id, accountId, playerId, owner: account?.role === "owner", accountType: account?.accountType ?? DEFAULT_TYPE };
 }
 
 /** The session of this request, or null. Renews it when it is used. */
@@ -75,7 +79,7 @@ export async function readSession(c: Context, store: AuthStore, config: AuthConf
     await store.extendSession(row.id, now, now + config.sessionDays * DAY);
     setCookie(c, sessionCookieName(config), token, cookieOptions(config, config.sessionDays * 24 * 60 * 60));
   }
-  return { id: row.id, accountId: row.accountId, playerId: row.playerId, owner: row.owner === true };
+  return { id: row.id, accountId: row.accountId, playerId: row.playerId, owner: row.owner === true, accountType: row.accountType ?? DEFAULT_TYPE };
 }
 
 export async function endSession(c: Context, store: AuthStore, config: AuthConfig, session: Session | null): Promise<void> {

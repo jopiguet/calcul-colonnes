@@ -10,7 +10,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Hono } from "hono";
 import type { Database, Row } from "./db/index.ts";
+import type { Context } from "hono";
 import type { AppEnv } from "./auth/middleware.ts";
+import { canWorkbook, type AccessRules } from "../shared/access.ts";
+import { rulesOf, type AccessStore } from "./access.ts";
 import type { Repository, Scope } from "./repository.ts";
 import { parseExerciseBook, type ExerciseItem } from "../shared/exercises/format.ts";
 import { markExercise, type MarkedItem } from "../shared/exercises/grade.ts";
@@ -100,9 +103,10 @@ export class ExerciseStore {
     });
   }
 
-  async visible(bookId: string, owner: boolean): Promise<boolean> {
-    const row = (await this.db.query("SELECT visibility FROM exercise_books WHERE id = $1", [bookId]))[0];
-    return Boolean(row) && (owner || row!.visibility === "shared");
+  /** A workbook's pages come from a book: the owner's, or ticked for the account's type (never investors). */
+  async visible(bookId: string, rules: AccessRules): Promise<boolean> {
+    const row = (await this.db.query("SELECT id FROM exercise_books WHERE id = $1", [bookId]))[0];
+    return Boolean(row) && canWorkbook(rules, bookId);
   }
 
   async setVisibility(bookId: string, visibility: "private" | "shared"): Promise<boolean> {
@@ -110,7 +114,7 @@ export class ExerciseStore {
   }
 
   /** The books an account sees, with a player's progress (or none: userId 0). */
-  async books(owner: boolean, userId: number): Promise<ExerciseBookInfo[]> {
+  async books(rules: AccessRules, userId: number): Promise<ExerciseBookInfo[]> {
     const rows = await this.db.query(
       `SELECT b.id, b.title, b.source, b.level, b.kind, b.visibility,
               (SELECT COUNT(*) FROM exercise_units u WHERE u.book_id = b.id) AS units,
@@ -118,16 +122,15 @@ export class ExerciseStore {
               (SELECT COUNT(*) FROM exercise_answers a WHERE a.book_id = b.id AND a.user_id = $1 AND a.checked_at IS NOT NULL) AS checked,
               (SELECT COALESCE(SUM(a.score), 0) FROM exercise_answers a WHERE a.book_id = b.id AND a.user_id = $1 AND a.checked_at IS NOT NULL) AS score,
               (SELECT COALESCE(SUM(a.total), 0) FROM exercise_answers a WHERE a.book_id = b.id AND a.user_id = $1 AND a.checked_at IS NOT NULL) AS total
-         FROM exercise_books b ${owner ? "" : "WHERE b.visibility = 'shared'"} ORDER BY b.position, b.id`,
+         FROM exercise_books b ORDER BY b.position, b.id`,
       [userId],
     );
-    return rows.map((r) => ({
+    return rows.filter((r) => canWorkbook(rules, String(r.id))).map((r) => ({
       id: String(r.id),
       title: String(r.title),
       source: String(r.source),
       level: String(r.level),
       kind: String(r.kind),
-      visibility: r.visibility === "shared" ? "shared" : "private",
       units: n(r.units),
       exercises: n(r.exercises),
       checked: n(r.checked),
@@ -136,8 +139,8 @@ export class ExerciseStore {
     }));
   }
 
-  async book(bookId: string, owner: boolean, userId: number): Promise<ExerciseBookView | null> {
-    const book = (await this.books(owner, userId)).find((b) => b.id === bookId);
+  async book(bookId: string, rules: AccessRules, userId: number): Promise<ExerciseBookView | null> {
+    const book = (await this.books(rules, userId)).find((b) => b.id === bookId);
     if (!book) return null;
     const rows = await this.db.query(
       `SELECT u.n, u.title,
@@ -314,15 +317,16 @@ function answersOf(v: unknown): Record<string, string[]> | null {
   return out;
 }
 
-export function exerciseRoutes(store: ExerciseStore, repository: Repository, scope: (c: never) => Scope): Hono<AppEnv> {
+export function exerciseRoutes(store: ExerciseStore, repository: Repository, scope: (c: never) => Scope, access: AccessStore): Hono<AppEnv> {
   const routes = new Hono<AppEnv>();
-  const owner = (c: { get(key: "session"): AppEnv["Variables"]["session"] }): boolean => c.get("session")?.owner === true;
+  // docs/access.md: the workbooks ticked for the account's type.
+  const owner = (c: Context<AppEnv>): Promise<AccessRules> => rulesOf(c, access);
   const allowed = async (c: unknown, userId: number): Promise<boolean> => Boolean(await repository.getUser(userId, scope(c as never)));
 
   routes.get("/books", async (c) => {
     const userId = Number(c.req.query("userId") ?? 0);
     if (userId !== 0 && (!isId(userId) || !(await allowed(c, userId)))) return c.json({ error: "unknown user" }, 404);
-    return c.json(await store.books(owner(c), userId));
+    return c.json(await store.books(await owner(c), userId));
   });
 
   routes.get("/books/:book", async (c) => {
@@ -330,7 +334,7 @@ export function exerciseRoutes(store: ExerciseStore, repository: Repository, sco
     const userId = Number(c.req.query("userId"));
     if (!isBook(book) || !isId(userId)) return c.json({ error: "invalid query" }, 400);
     if (!(await allowed(c, userId))) return c.json({ error: "unknown user" }, 404);
-    const view = (await store.visible(book, owner(c))) ? await store.book(book, owner(c), userId) : null;
+    const view = (await store.visible(book, await owner(c))) ? await store.book(book, await owner(c), userId) : null;
     return view ? c.json(view) : c.json({ error: "unknown book" }, 404);
   });
 
@@ -340,7 +344,7 @@ export function exerciseRoutes(store: ExerciseStore, repository: Repository, sco
     const userId = Number(c.req.query("userId"));
     if (!isBook(book) || !Number.isInteger(unit) || unit < 0 || !isId(userId)) return c.json({ error: "invalid query" }, 400);
     if (!(await allowed(c, userId))) return c.json({ error: "unknown user" }, 404);
-    if (!(await store.visible(book, owner(c)))) return c.json({ error: "unknown book" }, 404);
+    if (!(await store.visible(book, await owner(c)))) return c.json({ error: "unknown book" }, 404);
     const view = await store.unit(book, unit, userId);
     return view ? c.json(view) : c.json({ error: "unknown unit" }, 404);
   });
@@ -349,7 +353,7 @@ export function exerciseRoutes(store: ExerciseStore, repository: Repository, sco
   routes.get("/image/:book/:exercise", async (c) => {
     const book = c.req.param("book");
     const exercise = c.req.param("exercise");
-    if (!isBook(book) || !isExercise(exercise) || !(await store.visible(book, owner(c)))) return c.json({ error: "unknown exercise" }, 404);
+    if (!isBook(book) || !isExercise(exercise) || !(await store.visible(book, await owner(c)))) return c.json({ error: "unknown exercise" }, 404);
     const image = await store.image(book, exercise);
     if (!image) return c.json({ error: "unknown exercise" }, 404);
     return c.body(new Uint8Array(image.data), 200, { "Content-Type": image.type, "Cache-Control": "private, max-age=31536000, immutable" });
@@ -362,7 +366,7 @@ export function exerciseRoutes(store: ExerciseStore, repository: Repository, sco
     const answers = answersOf(body.answers);
     if (!isId(userId) || !isBook(book) || !isExercise(exercise) || !answers) return c.json({ error: "invalid answers" }, 400);
     if (!(await allowed(c, userId))) return c.json({ error: "unknown user" }, 404);
-    if (!(await store.visible(book, owner(c)))) return c.json({ error: "unknown book" }, 404);
+    if (!(await store.visible(book, await owner(c)))) return c.json({ error: "unknown book" }, 404);
     return (await store.saveDraft(userId, book, exercise, answers, Date.now())) ? c.body(null, 204) : c.json({ error: "unknown exercise" }, 404);
   });
 
@@ -381,7 +385,7 @@ export function exerciseRoutes(store: ExerciseStore, repository: Repository, sco
       given[id] = answers;
     }
     if (!(await allowed(c, userId))) return c.json({ error: "unknown user" }, 404);
-    if (!(await store.visible(book, owner(c)))) return c.json({ error: "unknown book" }, 404);
+    if (!(await store.visible(book, await owner(c)))) return c.json({ error: "unknown book" }, 404);
     const view = await store.check(userId, book, unit, given, Date.now());
     return view ? c.json(view) : c.json({ error: "unknown unit" }, 404);
   });
@@ -393,7 +397,7 @@ export function exerciseRoutes(store: ExerciseStore, repository: Repository, sco
       return c.json({ error: "invalid override" }, 400);
     }
     if (!(await allowed(c, userId))) return c.json({ error: "unknown user" }, 404);
-    if (!(await store.visible(book, owner(c)))) return c.json({ error: "unknown book" }, 404);
+    if (!(await store.visible(book, await owner(c)))) return c.json({ error: "unknown book" }, 404);
     return (await store.override(userId, book, exercise, item, right, Date.now())) ? c.body(null, 204) : c.json({ error: "not corrected" }, 404);
   });
 
@@ -403,7 +407,7 @@ export function exerciseRoutes(store: ExerciseStore, repository: Repository, sco
     const unit = Number(c.req.query("unit"));
     if (!isId(userId) || !isBook(book) || !Number.isInteger(unit) || unit < 0) return c.json({ error: "invalid query" }, 400);
     if (!(await allowed(c, userId))) return c.json({ error: "unknown user" }, 404);
-    if (!(await store.visible(book, owner(c)))) return c.json({ error: "unknown book" }, 404);
+    if (!(await store.visible(book, await owner(c)))) return c.json({ error: "unknown book" }, 404);
     await store.reset(userId, book, unit);
     return c.body(null, 204);
   });

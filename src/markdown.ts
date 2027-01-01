@@ -5,7 +5,7 @@
  * first, so `$HOME` in backticks stays code. Nothing goes through innerHTML
  * but KaTeX's own output.
  */
-import katex from "katex";
+import { renderTex } from "./tex";
 import { el } from "./dom";
 
 export { parseMarkdown, type Block } from "./markdown-parse";
@@ -13,7 +13,7 @@ import type { Block } from "./markdown-parse";
 
 function tex(source: string, display: boolean): HTMLElement {
   const node = el(display ? "div" : "span", display ? "math display" : "math");
-  node.innerHTML = katex.renderToString(source, { throwOnError: false, displayMode: display });
+  renderTex(node, source, display);
   return node;
 }
 
@@ -40,13 +40,25 @@ export function inline(text: string, target: HTMLElement = el("span")): HTMLElem
  * Hieroglyphs and cuneiform signs: drawn larger than the text around them, in their own font.
  * Persian, Arabic and Hebrew: each run of words set apart, right to left, so it reads in its order inside a left-to-right line.
  * Malayalam: each run of words in its font, a little larger, since its letters are small beside Latin ones.
+ * Inuktitut syllabics, Tibetan, runes: each run in its font, marked with its language; Tibetan larger, for its stacks.
+ * Imperial Aramaic: each run of words set apart, right to left, in its font.
+ * Bulgarian (Cyrillic) and Georgian (Mkhedruli, Mtavruli, and the older Asomtavruli and Nuskhuri): each run marked with its language, in its font.
  */
 const RTL = "\\u0590-\\u05FF\\uFB1D-\\uFB4F\\u0600-\\u06FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF";
 // Commas and stops between right-to-left words stay in the run; a colon or semicolon ends it, since it
 // belongs to the sentence around it. A run may end on "…" (the gap of an
 // exercise), "?" or "!", so that they sit at the end of the right-to-left words.
 const ML = "\\u0D00-\\u0D7F";
-const SIGNS = new RegExp(`([\\u{13000}-\\u{1345F}\\u{12000}-\\u{1254F}]+|[${ML}](?:[${ML}\\u200C\\u200D ,.?!]*[${ML}])?|[${RTL}](?:[${RTL}\\u200C\\u200D ,.?!]*(?:[${RTL}]|[…?!]))?)`, "u");
+const IU = "\\u1400-\\u167F\\u18B0-\\u18FF";
+const BO = "\\u0F00-\\u0FFF";
+const RUN = "\\u16A0-\\u16F8";
+// Linear Elamite, LE001–LE348 in the Private Use Area (fonts/linear-elamite).
+const ELX = "\\uE001-\\uE15C";
+// Imperial Aramaic letters, number signs and section sign (outside the Basic Plane).
+const ARC = "\\u{10840}-\\u{1085F}";
+const CYR = "\\u0400-\\u04FF";
+const KA = "\\u10A0-\\u10FF\\u1C90-\\u1CBF\\u2D00-\\u2D2F";
+const SIGNS = new RegExp(`([\\u{13000}-\\u{1345F}\\u{12000}-\\u{1254F}]+|[${ML}](?:[${ML}\\u200C\\u200D ,.?!]*[${ML}])?|[${IU}](?:[${IU} ,.?!]*[${IU}])?|[${BO}](?:[${BO} ]*[${BO}])?|[${RUN}](?:[${RUN} ]*[${RUN}])?|[${ELX}](?:[${ELX} ]*[${ELX}])?|[${ARC}](?:[${ARC} ]*[${ARC}])?|[${CYR}](?:[${CYR} \\-,.?!]*[${CYR}])?|[${KA}](?:[${KA} \\-,.?!]*[${KA}])?|[${RTL}](?:[${RTL}\\u200C\\u200D ,.?!]*(?:[${RTL}]|[…?!]))?)`, "u");
 
 function signs(text: string, target: HTMLElement): void {
   text.split(SIGNS).forEach((piece, i) => {
@@ -55,6 +67,35 @@ function signs(text: string, target: HTMLElement): void {
     else if (/[\u0D00-\u0D7F]/u.test(piece)) {
       const run = el("span", "script-malayalam", piece);
       run.lang = "ml";
+      target.append(run);
+    } else if (/[\u1400-\u167F\u18B0-\u18FF]/u.test(piece)) {
+      const run = el("span", "script-inuktitut", piece);
+      run.lang = "iu";
+      target.append(run);
+    } else if (/[\u0400-\u04FF]/u.test(piece)) {
+      const run = el("span", "script-cyrillic", piece);
+      run.lang = "bg";
+      target.append(run);
+    } else if (/[\u10A0-\u10FF\u1C90-\u1CBF\u2D00-\u2D2F]/u.test(piece)) {
+      const run = el("span", "script-georgian", piece);
+      run.lang = "ka";
+      target.append(run);
+    } else if (/[\u{10840}-\u{1085F}]/u.test(piece)) {
+      const run = el("bdi", "script-aramaic", piece);
+      run.lang = "arc";
+      run.dir = "rtl";
+      target.append(run);
+    } else if (/[\uE001-\uE15C]/u.test(piece)) {
+      const run = el("span", "script-elamite", piece);
+      run.lang = "elx";
+      target.append(run);
+    } else if (/[\u16A0-\u16F8]/u.test(piece)) {
+      const run = el("span", "script-runic", piece);
+      run.lang = "gem";
+      target.append(run);
+    } else if (/[\u0F00-\u0FFF]/u.test(piece)) {
+      const run = el("span", "script-tibetan", piece);
+      run.lang = "bo";
       target.append(run);
     } else if (/[\u0590-\u05FF\uFB1D-\uFB4F\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/u.test(piece)) {
       const run = el("bdi", /[\u0590-\u05FF\uFB1D-\uFB4F]/u.test(piece) ? "script-hebrew" : "script-arabic", piece);

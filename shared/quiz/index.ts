@@ -28,6 +28,10 @@ import { calcLimits, calcDerivatives, calcApplications, calcIntegrals, calcTrans
 import { econWelfare, econMarketFailure, econPublicChoice, econIncidence, econOptimalTax, econTaxDesign, econSocialInsurance, econRedistribution, econLabour } from "./econ";
 import { gcpHierarchy, gcpIam, gcpServiceAccounts, gcpSecurity, gcpNetworking, gcpCompute, gcpStorage, gcpOperations } from "./gcp";
 import { cfDns, cfTls, cfCache, cfSecurity, cfWorkers, cfStorage, cfZeroTrust, cfAi } from "./cf";
+import { ghRepos, ghIssues, ghPulls, ghTeams, ghProtection, ghActions, ghSecurity, ghSupply, ghApps, ghPlatform } from "./github";
+import { depBasics, depContainers, depStrategies, depOperations, depIac, depTerraform, depKubernetes, depGitops } from "./deploy";
+import { ndRuntime, ndModules, ndAsync, ndApis, ndPackages, ndDeps, ndPublish, ndSecurity } from "./node";
+import { lmSchema, lmClasses, lmTypes, lmConstraints, lmData, lmGenerators, lmSemantics, lmPractice } from "./linkml";
 import { marxCommodity, marxMoney, marxSurplus, marxWorkingDay, marxRelative, marxWages, marxAccumulation, marxPrimitive, marxCirculation, marxReproduction, marxProfit, marxCredit } from "./marx";
 import { rustBasics, rustOwnership, rustTypes, rustErrors, rustCollections, rustConcurrency, rustCargo, rustUnsafe } from "./rust";
 import { sqlSelect, sqlAggregate, sqlJoins, sqlModify, sqlPostgres, sqlSqlite, sqlMysql, sqlPractice } from "./sql";
@@ -43,7 +47,7 @@ import { atoms } from "./atoms";
 import { kinetics, dynamics } from "./kinetics";
 import { spectroscopy, resonance } from "./spectroscopy";
 import { statistical } from "./statistical";
-import { EMPTY_BANK, bankLevelOf, bankSkills, bankTopicsOf, type Bank, type BankLevel } from "./bank";
+import { bankLevelOf, bankSkills, bankTopicsOf, currentBank, type BankLevel } from "./bank";
 import { LEVELS_VERSION, TOPICS, type Draft, type Generator, type Level, type Option, type Question, type Topic, type Verify } from "./types";
 import { STANDARD } from "./standard";
 
@@ -141,6 +145,30 @@ const GENERATORS: Record<Topic, Partial<Record<Level, Record<string, Generator>>
   cfStorage,
   cfZeroTrust,
   cfAi,
+  ghRepos,
+  ghIssues,
+  ghPulls,
+  ghTeams,
+  ghProtection,
+  ghActions,
+  ghSecurity,
+  ghSupply,
+  depBasics,
+  depContainers,
+  depStrategies,
+  depOperations,
+  depIac,
+  depTerraform,
+  depKubernetes,
+  depGitops,
+  ndRuntime,
+  ndModules,
+  ndAsync,
+  ndApis,
+  ndPackages,
+  ndDeps,
+  ndPublish,
+  ndSecurity,
   marxCommodity,
   marxMoney,
   marxSurplus,
@@ -175,6 +203,18 @@ const GENERATORS: Record<Topic, Partial<Record<Level, Record<string, Generator>>
   calcMultivariable,
   calcVectorCalculus,
   calcStochastic,
+  // Version 6: last, so the kinds above keep their order.
+  ghApps,
+  ghPlatform,
+  // LinkML (9.5.0): a new subject, last like the others.
+  lmSchema,
+  lmClasses,
+  lmTypes,
+  lmConstraints,
+  lmData,
+  lmGenerators,
+  lmSemantics,
+  lmPractice,
 };
 
 /**
@@ -222,6 +262,14 @@ for (const [topic, byLevel] of Object.entries(GENERATORS) as [Topic, Partial<Rec
 const AVAILABILITY: Record<string, { from?: number; until?: number }> = {
   "linuxText.sedSubstitute": { from: 4 },
   "linuxText.awkFields": { from: 4 },
+  "ghApps.appsBasics": { from: 6 },
+  "ghApps.appsWork": { from: 6 },
+  "ghApps.appsAdvanced": { from: 6 },
+  "ghApps.appsExpert": { from: 6 },
+  "ghPlatform.platformBasics": { from: 6 },
+  "ghPlatform.platformWork": { from: 6 },
+  "ghPlatform.platformAdvanced": { from: 6 },
+  "ghPlatform.platformExpert": { from: 6 },
 };
 
 function available(id: string, version: number): boolean {
@@ -231,25 +279,13 @@ function available(id: string, version: number): boolean {
 
 export const SKILL_IDS: string[] = [...SKILLS.keys()];
 
-/** The question bank registered here (the browser fetches it, the server loads it). */
-let bank: Bank = EMPTY_BANK;
-
-/** Makes a bank's questions part of the tests: call before generating one that uses it. */
-export function registerBank(next: Bank): void {
-  bank = next;
-}
-
-export const bankRevision = (): number => bank.revision;
-/** The registered bank (its units name the bank's kinds of question). */
-export const currentBank = (): Bank => bank;
-
 /** The bank's kinds of question at a revision (and level), by id. */
 function bankKinds(revision: number, level?: BankLevel): Map<string, { topic: Topic; generator: Generator }> {
-  return new Map(bankSkills(bank, revision, level).map((k) => [k.id, { topic: k.topic, generator: k.draw }]));
+  return new Map(bankSkills(currentBank(), revision, level).map((k) => [k.id, { topic: k.topic, generator: k.draw }]));
 }
 
-export const isSkill = (id: string): boolean => SKILLS.has(id) || bankKinds(bank.revision).has(id);
-export const skillTopic = (id: string): Topic | undefined => SKILLS.get(id)?.topic ?? bankKinds(bank.revision).get(id)?.topic;
+export const isSkill = (id: string): boolean => SKILLS.has(id) || bankKinds(currentBank().revision).has(id);
+export const skillTopic = (id: string): Topic | undefined => SKILLS.get(id)?.topic ?? bankKinds(currentBank().revision).get(id)?.topic;
 
 /** Topics with at least one kind of question at this level (some exist at one level only). */
 export function topicsFor(level: Level, version = QUIZ_VERSION): Topic[] {
@@ -257,7 +293,7 @@ export function topicsFor(level: Level, version = QUIZ_VERSION): Topic[] {
 }
 
 /** Kinds of question a test with this level and these topics can contain (the bank's at its current revision). */
-export function skillsFor(level: Level, topics: Topic[], version = QUIZ_VERSION, revision = bank.revision): string[] {
+export function skillsFor(level: Level, topics: Topic[], version = QUIZ_VERSION, revision = currentBank().revision): string[] {
   const generated = SKILL_IDS.filter((id) => {
     const skill = SKILLS.get(id)!;
     return topics.includes(skill.topic) && skill.levels.includes(level) && available(id, version) && atLevel(level, id, version);
@@ -273,7 +309,6 @@ export const REVIEW_SHARE = 0.4;
 const REVIEW_PER_SKILL = 2;
 
 export const OPTION_COUNT = 4;
-export const QUIZ_COUNTS = [5, 10, 15, 20];
 export const MAX_QUESTIONS = 30;
 
 const SAMPLES = [0.37, 0.81, 1.3, 1.9, 2.6];
@@ -288,9 +323,13 @@ const SAMPLES = [0.37, 0.81, 1.3, 1.9, 2.6];
  *   3 — no option that is not a number (a v_rms slip below 0 °C gave one);
  *   4 — Linux: more sed and awk questions, and what sed and awk print (linuxText);
  *   5 — four levels in every test (standard.ts): kinds and written questions
- *       shared out by difficulty, new Débutant and Expert questions.
+ *       shared out by difficulty, new Débutant and Expert questions;
+ *   6 — GitHub: two new topics, apps you can install (ghApps) and the platform
+ *       around the code (ghPlatform), 32 questions.
+ *   (A new subject, such as LinkML in 9.5.0, needs no new version: no saved
+ *   test has its levels.)
  */
-export const QUIZ_VERSION = 5;
+export const QUIZ_VERSION = 6;
 
 const close = (a: number, b: number, version: number): boolean => {
   if (version >= 2 && (!Number.isFinite(a) || !Number.isFinite(b))) return a === b;
@@ -402,9 +441,9 @@ export function reviewCount(count: number, focus: string[]): number {
 /** What makes two questions the same: the formula, and for a graph its id (a formula alone is unchanged). */
 const promptKey = (prompt: Draft["prompt"]): string => (prompt.id === undefined ? prompt.tex : `${prompt.tex}#${prompt.id}`);
 
-export function generateQuiz({ seed, level, topics: asked, count, focus = [], version = QUIZ_VERSION, bank: revision = bank.revision }: QuizSpec): Question[] {
+export function generateQuiz({ seed, level, topics: asked, count, focus = [], version = QUIZ_VERSION, bank: revision = currentBank().revision }: QuizSpec): Question[] {
   const rng = createRng(seed);
-  if (revision > bank.revision) throw new Error(`question bank revision ${revision} is not loaded (${bank.revision} is)`);
+  if (revision > currentBank().revision) throw new Error(`question bank revision ${revision} is not loaded (${currentBank().revision} is)`);
   const tier = bankLevelOf(level);
   const own = bankTopicsOf(level) as readonly Topic[];
   const fromBank = tier !== null ? new Map([...bankKinds(revision, tier)].filter(([, k]) => own.includes(k.topic))) : new Map<string, { topic: Topic; generator: Generator }>();
@@ -471,6 +510,10 @@ export { GCP_LINE_MAX } from "./gcp-output";
 export type { GcpModel } from "./gcp-model";
 export { CF_QUESTIONS } from "./cf";
 export { MARX_QUESTIONS } from "./marx";
+export { GITHUB_QUESTIONS } from "./github";
+export { DEPLOY_QUESTIONS } from "./deploy";
+export { NODE_QUESTIONS } from "./node";
+export { LINKML_QUESTIONS } from "./linkml";
 export { CF_LINE_MAX } from "./cf-output";
 export type { CfModel } from "./cf-model";
 export type { MarxModel } from "./marx-model";

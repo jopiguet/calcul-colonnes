@@ -41,7 +41,8 @@ this because the server enables `PRAGMA foreign_keys`.
 | `created_at` | bigint | |
 | `account_id` | integer, nullable | owning account; `NULL` only for players created before version 4, until the first account claims them |
 | `hidden` | text | JSON list of activities taken off the player's home page; `[]` shows everything, and new activities show |
-| `layout` | text | JSON: how the player arranged its home page, `{ groups, cards, open }` ([Home page](home.md#what-is-stored)); `{}` for the app's order |
+| `layout` | text | JSON: how the player arranged its home page, `{ groups, cards, open, welcomed }` ([Home page](home.md#what-is-stored)); `{}` for the app's order |
+| `prefs` | text | JSON: the player's display choices, `{ readings }` per course ([Vocabulary](vocabulary.md#the-reading-in-latin-letters)); `{}` for the defaults |
 | `onboarded_at` | bigint, nullable | when the player first finished or skipped the [guided tour](user-guide.md#guided-tour) on their own login; `NULL` until then |
 
 ### `player_shares`, `player_invites`
@@ -61,18 +62,20 @@ others. See [Authentication › Sharing a player](authentication.md#sharing-a-pl
 | `id` | integer | primary key |
 | `email` | text, unique, nullable | lower-cased; `NULL` for an account created through a provider that gave no verified email |
 | `name` | text | |
-| `role` | text | `owner` (the first account: invitations, content, feedback) or `member` |
+| `role` | text | `owner` (the first account: the management page) or `member` |
+| `account_type` | text | `family`, `friends` (the default) or `investors`: what the account may open ([Account types and access](access.md)); `family` for the owner |
 | `created_at` | bigint | |
 | `onboarded_at` | bigint, nullable | when the account first finished or skipped the [guided tour](user-guide.md#guided-tour); `NULL` until then, so it opens after sign-in |
 
-### `account_invites`, `app_settings`, `feedback`
+### `account_invites`, `content_access`, `app_settings`, `feedback`
 
-The family release ([Authentication › Family release](authentication.md#family-release)).
+The family release ([Authentication › Family release](authentication.md#family-release)) and the access grid ([Account types and access](access.md)).
 
 | Table | Content |
 |---|---|
-| `account_invites` | `id` (SHA-256 of the code), `created_by`, `note`, `created_at`, `expires_at` (two weeks), `used_at`, `used_by` |
-| `app_settings` | key/value set by the owner: `bank_visibility` (`private` or `shared`) |
+| `account_invites` | `id` (SHA-256 of the code), `created_by`, `note`, `created_at`, `expires_at` (two weeks), `used_at`, `used_by`, `account_type` (the type it gives) |
+| `content_access` | the owner's grid: one row per content and type open to it, primary key `(content, account_type)`; `content` is `area:<area>`, `book:<slug>`, `workbook:<id>` or `bank` |
+| `app_settings` | key/value set by the owner: `bank_visibility` (before 10.1; no longer read) |
 | `feedback` | `id`, `account_id`, `player_id` (null when the account sent it), `at`, `page`, `version`, `text` |
 
 `auth_flows.invite` carries an invitation through a provider's sign-up.
@@ -141,7 +144,7 @@ they are regenerated from the test's definition. See
 | `id` | integer | primary key |
 | `user_id` | integer | → `users.id` |
 | `at` | bigint | |
-| `level` | text | `school`, `university`, `chemistry`, `chemistryAdvanced`, `linux`, `chembio`, `sql`, `rustBeginner`, `rustIntermediate`, `rustAdvanced`, `rustExpert`, `tsBeginner`, `tsIntermediate`, `tsAdvanced`, `tsExpert`, `reactBeginner`, `reactIntermediate`, `reactAdvanced`, `reactExpert`, `gcpBeginner`, `gcpIntermediate`, `gcpAdvanced` or `gcpExpert`, `econ`, `econAdvanced`, `calc`, `calcAdvanced`, `cfBeginner` to `cfExpert`, `marxBeginner` to `marxExpert`, `mathBeginner`, `mathExpert`, `chemBeginner`, `chemExpert`, `linuxBeginner`, `linuxAdvanced`, `linuxExpert`, `chembioBeginner`, `chembioAdvanced`, `chembioExpert`, `sqlBeginner`, `sqlAdvanced`, `sqlExpert`, `econBeginner`, `econExpert`, `calcBeginner`, `calcExpert`, `marxExpert` |
+| `level` | text | `school`, `university`, `chemistry`, `chemistryAdvanced`, `linux`, `chembio`, `sql`, `rustBeginner`, `rustIntermediate`, `rustAdvanced`, `rustExpert`, `tsBeginner`, `tsIntermediate`, `tsAdvanced`, `tsExpert`, `reactBeginner`, `reactIntermediate`, `reactAdvanced`, `reactExpert`, `gcpBeginner`, `gcpIntermediate`, `gcpAdvanced` or `gcpExpert`, `econ`, `econAdvanced`, `calc`, `calcAdvanced`, `cfBeginner` to `cfExpert`, `marxBeginner` to `marxExpert`, `mathBeginner`, `mathExpert`, `chemBeginner`, `chemExpert`, `linuxBeginner`, `linuxAdvanced`, `linuxExpert`, `chembioBeginner`, `chembioAdvanced`, `chembioExpert`, `sqlBeginner`, `sqlAdvanced`, `sqlExpert`, `econBeginner`, `econExpert`, `calcBeginner`, `calcExpert`, `marxExpert`, `githubBeginner` to `githubExpert`, `deployBeginner` to `deployExpert`, `nodeBeginner`, `nodeIntermediate`, `nodeAdvanced`, `nodeExpert`, `linkmlBeginner` to `linkmlExpert` |
 | `topics` | text | comma-separated, e.g. `derivatives,limits` |
 | `seed` | bigint | 32-bit unsigned |
 | `question_count` | integer | |
@@ -178,16 +181,17 @@ Indexes: `(user_id, skill, at)`, `(quiz_id)`.
 
 ### Vocabulary
 
-The imported books, seen by the owner's account (and by every account once
-shared), and each player's progress. See [Vocabulary](vocabulary.md).
+The imported books, seen by the owner's account and by the account types the
+owner's grid opens them to, and each player's progress. See [Vocabulary](vocabulary.md).
 
 | Table | Rows | Key columns |
 |---|---|---|
-| `vocab_books` | one per book | `slug` (the file's book id), `position`, `title`, `kind` (`translation`, `definition` or `characters`), `term_lang`, `meaning_lang`, `ordering` (`book` or `alphabetical`), `credit` (attribution shown with the book), `visibility` (`private`: the owner's account only; `shared`: every account) |
+| `vocab_books` | one per book | `slug` (the file's book id), `position`, `title`, `kind` (`translation`, `definition`, `characters`, `sounds` or `formulas`), `term_lang`, `meaning_lang`, `ordering` (`book` or `alphabetical`), `credit` (attribution shown with the book), `from_book` (1: protected, from a book or under a licence that forbids commercial use, never opened to investors; 0 for Luma's own books and the characters), `visibility` (before 10.1; no longer read) |
 | `vocab_lessons` | one per lesson (chapter) | `book_id`, `position` (unique per book), `title`, `subtitle` |
 | `vocab_sections` | one per section | `lesson_id`, `position`, `title`, `subtitle` |
-| `vocab_entries` | one per entry | `section_id`, `position`, `term`, `meaning`, `grp` (heading inside the section), `feminine`, `note` (example), `reading` (Japanese rōmaji), `readings` (a kanji's on and kun readings), `translations` (JSON: the meaning in French, Spanish), `image` (the picture's SHA-256, or empty), `part` (its number on the picture, 0 for none), `info` (format 3: JSON `{"type", "readings", "functions"}`, or empty) |
+| `vocab_entries` | one per entry | `section_id`, `position`, `term`, `meaning`, `grp` (heading inside the section), `feminine`, `note` (example), `reading` (Japanese rōmaji), `readings` (a kanji's on and kun readings), `translations` (JSON: the meaning in French, Spanish), `image` (the picture's SHA-256, or empty), `part` (its number on the picture, 0 for none), `audio` (a sound book's recording: its SHA-256, or empty), `info` (format 3: JSON `{"type", "readings", "functions"}`, or empty) |
 | `vocab_images` | one per picture of a picture dictionary | `hash` (SHA-256, primary key), `mime`, `data` (base64) |
+| `vocab_sounds` | one per recording of a sound book (docs/birds.md) | `hash` (SHA-256, primary key), `mime`, `data` (base64) |
 | `vocab_progress` | one per player, entry and direction | primary key `(user_id, entry_id, direction)`, direction `recognise`, `recall` or `read` (a kanji's reading); `box` 1–6, `due_at`, `last_at`, `right_count`, `wrong_count` |
 | `vocab_answers` | one per answer | `user_id`, `entry_id`, `direction`, `mode`, `at`, `given`, `verdict`, `correct` |
 | `vocab_skips` | one per word a player skipped | primary key `(user_id, entry_id)`, `at` |
@@ -198,8 +202,9 @@ an entry deletes its progress.
 
 ### Question bank
 
-Written questions from a textbook, seen by the owner's account (and by every
-account once shared, `app_settings.bank_visibility`). See
+Written questions from a textbook, seen by the owner's account and by the
+account types the owner's grid opens them to (`content_access` row `bank`,
+never investors). See
 [Question bank](question-bank.md).
 
 | Table | Content |
@@ -217,7 +222,7 @@ account once a book is shared). See [Workbook exercises](exercises.md).
 
 | Table | Content |
 |---|---|
-| `exercise_books` | `id` ("grammar-in-use-5"), `title`, `source`, `level`, `kind`, `position`, `revision` (raised by each import: images' addresses carry it), `visibility` (`private`, `shared`), `imported_at` |
+| `exercise_books` | `id` ("grammar-in-use-5"), `title`, `source`, `level`, `kind`, `position`, `revision` (raised by each import: images' addresses carry it), `visibility` (before 10.1; no longer read), `imported_at` |
 | `exercise_units` | `book_id`, `n`, `title` |
 | `exercises` | `book_id`, `id` ("9.4"), `unit`, `position`, `page`, `instruction`, `image` (base64), `image_type`, `width`, `height`, `is_open`, `note`, `key_text`, `items` (JSON: number, key, gaps) |
 | `exercise_answers` | `user_id`, `book_id`, `exercise_id`, `answers` (JSON by item), `results` (JSON: each item's result, the player's marks), `score`, `total`, `checked_at` (null for a draft), `updated_at` |
@@ -229,6 +234,15 @@ The player's answers to the exercises of the language courses. See [Language cou
 | Table | Content |
 |---|---|
 | `lesson_answers` | `user_id`, `course`, `lesson`, `exercise` (the key), `answers` (JSON list), `results` (JSON: each blank's result), `overrides` (JSON: blanks marked right by the player), `score`, `total`, `checked_at` |
+
+### Dashboard
+
+What the owner's dashboard needs beyond the answers. See [The owner's dashboard](metrics.md).
+
+| Table | Content |
+|---|---|
+| `events` | `at`, `kind` (`session_start`, `progress_view`, `welcome_choice`), `account_id`, `user_id`, `detail` (`account` or `player`; `some` or `all`). Kept 13 months |
+| `vocab_snapshots` | `day` (UTC day number), `user_id`, `known`, `mastered`: each player's words once a day. Kept 13 months |
 
 ### `schema_migrations`
 
@@ -281,6 +295,14 @@ runs: add tables and columns, rename or drop later.
 | `034_vocab_info` | `info` on `vocab_entries`: an entry's type, readings by language and functions, from a format-3 file (docs/vocabulary.md#format-3) |
 | `035_lesson_answers` | `lesson_answers`, the answers to the language courses' exercises (docs/language-courses.md#progress) |
 | `036_home_layout` | `layout` on `users`: the order of the home page's groups and cards, the groups opened (common SQL, one file) |
+| `037_github_deploy_levels` | The GitHub and deployment levels, `githubBeginner` to `githubExpert` and `deployBeginner` to `deployExpert`, allowed in `quiz_results.level` |
+| `038_node_levels` | The Node.js and npm levels, `nodeBeginner` to `nodeExpert`, allowed in `quiz_results.level` |
+| `039_user_prefs` | `prefs` on `users`: the player's display choices, kept on the server for every device (common SQL, one file) |
+| `040_vocab_sounds` | sound books: `sounds` allowed as `vocab_books.kind` (SQLite rebuilds the table), `vocab_sounds`, `audio` on `vocab_entries` (docs/birds.md) |
+| `041_linkml_levels` | The LinkML levels, `linkmlBeginner` to `linkmlExpert`, allowed in `quiz_results.level` |
+| `042_formulas` | formula books: `formulas` allowed as `vocab_books.kind` (SQLite rebuilds the table) (docs/formulas.md) |
+| `043_metrics` | the owner's dashboard: `events`, `vocab_snapshots` (docs/metrics.md) |
+| `044_account_types` | account types and the access grid: `account_type` on `accounts` and `account_invites`, `from_book` on `vocab_books`, `content_access` filled from what was shared (common SQL, one file; docs/access.md) |
 
 **File names.**
 
@@ -290,7 +312,7 @@ runs: add tables and columns, rename or drop later.
 
 **Adding a migration.**
 
-1. Create `012_name.sql`, or the pair of `012_name.sqlite.sql` and `012_name.postgres.sql`.
+1. Create `045_name.sql` (the next number), or the pair of `045_name.sqlite.sql` and `045_name.postgres.sql`.
 2. Restart the server.
 3. Never edit a migration that has already been applied somewhere: add a new one.
 

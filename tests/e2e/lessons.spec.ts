@@ -52,9 +52,9 @@ test("a Latin lesson: strict, free and choice answers are marked and kept", asyn
 
 test("the course vocabulary is a shared book", async ({ page }) => {
   await newPlayer(page, "Marcus");
-  const books = (await (await page.request.get("/api/vocab/books")).json()) as { slug: string; visibility: string; lessons: unknown[] }[];
+  const books = (await (await page.request.get("/api/vocab/books")).json()) as { slug: string; protected: boolean; lessons: unknown[] }[];
   const latin = books.find((b) => b.slug === "course-latin");
-  expect(latin?.visibility).toBe("shared");
+  expect(latin?.protected).toBe(false);
   expect(latin?.lessons.length).toBeGreaterThanOrEqual(31);
   await openActivity(page, "lessons-latin");
   await page.locator(".lessons-practise").click();
@@ -94,6 +94,12 @@ test("Egyptian: hieroglyphs in their font, the special letters, answers typed as
   await expect(card.locator(".lesson-exercise-score")).toHaveText("6/6");
   // The lesson's words: the signs, their reading under them.
   await expect(page.locator(".lesson-vocab-reading").first()).toHaveText("nfr");
+  // ꜣ and ꜥ, which the main font lacks, are drawn by Noto Sans: its transliteration face is fetched and loaded.
+  await page.evaluate(() => document.fonts.ready);
+  const faces = await page.evaluate(() =>
+    [...document.fonts].filter((f) => f.family.replace(/"/g, "") === "Noto Sans" && f.unicodeRange.includes("A720")).map((f) => f.status),
+  );
+  expect(faces).toContain("loaded");
 });
 
 test("Sumerian: cuneiform in its font, sign indices typed as digits", async ({ page }) => {
@@ -279,4 +285,185 @@ test("Malayalam: its font, answers in the script, ISO or Manglish, and the lette
   const options = await page.locator(".choice-text").allInnerTexts();
   await page.keyboard.press(String(options.indexOf(sounds[letter]!) + 1));
   await expect(page.locator(".vocab-verdict")).toHaveText("✓ Juste");
+});
+
+test("Quechua: sixteen lessons, five-vowel and Spanish spellings, ejectives from the key row", async ({ page }) => {
+  await newPlayer(page, "Killa");
+  await goHome(page);
+  await expect(page.locator("[data-activity='vocab-course-quechua']")).toContainText("Vocabulaire quechua");
+  await expect(page.locator("[data-activity='vocab-course-quechua'] .activity-text")).toHaveText("🦙 Quechua");
+  await openActivity(page, "lessons-quechua");
+  await expect(page.locator(".lessons-item")).toHaveCount(16);
+  await page.locator(".lessons-item").first().click();
+  await expect(page.locator(".lesson-title")).toContainText("1.");
+  const card = page.locator(".lesson-exercise[data-exercise='official']");
+  const inputs = card.locator(".lesson-input");
+  // Qosqo and Wiraqocha, with the five vowels of the old spelling, are right.
+  for (const [i, v] of [[0, "Qosqo"], [1, "khipu"], [2, "Wiraqocha"], [3, "Titiqaqa"]] as const) await inputs.nth(i).fill(v);
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("4/4");
+  // The Spanish spelling of khipu misses the aspirate: wrong.
+  await inputs.nth(1).fill("quipu");
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("3/4");
+
+  // Lesson 2: t' from the key row, and a plain t for an ejective is wrong.
+  await openActivity(page, "lessons-quechua");
+  await page.locator(".lessons-item").nth(1).click();
+  const spell = page.locator(".lesson-exercise[data-exercise='spell']");
+  const fields = spell.locator(".lesson-input");
+  await fields.nth(0).click();
+  await spell.locator(".lesson-key", { hasText: /^t'$/ }).click();
+  await page.keyboard.type("anta");
+  await expect(fields.nth(0)).toHaveValue("t'anta");
+  for (const [i, v] of [[1, "qhatu"], [2, "tika"], [3, "phuyu"]] as const) await fields.nth(i).fill(v);
+  await spell.locator(".lesson-check").click();
+  await expect(spell.locator(".lesson-exercise-score")).toHaveText("3/4");
+});
+
+test("Inuktitut: syllabics in their font, answers in syllabics or in Roman spelling, the syllabics cards", async ({ page }) => {
+  await newPlayer(page, "Saali");
+  await goHome(page);
+  await expect(page.locator("[data-activity='vocab-course-inuktitut']")).toContainText("Vocabulaire inuktitut");
+  await openActivity(page, "lessons-inuktitut");
+  await expect(page.locator(".lessons-item")).toHaveCount(14);
+  await expect(page.locator(".lessons-letters")).toBeVisible();
+  await page.locator(".lessons-item").nth(1).click();
+  const run = page.locator(".script-inuktitut").first();
+  await expect(run).toHaveAttribute("lang", "iu");
+  expect(await run.evaluate((n) => getComputedStyle(n).fontFamily)).toContain("Noto Sans Canadian Aboriginal");
+  const card = page.locator(".lesson-exercise[data-exercise='transcribe']");
+  const inputs = card.locator(".lesson-input");
+  // Roman spelling for three, syllabics for one: all right.
+  for (const [i, v] of [[0, "tuktu"], [1, "qimmiq"], [2, "ᓯᑯ"], [3, "nanuq"]] as const) await inputs.nth(i).fill(v);
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("4/4");
+  // k for q is another sound: wrong.
+  await inputs.nth(1).fill("kimmik");
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("3/4");
+});
+
+test("Tibetan: script in its font, answers in script or in Wylie", async ({ page }) => {
+  await newPlayer(page, "Tenzin");
+  await goHome(page);
+  await expect(page.locator("[data-activity='vocab-course-tibetan']")).toContainText("Vocabulaire tibétain");
+  await openActivity(page, "lessons-tibetan");
+  await expect(page.locator(".lessons-item")).toHaveCount(14);
+  await page.locator(".lessons-item").first().click();
+  const run = page.locator(".script-tibetan").first();
+  await expect(run).toHaveAttribute("lang", "bo");
+  expect(await run.evaluate((n) => getComputedStyle(n).fontFamily)).toContain("Noto Serif Tibetan");
+  const card = page.locator(".lesson-exercise[data-exercise='wylie']");
+  const inputs = card.locator(".lesson-input");
+  for (const [i, v] of [[0, "bod"], [1, "lha sa"], [2, "བོད་སྐད"], [3, "bkra shis bde legs"]] as const) await inputs.nth(i).fill(v);
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("4/4");
+  // The sound written as heard is not the spelling.
+  await inputs.nth(0).fill("pö");
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("3/4");
+});
+
+test("Runes: runes in their font, answers in runes or in transliteration", async ({ page }) => {
+  await newPlayer(page, "Gunnar");
+  await goHome(page);
+  await expect(page.locator("[data-activity='vocab-course-runes']")).toContainText("Vocabulaire runique");
+  await openActivity(page, "lessons-runes");
+  await expect(page.locator(".lessons-item")).toHaveCount(5);
+  await page.locator(".lessons-item").first().click();
+  const run = page.locator(".script-runic").first();
+  await expect(run).toHaveAttribute("lang", "gem");
+  expect(await run.evaluate((n) => getComputedStyle(n).fontFamily)).toContain("Noto Sans Runic");
+  const card = page.locator(".lesson-exercise[data-exercise='sounds']");
+  const inputs = card.locator(".lesson-input");
+  for (const [i, v] of [[0, "f"], [1, "ᚱ"], [2, "G"], [3, "th"]] as const) await inputs.nth(i).fill(v);
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("4/4");
+  // ᚷ is a cross, but not an x.
+  await inputs.nth(2).fill("x");
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("3/4");
+});
+
+test("Linear Elamite: signs in Luma's font, answers by value, both readings accepted", async ({ page }) => {
+  await newPlayer(page, "Hatamti");
+  await goHome(page);
+  await expect(page.locator("[data-activity='vocab-course-linear-elamite']")).toContainText("Vocabulaire élamite linéaire");
+  await openActivity(page, "lessons-linear-elamite");
+  await expect(page.locator(".lessons-item")).toHaveCount(5);
+  await page.locator(".lessons-item").first().click();
+  const run = page.locator(".script-elamite").first();
+  await expect(run).toHaveAttribute("lang", "elx");
+  expect(await run.evaluate((n) => getComputedStyle(n).fontFamily)).toContain("Luma Linear Elamite");
+  // The font is served and loads.
+  expect(await page.evaluate(async () => { await document.fonts.load('20px "Luma Linear Elamite"', "\uE001"); return document.fonts.check('20px "Luma Linear Elamite"', "\uE001"); })).toBe(true);
+  const card = page.locator(".lesson-exercise[data-exercise='vowels']");
+  const inputs = card.locator(".lesson-input");
+  // o is also read u on the 2025 plate.
+  for (const [i, v] of [[0, "a"], [1, "E"], [2, "i"], [3, "u"]] as const) await inputs.nth(i).fill(v);
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("4/4");
+  await inputs.nth(1).fill("i");
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("3/4");
+});
+
+test("Imperial Aramaic: right to left in its font, answers in transliteration, letters among the characters", async ({ page }) => {
+  await newPlayer(page, "Yedanyah");
+  await goHome(page);
+  await expect(page.locator("[data-activity='vocab-course-aramaic']")).toContainText("araméen d'empire");
+  await expect(page.locator(".activity-group[data-group='characters'] [data-activity='vocab-course-aramaic-letters']")).toBeVisible();
+  await openActivity(page, "lessons-aramaic");
+  await expect(page.locator(".lessons-item")).toHaveCount(5);
+  await page.locator(".lessons-item").first().click();
+  const run = page.locator(".script-aramaic").first();
+  await expect(run).toHaveAttribute("lang", "arc");
+  await expect(run).toHaveAttribute("dir", "rtl");
+  expect(await run.evaluate((n) => getComputedStyle(n).fontFamily)).toContain("Noto Sans Imperial Aramaic");
+  expect(await page.evaluate(async () => { await document.fonts.load('20px "Noto Sans Imperial Aramaic"', "\u{10840}"); return document.fonts.check('20px "Noto Sans Imperial Aramaic"', "\u{10840}"); })).toBe(true);
+  const card = page.locator(".lesson-exercise[data-exercise='read']");
+  const inputs = card.locator(".lesson-input");
+  // ʾ typed as an apostrophe; a vowel added is ignored.
+  for (const [i, v] of [[0, "'b"], [1, "bayt"], [2, "yd"], [3, "ʾlh"]] as const) await inputs.nth(i).fill(v);
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("4/4");
+  await inputs.nth(0).fill("`b");
+  await card.locator(".lesson-check").click();
+  await expect(card.locator(".lesson-exercise-score")).toHaveText("3/4");
+});
+
+test("Bulgarian and Georgian: their scripts marked and in their fonts, answers in script or Latin letters, sounds", async ({ page }) => {
+  await newPlayer(page, "Nino");
+  await goHome(page);
+  await expect(page.locator(".activity-group[data-group='characters'] [data-activity='vocab-course-georgian-letters']")).toBeVisible();
+  await expect(page.locator(".activity-group[data-group='characters'] [data-activity='vocab-course-bulgarian-letters']")).toBeVisible();
+
+  await openActivity(page, "lessons-bulgarian");
+  await expect(page.locator(".lessons-item")).toHaveCount(5);
+  await page.locator(".lessons-item").first().click();
+  const cyr = page.locator(".script-cyrillic").first();
+  await expect(cyr).toHaveAttribute("lang", "bg");
+  expect(await cyr.evaluate((n) => getComputedStyle(n).fontFamily)).toContain("Noto Sans");
+  // A Bulgarian word has its ▶.
+  await expect(page.locator(".sound-play").first()).toBeVisible();
+  const read = page.locator(".lesson-exercise[data-exercise='read']");
+  for (const [i, v] of [[0, "sok"], [1, "нос"], [2, "tatko"], [3, "metro"]] as const) await read.locator(".lesson-input").nth(i).fill(v);
+  await read.locator(".lesson-check").click();
+  await expect(read.locator(".lesson-exercise-score")).toHaveText("4/4");
+
+  await openActivity(page, "lessons-georgian");
+  await page.locator(".lessons-item").nth(1).click();
+  const ka = page.locator(".script-georgian").first();
+  await expect(ka).toHaveAttribute("lang", "ka");
+  expect(await ka.evaluate((n) => getComputedStyle(n).fontFamily)).toContain("Noto Sans Georgian");
+  expect(await page.evaluate(async () => { await document.fonts.load('20px "Noto Sans Georgian"', "ა"); return document.fonts.check('20px "Noto Sans Georgian"', "ა"); })).toBe(true);
+  // The apostrophe of an ejective counts.
+  const sounds = page.locator(".lesson-exercise[data-exercise='sounds']");
+  for (const [i, v] of [[0, "p'"], [1, "t"], [2, "k’"], [3, "h"]] as const) await sounds.locator(".lesson-input").nth(i).fill(v);
+  await sounds.locator(".lesson-check").click();
+  await expect(sounds.locator(".lesson-exercise-score")).toHaveText("4/4");
+  await sounds.locator(".lesson-input").nth(0).fill("p");
+  await sounds.locator(".lesson-check").click();
+  await expect(sounds.locator(".lesson-exercise-score")).toHaveText("3/4");
 });

@@ -105,10 +105,34 @@ The app is a few screens re-rendered from one state object (`render()` in
 `src/main.ts`), using plain DOM calls through two helpers (`el`, `button` in
 `src/dom.ts`). The interaction that matters (focus moving column by column,
 carries, partial products, the division grid) is handled explicitly in
-`src/boards.ts`. Dependencies are KaTeX for formulas, and nothing else in the
+`src/boards.ts`. Dependencies are KaTeX for formulas and the fonts, and nothing else in the
 browser. The PDF worksheet is written by hand (`src/worksheet.ts`, under 200
 lines, standard PDF fonts only), so it needs no library and is produced
 instantly.
+
+### What the first page loads
+
+The home page needs a small part of the code, so the rest comes when first opened
+(`import()` in `src/main.ts`):
+
+| Chunk | Loaded | Size (Brotli) |
+|---|---|---|
+| `index` (home, vocabulary, lessons, settings, progress) | at once | ~150 KB |
+| `quiz` (every generator and written question, `src/quiz.ts`, the prompts and explanations of `src/quiz-i18n-questions.ts`) | the first test opened | ~990 KB |
+| `discover` (the experiments and their texts) | the first experiment opened | ~100 KB |
+| `katex` | the first formula shown (`src/tex.ts`: until then the TeX) | ~63 KB |
+| `dashboard` (the owner's dashboard, `src/dashboard.ts` and its texts) | the owner's *Tableau de bord* opened | ~4 KB |
+
+Rules that keep it so: the home page and the progress page import from `shared/quiz/types`,
+`bank` and `progress`, never from `shared/quiz` (its index builds every generator); the names of the
+experiments the home page shows are in `src/discover/names.ts`, apart from their texts; the
+question bank is fetched by `src/bank-load.ts`. The server is unaffected: it imports everything.
+
+Fonts: every script font is declared with the range of its script (`src/fonts-scripts.css`), so
+a page fetches only the fonts of the scripts it shows; without a range, a browser fetched them
+all (2 MB) for any character the main font lacks. The courses' icons 𒀭 𒀝 𓋹 come from
+three-glyph cuts of their fonts (`src/fonts/LumaIcons*.woff2`, 3 KB each, OFL), so the home page
+does not fetch 870 KB of cuneiform and hieroglyphs for its titles.
 
 ## Data flow
 
@@ -158,9 +182,12 @@ browser's own reading is only for the screen.
 2. Opens the database chosen by `DATABASE_URL` / `SQLITE_PATH`.
 3. Runs the maintenance (`server/maintenance.ts`), except on Cloud Run where each release runs it once as a job:
    - applies pending migrations (`server/db/migrate.ts`), each in a transaction;
-   - rebuilds `quiz_answers` for any test saved without them (`backfillQuizAnswers`), regenerating each from its seed with its own generator version;
-   - imports vocabulary books from `VOCAB_FILE` not yet present;
-   - purges expired sessions.
+   - imports the question bank from `QUIZ_BANK_FILE` when the server has none;
+   - rebuilds `quiz_answers` for any test saved without them (`backfillQuizAnswers`), regenerating each from its seed with its own generator version, and fills the mistake of wrong answers saved before mistakes were recorded (`backfillMistakes`);
+   - imports vocabulary books from `VOCAB_FILE` and workbooks from `EXERCISE_BOOKS` not yet present;
+   - imports again the books built into the app when they change: the language courses' vocabulary (`content/courses`), the note books (`content/notes`) and the formula book (`content/formulas`);
+   - purges expired sessions, and the dashboard's events and vocabulary snapshots after 13 months;
+   - takes today's vocabulary snapshot for the owner's dashboard (then once a UTC day, after the first request of the day; [The owner's dashboard](metrics.md#snapshots)).
 4. Reads the sign-in settings and providers; off Cloud Run, purges expired sessions hourly.
 5. Serves `/api`, and `dist/` if it exists.
 
@@ -219,12 +246,15 @@ See [Development › Adding a language](development.md#adding-a-language).
 | Package | Where | Why |
 |---|---|---|
 | `hono`, `@hono/node-server` | server | HTTP routing, cookies and static files |
-| `better-sqlite3` | server | SQLite (native module) |
+| `better-sqlite3` | server, optional | SQLite (native module); optional: the container image runs on PostgreSQL and leaves it out |
 | `pg` | server | PostgreSQL / Neon |
 | `katex` | browser, check script | Formula rendering |
 | `@fontsource/atkinson-hyperlegible-next`, `-mono` | browser | Text and digits. Designed so that characters cannot be confused (0/O, 1/l/I), which suits children learning to write numbers. Bundled, so the app still makes no request to another site. |
+| `@fontsource/noto-sans` and the script fonts (Noto Sans Hebrew, Malayalam, Canadian Aboriginal, Cuneiform, Egyptian Hieroglyphs, Runic, Imperial Aramaic, Georgian, and Noto Sans's Cyrillic; Luma Linear Elamite (src/fonts, built from fonts/linear-elamite); Noto Serif Tibetan; Vazirmatn; Amiri) | browser | The letters Atkinson lacks: Greek, and the transliteration letters (Egyptological ꜣ ꜥ, ḥ ḫ ṯ ḏ, ĝ, ŭ…) from Noto Sans's Latin Extended faces, declared in `src/fonts-translit.css` with a unicode range so they are fetched only when a page shows such a letter; then each script in its own font. All bundled. |
 | — | server | Sign-in uses Node's `crypto` (scrypt, SHA-256, random tokens) and `fetch` for providers: no auth library |
 | `tsx` | server | Runs the TypeScript server without a build step |
 | `vite`, `typescript`, `concurrently` | development | Build, type checking, dev servers |
+| `esbuild` | development | Bundles the server into `dist-server/` (`npm run build:server`) |
+| `espeak-ng` | development | Speaks the courses' words for `npm run sounds:build`; GPL-3.0, never bundled or served, only its output ships ([Sounds](sounds.md)) |
 | `@playwright/test` | development | Browser tests |
 | `react`, `react-dom`, `jsdom` (and their types) | development, check script | Only for `check:quiz`, which renders the React test's programs to check their answers; the app does not use React |

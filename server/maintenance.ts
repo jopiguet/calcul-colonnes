@@ -1,3 +1,6 @@
+import { OWNER_RULES } from "../shared/access.ts";
+import { importNoteBooks } from "./notes.ts";
+import { importFormulaBooks } from "./formulas.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { AuthStore } from "./auth/store.ts";
 import type { Database } from "./db/index.ts";
@@ -10,13 +13,15 @@ import { BankStore } from "./quiz-bank.ts";
 import { importBankFile } from "./quiz-import.ts";
 import { ExerciseStore } from "./exercises.ts";
 import { importCourseVocab } from "./lessons.ts";
+import { MetricsStore } from "./metrics.ts";
 
 /**
  * Everything the database needs before a server version may serve it:
  * migrations, answers and mistakes rebuilt for older tests, vocabulary books
  * from VOCAB_FILE not yet imported, the question bank from QUIZ_BANK_FILE when
  * the server has none, workbooks from EXERCISE_BOOKS not yet imported, the
- * language courses' vocabulary books when they changed, expired sessions removed.
+ * language courses' vocabulary books when they changed, expired sessions removed,
+ * the dashboard's old events and snapshots removed and today's snapshot taken.
  *
  * Locally it runs at every start (as before). On Cloud Run it runs once per
  * release as a job (`node dist-server/index.js maintenance`), so instances
@@ -68,7 +73,7 @@ export async function maintain(db: Database): Promise<void> {
   const exerciseDirs = (process.env.EXERCISE_BOOKS ?? "").split(",").map((f) => f.trim()).filter(Boolean);
   if (exerciseDirs.length > 0) {
     const exercises = new ExerciseStore(db);
-    const present = new Set((await exercises.books(true, 0)).map((b) => b.id));
+    const present = new Set((await exercises.books(OWNER_RULES, 0)).map((b) => b.id));
     for (const dir of exerciseDirs) {
       if (!existsSync(`${dir}/book.json`)) {
         log.warn(`exercises: EXERCISE_BOOKS ${dir} has no book.json`);
@@ -93,5 +98,17 @@ export async function maintain(db: Database): Promise<void> {
   );
   if (courseBooks.length > 0) log.info(`course vocabulary imported: ${courseBooks.join(", ")}`);
 
+  // The note books (content/notes, docs/notes.md): the same, with their staves and sounds.
+  const noteBooks = await importNoteBooks(db);
+  if (noteBooks.length > 0) log.info(`note books imported: ${noteBooks.join(", ")}`);
+
+  // The formula book (content/formulas, docs/formulas.md): constants and equations.
+  const formulaBooks = await importFormulaBooks(db);
+  if (formulaBooks.length > 0) log.info(`formula books imported: ${formulaBooks.join(", ")}`);
+
   await new AuthStore(db).deleteExpired();
+  // The dashboard's events and snapshots after 13 months; today's snapshot (docs/metrics.md).
+  const metrics = new MetricsStore(db);
+  await metrics.purge();
+  await metrics.snapshotIfDue();
 }

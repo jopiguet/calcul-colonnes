@@ -44,7 +44,7 @@ own, and stay in your database:
 
 - **Extraction:** the scripts in `tools/` read your copy of a PDF or EPUB and write a JSON file to `data/`, which is ignored by version control.
 - **Storage:** the import puts the entries in your database (SQLite or Neon). They are never part of the project, a build or a release.
-- **Access:** keep the app behind its sign-in, with `REGISTRATION=invite` (or `closed`) if the server is reachable from the internet. A book is imported *private*: only the owner's account (the first one) sees it, whoever else has an account. The owner can share a book under an open licence from the Account page (see [Authentication › Family release](authentication.md#family-release)).
+- **Access:** keep the app behind its sign-in, with `REGISTRATION=invite` (or `closed`) if the server is reachable from the internet. A book is imported *protected* and in no account type's line: only the owner's account (the first one) sees it, whoever else has an account. The owner opens it to family or friends on the management page (*🛠 Gestion › 🔐 Accès*); a book you wrote or one under an open licence can be marked not protected, and then opened to investors too (see [Account types and access](access.md)).
 
 The tests use nine invented books (`tests/e2e/fixtures/`): 27 Spanish
 entries, two German books (5 German–English entries, 10 German–French ones), 5 Arabic ones, 5 cuneiform signs (format 3), 4 Latin words (format 3), 5 Portuguese ones with two drawn pictures (`vocab-pictures/`), 20 English ones, 13 Japanese ones and 17 characters.
@@ -255,7 +255,8 @@ themes (*to pay* in shopping and in banking); each is its own entry.
 **The rōmaji** is shown in italics under the Japanese, on the card and under
 each option of a multiple-choice answer: the book is for learners who do not
 read kana yet. The *Rōmaji* setting of the book's page can hold it back until
-the answer (*Après la réponse*), to practise reading kana. When the Japanese is to be written, any of these is right:
+the answer (*Après la réponse*), to practise reading kana, or never show it
+(*Jamais*). See [The reading in Latin letters](#the-reading-in-latin-letters). When the Japanese is to be written, any of these is right:
 
 | Typed | For 学校 (*gakkō*) |
 |---|---|
@@ -267,6 +268,14 @@ The app has no Japanese font of its own: Japanese text is marked `lang="ja"`
 and uses the system's Japanese fonts (Hiragino on Apple devices, Yu Gothic on
 Windows, Noto Sans CJK on Android and Linux), so kanji take their Japanese
 forms.
+
+## Sound books
+
+A book of kind `sounds` asks for a recording instead of a word: the bird
+books (`npm run birds:fetch`), or any recordings with their names. Each entry
+has an `"audio"` file beside the vocabulary file; the recording is the
+question, the name the answer, and a call (`"group": "call"`) waits for the
+song of the same bird. Everything about them is in [Birds](birds.md).
 
 ## Pictures
 
@@ -316,7 +325,7 @@ ones: `…, 640 pictures stored`.
 - **Images › L'image seule**, on the book's page: when the picture says which word (it is the entry's own, or a numbered part), the meaning is hidden until the answer: *Qu'est-ce que c'est, en allemand ?* A scene shared by several words is always shown with its meaning.
 
 The pictures are served by `GET /api/vocab/images/:sha256`, to an account that
-may see a book showing them (the owner, or every account once it is shared),
+may see a book showing them (the owner, or an account whose type the book is open to),
 with a year's cache: a picture's address changes with its bytes.
 
 ## Shelves
@@ -349,7 +358,7 @@ format-3 fields (type, gender, genitive, principal parts, forms, readings,
 functions) included. A player's progress is not exported.
 
 ```bash
-npm run vocab:export -- --list                          # id, kind, languages, words, visibility, title
+npm run vocab:export -- --list                          # id, kind, languages, words, protected or open, title
 npm run vocab:export -- course-malayalam test-german    # data/export/<id>.json
 npm run vocab:export -- --all --out data/export         # every book
 npm run vocab:export -- course-malayalam --images       # with its pictures, data/export/images/<hash>.<ext>
@@ -360,8 +369,8 @@ picture, so the file imports on its own; with it, the pictures are written
 beside the files and named in the entries (`"image":
 "images/<sha-256>.png"`, with `"part"`).
 
-In the app, only the owner can export, on its Account page (*👪 Famille et
-amis*, *Exporter le vocabulaire*): every book with its word count and a
+In the app, only the owner can export, on its management page (*🛠 Gestion ›
+📤 Exports*): every book with its word count and a
 *⬇️ JSON* link (`GET /api/admin/books/<id>/export`, a file named
 `<book id>.json`), and every book in one file (`GET /api/admin/vocab-export`,
 `{ "exported", "books": [file, …] }`, `vocabulary-<date>.json`). Both leave
@@ -404,7 +413,7 @@ Format 2, one book per file:
 |---|---|
 | `book.id` | Lower-case letters, digits and `-`. Importing a file with the same id updates that book. |
 | `book.title` | Shown under the book's name ("Vocabulary 4000") |
-| `book.kind` | `translation` (meaning in another language), `definition` (meaning explained in the same language) or `characters` (kana and kanji, see [Kanji and kana](characters.md)) |
+| `book.kind` | `translation` (meaning in another language), `definition` (meaning explained in the same language), `characters` (kana and kanji, see [Kanji and kana](characters.md)), `sounds` (recordings, see [Birds](birds.md)) or `formulas` (constants and equations, term language `zxx`, see [Formulas](formulas.md)) |
 | `book.term`, `book.meaning` | Language codes: the language studied, and the language of the meanings |
 | `book.credit` | Optional: where the content comes from, shown under the book's title (a licence's attribution) |
 | `book.order` | Optional. `book` (default): the order means something (Collins: by theme). `alphabetical`: a word list; new words then come at random by default, and wrong options are not taken from the alphabetical neighbours. |
@@ -531,6 +540,7 @@ section, a whole lesson or the whole book:
 |---|---|---|
 | Learn | *Apprendre*, *Continuer* (section); *Apprendre la leçon*; *Apprendre dans tout le livre* (*… au hasard …* in random order) | New entries, at most 8, at random or in the book's order (*Nouveaux mots*): their room is kept first. The rest: 1. cards due, oldest first; 2. recall cards that just became available. However many reviews are due, a learning session brings new entries while there are any. |
 | Review | *Réviser* (section); *Réviser la leçon*; *Réviser tout le vocabulaire* | Only cards already started, due or not: those due first, then the weakest (lowest box), then those unseen for the longest time. No new entries. |
+| Difficult words | *🎯 Mots difficiles (n)* on a book's page or a shelf, once a word has been missed | The cards answered wrong most often, as many as *Cartes par séance*: the most missed first, then the lowest box; due or not, never a new word. A card's wrong answers are counted since its first answer (`wrong_count`), so a word once hard stays in the list until others pass it. Answers move the boxes as in any session. |
 | Due | *Réviser maintenant* | Only the cards due, across the whole book |
 
 **New words at random or in order.** The *Nouveaux mots* setting, per book:
@@ -552,6 +562,11 @@ cards per box, the share right by kind of question, written answers by
 verdict, and the hardest words. Computed by `shared/vocab/stats.ts` from the
 player's boxes and answers; days end at the browser's midnight (`tz` in the
 request). See the [user guide](user-guide.md#vocabulary).
+
+**Which words are where.** Under *Où en sont les mots*, *acquis*, *connus* and *en cours* are
+buttons: one lists the words at that level, the most missed first (*2 × manqué*). Each column of
+*Cartes par boîte* does the same for the cards in that box and direction. Touching it again hides
+the list. The words come once per page from `GET /api/vocab/books/:id/words` ([API](api.md)).
 
 **Multiple choice or written.** The *Questions* setting:
 
@@ -591,6 +606,24 @@ back the week they are. A skipped word:
 Skips are stored per player in `vocab_skips` and deleted with the player, or
 with the entry when an import removes it.
 
+## Letters to type
+
+Under a written answer's field, buttons type the letters a keyboard lacks where the cursor is:
+
+- **The language's own:** *á ñ ¿* in Spanish, *ä ß* in German, *é œ* in French, the Arabic,
+  Hebrew, Persian or Greek alphabet, *ꜣ ꜥ ḥ* in Egyptian, *ĝ ₂* in Sumerian (`LETTERS` in
+  `src/vocab.ts`).
+- **Those of the book's answers** (since 9.3.0): every Latin or modifier letter the book's
+  answers in that direction use that a French, Swiss, Spanish or German keyboard does not type,
+  directly or with a dead key: *ł* in Inuktitut, *š ž č* in Bulgarian or Georgian, *ā ṣ ʿ* in
+  Arabic or Aramaic, *ṁ ṟ* in Malayalam, *þ* in the runes. Taken from the whole book, never from
+  the word asked, so they give nothing away; at most 24, the most used. The server sends them
+  with each written card (`letters`, `shared/vocab/letters.ts`), kept ten minutes per book and
+  direction, and emptied by an import.
+
+A letter typed plainly is still accepted in most of these languages (*l* for *ł*: "accent",
+counted right, with the spelling shown); the buttons are for typing it exactly.
+
 ## How answers are graded
 
 The grading is in `shared/vocab/grade.ts`. The server's verdict is what is
@@ -603,10 +636,11 @@ spacing are ignored.
 | accent | Right letters, missing or wrong accent or tilde (*el lapiz*, *el nino*, *eclat*) | right, with the spelling shown |
 | typo | One letter off, in a word of at least 5 letters | right, with the spelling shown |
 | article | Spanish, Portuguese or German: right word, missing or wrong article (*lápiz*, *la lápiz*; *Straße*, *der Straße*) | **wrong**: the gender is part of the word |
+| other | The word's other side: its sound (its reading in Latin letters, a kanji's readings) where its meaning is asked; its meaning in another of the book's languages (*sledge* for a French question); its meaning where a kanji's readings are asked | **not graded, not recorded**: a warning (*⚠ C'est sa prononciation…*), what was typed stays in the field, and the same card is answered again |
+| wrong | Anything else | wrong |
 
 In English and French answers (the language of the meanings) the article is
 optional: *key*, *the key*; *patience*, *la patience*; *honneur*, *l'honneur*.
-| wrong | Anything else | wrong |
 
 **Another entry with the same prompt is right too.** If the answer is wrong
 for this entry but right for another entry of the book with exactly the same
@@ -624,6 +658,7 @@ of two Spanish words with the same English meaning.
 | `der / die Büroangestellte` | *der Büroangestellte*, *die Büroangestellte* |
 | `becoming / process of coming-to-be` | *becoming*, *process of coming-to-be* (a short first side that is another word: an answer of its own) |
 | `lord; ruler` | *lord*, *ruler*, or both |
+| `son, boy` | *son*, *boy*, or both in any order (a list: each side of four words at most; not a sentence with a stop or a question mark, not a phrase opened by *yes*, *no*, *well* and the like, *yes, of course*; not in German answers, where a comma joins a word's forms or the objects of one verb) |
 | `to take his/her pulse` | *to take his pulse*, *to take her pulse* |
 | `step-/half-brother` | *step-brother*, *half-brother* |
 | `ad / ac / af` | any of them |
@@ -748,3 +783,17 @@ directions.
 To change the intervals, the number of new words per session or when written
 answers start, edit the constants in `shared/vocab/schedule.ts`. They apply
 from the next answer, and existing boxes stay as they are.
+
+## The reading in Latin letters
+
+Every book whose entries have a `reading`, and every book of characters, (Japanese rōmaji, the transliteration of Arabic, Hebrew, Persian, Greek, Malayalam, Egyptian, Sumerian) offers the same setting on its page, *Rōmaji* for Japanese, *Transcription* for the others:
+
+| Choice | On the card | In the book's word list |
+|---|---|---|
+| *Toujours* (default) | under the word shown, under each option | shown |
+| *Après la réponse* | once answered | shown |
+| *Jamais* | not at all, the verdict included | hidden |
+
+**One choice per course.** A language course's vocabulary book (`course-<id>`) and its book of letters or signs (`course-<id>-letters`) share one choice: setting it on either page sets it for the whole course. Any other book (the Japanese books, the kanji and kana, an imported book) is a course of its own. A language's shelf has no choice of its own: in a shelf session each card follows its own book's course (the server names it, `sourceBook`), and the shelf's page says where to set it.
+
+The choice is the player's own and is kept on the server with the player (`users.prefs.readings`, by course key: [`PUT /api/users/:id/prefs`](api.md#put-apiusersidprefs)), so it follows the player on every device. The settings page lists every course and book with readings, one line and one list each (*👁️ Affichage*, [user guide](user-guide.md#settings)). 8.9.0 had a choice for every book (`reading`), still the default of a course with none of its own, and per-book choices (`readingBooks`), folded into their course by the server. Before 8.9 the browser kept it (`localStorage`, `calcul-colonnes.vocab`: `romajiAll`, and `romaji` per book id); what a device still holds moves to the player's course the first time the book or shelf opens there, unless the course already has a choice. A reading typed as an answer stays right whatever the choice. In a book of kind *characters* (kana, kanji, a course's letters) the setting concerns the player's words shown under a character once answered (*in your words*: the word, its reading, its meaning); a kana's or a letter's sound stays, since it is the answer. *Toujours* and *Après la réponse* are the same there: those words only come with the answer. A book's API listing gives `readings`, the number of its entries with a reading; the setting is offered when it is above 0.

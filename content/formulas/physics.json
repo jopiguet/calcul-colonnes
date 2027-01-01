@@ -1,0 +1,1929 @@
+{
+ "format": 2,
+ "book": {
+  "id": "physics-formulas",
+  "title": "Physics: constants and equations",
+  "kind": "formulas",
+  "term": "zxx",
+  "meaning": "en",
+  "order": "book",
+  "credit": "Constants: CODATA 2022 (NIST), IAU nominal values"
+ },
+ "lessons": [
+  {
+   "title": "Constants",
+   "subtitle": "Constantes · Constantes",
+   "sections": [
+    {
+     "title": "Universal constants",
+     "subtitle": "Constantes universelles · Constantes universales",
+     "entries": [
+      {
+       "term": "c = 299792458\\ \\mathrm{m\\,s^{-1}}",
+       "meaning": "Speed of light in vacuum",
+       "translations": {
+        "fr": "Vitesse de la lumière dans le vide",
+        "es": "Velocidad de la luz en el vacío"
+       }
+      },
+      {
+       "term": "G = 6.67430\\times10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}",
+       "meaning": "Gravitational constant",
+       "translations": {
+        "fr": "Constante gravitationnelle",
+        "es": "Constante de gravitación universal"
+       }
+      },
+      {
+       "term": "h = 6.62607015\\times10^{-34}\\ \\mathrm{J\\,s}",
+       "meaning": "Planck constant",
+       "translations": {
+        "fr": "Constante de Planck",
+        "es": "Constante de Planck"
+       }
+      },
+      {
+       "term": "\\hbar = 1.054571817\\times10^{-34}\\ \\mathrm{J\\,s}",
+       "meaning": "Reduced Planck constant",
+       "translations": {
+        "fr": "Constante de Planck réduite",
+        "es": "Constante de Planck reducida"
+       }
+      },
+      {
+       "term": "e = 1.602176634\\times10^{-19}\\ \\mathrm{C}",
+       "meaning": "Elementary charge",
+       "translations": {
+        "fr": "Charge élémentaire",
+        "es": "Carga elemental"
+       }
+      },
+      {
+       "term": "k_B = 1.380649\\times10^{-23}\\ \\mathrm{J\\,K^{-1}}",
+       "meaning": "Boltzmann constant",
+       "translations": {
+        "fr": "Constante de Boltzmann",
+        "es": "Constante de Boltzmann"
+       }
+      },
+      {
+       "term": "N_A = 6.02214076\\times10^{23}\\ \\mathrm{mol^{-1}}",
+       "meaning": "Avogadro constant",
+       "translations": {
+        "fr": "Constante d'Avogadro",
+        "es": "Constante de Avogadro"
+       }
+      },
+      {
+       "term": "\\varepsilon_0 = 8.8541878188\\times10^{-12}\\ \\mathrm{F\\,m^{-1}}",
+       "meaning": "Vacuum permittivity",
+       "translations": {
+        "fr": "Permittivité du vide",
+        "es": "Permitividad del vacío"
+       }
+      },
+      {
+       "term": "\\mu_0 = 1.25663706127\\times10^{-6}\\ \\mathrm{N\\,A^{-2}}",
+       "meaning": "Vacuum permeability",
+       "translations": {
+        "fr": "Perméabilité du vide",
+        "es": "Permeabilidad del vacío"
+       }
+      },
+      {
+       "term": "Z_0 = 376.730313412\\ \\mathrm{\\Omega}",
+       "meaning": "Impedance of free space",
+       "translations": {
+        "fr": "Impédance du vide",
+        "es": "Impedancia del vacío"
+       }
+      },
+      {
+       "term": "\\alpha = 7.2973525643\\times10^{-3}",
+       "meaning": "Fine-structure constant",
+       "translations": {
+        "fr": "Constante de structure fine",
+        "es": "Constante de estructura fina"
+       }
+      },
+      {
+       "term": "\\alpha^{-1} = 137.035999177",
+       "meaning": "Inverse fine-structure constant",
+       "translations": {
+        "fr": "Inverse de la constante de structure fine",
+        "es": "Inverso de la constante de estructura fina"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Atoms and particles",
+     "subtitle": "Atomes et particules · Átomos y partículas",
+     "entries": [
+      {
+       "term": "m_e = 9.1093837139\\times10^{-31}\\ \\mathrm{kg}",
+       "meaning": "Electron mass",
+       "translations": {
+        "fr": "Masse de l'électron",
+        "es": "Masa del electrón"
+       }
+      },
+      {
+       "term": "m_p = 1.67262192595\\times10^{-27}\\ \\mathrm{kg}",
+       "meaning": "Proton mass",
+       "translations": {
+        "fr": "Masse du proton",
+        "es": "Masa del protón"
+       }
+      },
+      {
+       "term": "m_n = 1.67492750056\\times10^{-27}\\ \\mathrm{kg}",
+       "meaning": "Neutron mass",
+       "translations": {
+        "fr": "Masse du neutron",
+        "es": "Masa del neutrón"
+       }
+      },
+      {
+       "term": "m_u = 1.66053906892\\times10^{-27}\\ \\mathrm{kg}",
+       "meaning": "Atomic mass constant",
+       "translations": {
+        "fr": "Constante de masse atomique",
+        "es": "Constante de masa atómica"
+       }
+      },
+      {
+       "term": "m_\\mu = 1.883531627\\times10^{-28}\\ \\mathrm{kg}",
+       "meaning": "Muon mass",
+       "translations": {
+        "fr": "Masse du muon",
+        "es": "Masa del muón"
+       }
+      },
+      {
+       "term": "m_\\alpha = 6.6446573450\\times10^{-27}\\ \\mathrm{kg}",
+       "meaning": "Alpha particle mass",
+       "translations": {
+        "fr": "Masse de la particule alpha",
+        "es": "Masa de la partícula alfa"
+       }
+      },
+      {
+       "term": "m_p/m_e = 1836.152673426",
+       "meaning": "Proton-to-electron mass ratio",
+       "translations": {
+        "fr": "Rapport des masses du proton et de l'électron",
+        "es": "Cociente de masas protón-electrón"
+       }
+      },
+      {
+       "term": "e/m_e = 1.75882000838\\times10^{11}\\ \\mathrm{C\\,kg^{-1}}",
+       "meaning": "Electron charge-to-mass ratio",
+       "translations": {
+        "fr": "Rapport charge sur masse de l'électron",
+        "es": "Cociente carga-masa del electrón"
+       }
+      },
+      {
+       "term": "g_e = -2.00231930436092",
+       "meaning": "Electron g-factor",
+       "translations": {
+        "fr": "Facteur g de l'électron",
+        "es": "Factor g del electrón"
+       }
+      },
+      {
+       "term": "R_\\infty = 10973731.568157\\ \\mathrm{m^{-1}}",
+       "meaning": "Rydberg constant",
+       "translations": {
+        "fr": "Constante de Rydberg",
+        "es": "Constante de Rydberg"
+       }
+      },
+      {
+       "term": "R_\\infty hc = 13.605693122990\\ \\mathrm{eV}",
+       "meaning": "Rydberg energy",
+       "translations": {
+        "fr": "Énergie de Rydberg",
+        "es": "Energía de Rydberg"
+       }
+      },
+      {
+       "term": "E_h = 4.3597447222060\\times10^{-18}\\ \\mathrm{J}",
+       "meaning": "Hartree energy",
+       "translations": {
+        "fr": "Énergie de Hartree",
+        "es": "Energía de Hartree"
+       }
+      },
+      {
+       "term": "a_0 = 5.29177210544\\times10^{-11}\\ \\mathrm{m}",
+       "meaning": "Bohr radius",
+       "translations": {
+        "fr": "Rayon de Bohr",
+        "es": "Radio de Bohr"
+       }
+      },
+      {
+       "term": "\\mu_B = 9.2740100657\\times10^{-24}\\ \\mathrm{J\\,T^{-1}}",
+       "meaning": "Bohr magneton",
+       "translations": {
+        "fr": "Magnéton de Bohr",
+        "es": "Magnetón de Bohr"
+       }
+      },
+      {
+       "term": "\\mu_N = 5.0507837393\\times10^{-27}\\ \\mathrm{J\\,T^{-1}}",
+       "meaning": "Nuclear magneton",
+       "translations": {
+        "fr": "Magnéton nucléaire",
+        "es": "Magnetón nuclear"
+       }
+      },
+      {
+       "term": "\\lambda_C = 2.42631023538\\times10^{-12}\\ \\mathrm{m}",
+       "meaning": "Compton wavelength",
+       "translations": {
+        "fr": "Longueur d'onde de Compton",
+        "es": "Longitud de onda de Compton"
+       }
+      },
+      {
+       "term": "r_e = 2.8179403205\\times10^{-15}\\ \\mathrm{m}",
+       "meaning": "Classical electron radius",
+       "translations": {
+        "fr": "Rayon classique de l'électron",
+        "es": "Radio clásico del electrón"
+       }
+      },
+      {
+       "term": "\\sigma_e = 6.6524587051\\times10^{-29}\\ \\mathrm{m^2}",
+       "meaning": "Thomson cross section",
+       "translations": {
+        "fr": "Section efficace de Thomson",
+        "es": "Sección eficaz de Thomson"
+       }
+      },
+      {
+       "term": "1\\,\\mathrm{eV} = 1.602176634\\times10^{-19}\\ \\mathrm{J}",
+       "meaning": "Electronvolt",
+       "translations": {
+        "fr": "Électronvolt",
+        "es": "Electronvoltio"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Heat, chemistry, quanta",
+     "subtitle": "Chaleur, chimie, quanta · Calor, química, cuantos",
+     "entries": [
+      {
+       "term": "R = 8.314462618\\ \\mathrm{J\\,mol^{-1}\\,K^{-1}}",
+       "meaning": "Molar gas constant",
+       "translations": {
+        "fr": "Constante des gaz parfaits",
+        "es": "Constante de los gases ideales"
+       }
+      },
+      {
+       "term": "F = 96485.33212\\ \\mathrm{C\\,mol^{-1}}",
+       "meaning": "Faraday constant",
+       "translations": {
+        "fr": "Constante de Faraday",
+        "es": "Constante de Faraday"
+       }
+      },
+      {
+       "term": "\\sigma = 5.670374419\\times10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}",
+       "meaning": "Stefan–Boltzmann constant",
+       "translations": {
+        "fr": "Constante de Stefan-Boltzmann",
+        "es": "Constante de Stefan-Boltzmann"
+       }
+      },
+      {
+       "term": "b = 2.897771955\\times10^{-3}\\ \\mathrm{m\\,K}",
+       "meaning": "Wien displacement constant",
+       "translations": {
+        "fr": "Constante de Wien",
+        "es": "Constante de Wien"
+       }
+      },
+      {
+       "term": "V_m = 22.41396954\\times10^{-3}\\ \\mathrm{m^3\\,mol^{-1}}",
+       "meaning": "Molar volume of an ideal gas (0 °C, 1 atm)",
+       "translations": {
+        "fr": "Volume molaire d'un gaz parfait (0 °C, 1 atm)",
+        "es": "Volumen molar de un gas ideal (0 °C, 1 atm)"
+       }
+      },
+      {
+       "term": "n_0 = 2.686780111\\times10^{25}\\ \\mathrm{m^{-3}}",
+       "meaning": "Loschmidt constant",
+       "translations": {
+        "fr": "Constante de Loschmidt",
+        "es": "Constante de Loschmidt"
+       }
+      },
+      {
+       "term": "\\Phi_0 = 2.067833848\\times10^{-15}\\ \\mathrm{Wb}",
+       "meaning": "Magnetic flux quantum",
+       "translations": {
+        "fr": "Quantum de flux magnétique",
+        "es": "Cuanto de flujo magnético"
+       }
+      },
+      {
+       "term": "G_0 = 7.748091729\\times10^{-5}\\ \\mathrm{S}",
+       "meaning": "Conductance quantum",
+       "translations": {
+        "fr": "Quantum de conductance",
+        "es": "Cuanto de conductancia"
+       }
+      },
+      {
+       "term": "R_K = 25812.80745\\ \\mathrm{\\Omega}",
+       "meaning": "Von Klitzing constant",
+       "translations": {
+        "fr": "Constante de von Klitzing",
+        "es": "Constante de von Klitzing"
+       }
+      },
+      {
+       "term": "K_J = 4.835978484\\times10^{14}\\ \\mathrm{Hz\\,V^{-1}}",
+       "meaning": "Josephson constant",
+       "translations": {
+        "fr": "Constante de Josephson",
+        "es": "Constante de Josephson"
+       }
+      },
+      {
+       "term": "0\\,^\\circ\\mathrm{C} = 273.15\\ \\mathrm{K}",
+       "meaning": "Ice point in kelvin",
+       "translations": {
+        "fr": "Zéro Celsius en kelvins",
+        "es": "Cero Celsius en kelvin"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Earth and sky",
+     "subtitle": "La Terre et le ciel · La Tierra y el cielo",
+     "entries": [
+      {
+       "term": "g_n = 9.80665\\ \\mathrm{m\\,s^{-2}}",
+       "meaning": "Standard acceleration of gravity",
+       "translations": {
+        "fr": "Accélération normale de la pesanteur",
+        "es": "Aceleración estándar de la gravedad"
+       }
+      },
+      {
+       "term": "1\\,\\mathrm{atm} = 101325\\ \\mathrm{Pa}",
+       "meaning": "Standard atmosphere",
+       "translations": {
+        "fr": "Atmosphère normale",
+        "es": "Atmósfera estándar"
+       }
+      },
+      {
+       "term": "1\\,\\mathrm{au} = 149597870700\\ \\mathrm{m}",
+       "meaning": "Astronomical unit",
+       "translations": {
+        "fr": "Unité astronomique",
+        "es": "Unidad astronómica"
+       }
+      },
+      {
+       "term": "1\\,\\mathrm{ly} = 9.4607304725808\\times10^{15}\\ \\mathrm{m}",
+       "meaning": "Light-year",
+       "translations": {
+        "fr": "Année-lumière",
+        "es": "Año luz"
+       }
+      },
+      {
+       "term": "M_\\odot = 1.9884\\times10^{30}\\ \\mathrm{kg}",
+       "meaning": "Mass of the Sun",
+       "translations": {
+        "fr": "Masse du Soleil",
+        "es": "Masa del Sol"
+       }
+      },
+      {
+       "term": "L_\\odot = 3.828\\times10^{26}\\ \\mathrm{W}",
+       "meaning": "Luminosity of the Sun",
+       "translations": {
+        "fr": "Luminosité du Soleil",
+        "es": "Luminosidad del Sol"
+       }
+      },
+      {
+       "term": "M_\\oplus = 5.9722\\times10^{24}\\ \\mathrm{kg}",
+       "meaning": "Mass of the Earth",
+       "translations": {
+        "fr": "Masse de la Terre",
+        "es": "Masa de la Tierra"
+       }
+      },
+      {
+       "term": "R_\\oplus = 6.3781\\times10^{6}\\ \\mathrm{m}",
+       "meaning": "Equatorial radius of the Earth",
+       "translations": {
+        "fr": "Rayon équatorial de la Terre",
+        "es": "Radio ecuatorial de la Tierra"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Mechanics",
+   "subtitle": "Mécanique · Mecánica",
+   "sections": [
+    {
+     "title": "Motion",
+     "subtitle": "Mouvement · Movimiento",
+     "entries": [
+      {
+       "term": "v = \\frac{\\Delta x}{\\Delta t}",
+       "meaning": "Average velocity",
+       "note": "v,\\ \\Delta x,\\ \\Delta t",
+       "translations": {
+        "fr": "Vitesse moyenne",
+        "es": "Velocidad media"
+       }
+      },
+      {
+       "term": "a = \\frac{\\Delta v}{\\Delta t}",
+       "meaning": "Average acceleration",
+       "note": "a,\\ \\Delta v,\\ \\Delta t",
+       "translations": {
+        "fr": "Accélération moyenne",
+        "es": "Aceleración media"
+       }
+      },
+      {
+       "term": "v = v_0 + a t",
+       "meaning": "Velocity under constant acceleration",
+       "note": "v,\\ v_{0},\\ a,\\ t",
+       "translations": {
+        "fr": "Vitesse sous accélération constante",
+        "es": "Velocidad con aceleración constante"
+       }
+      },
+      {
+       "term": "x = x_0 + v_0 t + \\frac{1}{2} a t^2",
+       "meaning": "Position under constant acceleration",
+       "note": "x,\\ x_{0},\\ v_{0},\\ t,\\ a",
+       "translations": {
+        "fr": "Position sous accélération constante",
+        "es": "Posición con aceleración constante"
+       }
+      },
+      {
+       "term": "v^2 = v_0^2 + 2 a \\Delta x",
+       "meaning": "Torricelli's equation",
+       "note": "v,\\ v_{0},\\ a,\\ \\Delta x",
+       "translations": {
+        "fr": "Équation de Torricelli",
+        "es": "Ecuación de Torricelli"
+       }
+      },
+      {
+       "term": "R = \\frac{v_0^2 \\sin 2\\theta}{g}",
+       "meaning": "Range of a projectile",
+       "note": "R,\\ v_{0},\\ \\theta,\\ g",
+       "translations": {
+        "fr": "Portée d'un projectile",
+        "es": "Alcance de un proyectil"
+       }
+      },
+      {
+       "term": "\\omega = 2\\pi f",
+       "meaning": "Angular frequency",
+       "note": "\\omega,\\ f",
+       "translations": {
+        "fr": "Pulsation",
+        "es": "Frecuencia angular"
+       }
+      },
+      {
+       "term": "v = \\omega r",
+       "meaning": "Speed in circular motion",
+       "note": "v,\\ \\omega,\\ r",
+       "translations": {
+        "fr": "Vitesse d'un mouvement circulaire",
+        "es": "Velocidad en movimiento circular"
+       }
+      },
+      {
+       "term": "a_c = \\frac{v^2}{r}",
+       "meaning": "Centripetal acceleration",
+       "note": "a_{c},\\ v,\\ r",
+       "translations": {
+        "fr": "Accélération centripète",
+        "es": "Aceleración centrípeta"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Forces",
+     "subtitle": "Forces · Fuerzas",
+     "entries": [
+      {
+       "term": "F = m a",
+       "meaning": "Newton's second law",
+       "note": "F,\\ m,\\ a",
+       "translations": {
+        "fr": "Deuxième loi de Newton",
+        "es": "Segunda ley de Newton"
+       }
+      },
+      {
+       "term": "p = m v",
+       "meaning": "Momentum",
+       "note": "p,\\ m,\\ v",
+       "translations": {
+        "fr": "Quantité de mouvement",
+        "es": "Cantidad de movimiento"
+       }
+      },
+      {
+       "term": "F = \\frac{\\Delta p}{\\Delta t}",
+       "meaning": "Force as change of momentum",
+       "note": "F,\\ \\Delta p,\\ \\Delta t",
+       "translations": {
+        "fr": "Force et variation de quantité de mouvement",
+        "es": "Fuerza y variación del momento"
+       }
+      },
+      {
+       "term": "J = F \\Delta t",
+       "meaning": "Impulse",
+       "note": "J,\\ F,\\ \\Delta t",
+       "translations": {
+        "fr": "Impulsion",
+        "es": "Impulso"
+       }
+      },
+      {
+       "term": "W = m g",
+       "meaning": "Weight",
+       "note": "W,\\ m,\\ g",
+       "translations": {
+        "fr": "Poids",
+        "es": "Peso"
+       }
+      },
+      {
+       "term": "F_f = \\mu F_N",
+       "meaning": "Friction force",
+       "note": "F_{f},\\ \\mu,\\ F_{N}",
+       "translations": {
+        "fr": "Force de frottement",
+        "es": "Fuerza de rozamiento"
+       }
+      },
+      {
+       "term": "F = -k x",
+       "meaning": "Hooke's law",
+       "note": "F,\\ k,\\ x",
+       "translations": {
+        "fr": "Loi de Hooke",
+        "es": "Ley de Hooke"
+       }
+      },
+      {
+       "term": "F_c = \\frac{m v^2}{r}",
+       "meaning": "Centripetal force",
+       "note": "F_{c},\\ m,\\ v,\\ r",
+       "translations": {
+        "fr": "Force centripète",
+        "es": "Fuerza centrípeta"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Work and energy",
+     "subtitle": "Travail et énergie · Trabajo y energía",
+     "entries": [
+      {
+       "term": "W = F d \\cos\\theta",
+       "meaning": "Work of a force",
+       "note": "W,\\ F,\\ d,\\ \\theta",
+       "translations": {
+        "fr": "Travail d'une force",
+        "es": "Trabajo de una fuerza"
+       }
+      },
+      {
+       "term": "E_k = \\frac{1}{2} m v^2",
+       "meaning": "Kinetic energy",
+       "note": "E_{k},\\ m,\\ v",
+       "translations": {
+        "fr": "Énergie cinétique",
+        "es": "Energía cinética"
+       }
+      },
+      {
+       "term": "E_p = m g h",
+       "meaning": "Gravitational potential energy near the ground",
+       "note": "E_{p},\\ m,\\ g,\\ h",
+       "translations": {
+        "fr": "Énergie potentielle de pesanteur",
+        "es": "Energía potencial gravitatoria cerca del suelo"
+       }
+      },
+      {
+       "term": "E_p = \\frac{1}{2} k x^2",
+       "meaning": "Elastic potential energy",
+       "note": "E_{p},\\ k,\\ x",
+       "translations": {
+        "fr": "Énergie potentielle élastique",
+        "es": "Energía potencial elástica"
+       }
+      },
+      {
+       "term": "P = \\frac{W}{t}",
+       "meaning": "Power",
+       "note": "P,\\ W,\\ t",
+       "translations": {
+        "fr": "Puissance",
+        "es": "Potencia"
+       }
+      },
+      {
+       "term": "P = F v",
+       "meaning": "Power of a force",
+       "note": "P,\\ F,\\ v",
+       "translations": {
+        "fr": "Puissance d'une force",
+        "es": "Potencia de una fuerza"
+       }
+      },
+      {
+       "term": "\\eta = \\frac{P_{out}}{P_{in}}",
+       "meaning": "Efficiency",
+       "note": "\\eta,\\ P_{out},\\ P_{in}",
+       "translations": {
+        "fr": "Rendement",
+        "es": "Rendimiento"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Rotation",
+     "subtitle": "Rotation · Rotación",
+     "entries": [
+      {
+       "term": "\\tau = r F \\sin\\theta",
+       "meaning": "Torque",
+       "note": "\\tau,\\ r,\\ F,\\ \\theta",
+       "translations": {
+        "fr": "Moment d'une force",
+        "es": "Momento de una fuerza"
+       }
+      },
+      {
+       "term": "\\tau = I \\alpha",
+       "meaning": "Newton's second law for rotation",
+       "note": "\\tau,\\ I,\\ \\alpha",
+       "translations": {
+        "fr": "Deuxième loi de Newton en rotation",
+        "es": "Segunda ley de Newton para la rotación"
+       }
+      },
+      {
+       "term": "L = I \\omega",
+       "meaning": "Angular momentum",
+       "note": "L,\\ I,\\ \\omega",
+       "translations": {
+        "fr": "Moment cinétique",
+        "es": "Momento angular"
+       }
+      },
+      {
+       "term": "E_{rot} = \\frac{1}{2} I \\omega^2",
+       "meaning": "Rotational kinetic energy",
+       "note": "E_{rot},\\ I,\\ \\omega",
+       "translations": {
+        "fr": "Énergie cinétique de rotation",
+        "es": "Energía cinética de rotación"
+       }
+      },
+      {
+       "term": "I = m r^2",
+       "meaning": "Moment of inertia of a point mass",
+       "note": "I,\\ m,\\ r",
+       "translations": {
+        "fr": "Moment d'inertie d'un point matériel",
+        "es": "Momento de inercia de una masa puntual"
+       }
+      },
+      {
+       "term": "I = \\frac{2}{5} m r^2",
+       "meaning": "Moment of inertia of a solid sphere",
+       "note": "I,\\ m,\\ r",
+       "translations": {
+        "fr": "Moment d'inertie d'une boule pleine",
+        "es": "Momento de inercia de una esfera maciza"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Gravitation",
+     "subtitle": "Gravitation · Gravitación",
+     "entries": [
+      {
+       "term": "F = G \\frac{m_1 m_2}{r^2}",
+       "meaning": "Newton's law of universal gravitation",
+       "note": "F,\\ G,\\ m_{1},\\ m_{2},\\ r",
+       "translations": {
+        "fr": "Loi de la gravitation universelle",
+        "es": "Ley de la gravitación universal"
+       }
+      },
+      {
+       "term": "g = \\frac{G M}{r^2}",
+       "meaning": "Gravitational field of a mass",
+       "note": "g,\\ G,\\ M,\\ r",
+       "translations": {
+        "fr": "Champ de gravitation d'une masse",
+        "es": "Campo gravitatorio de una masa"
+       }
+      },
+      {
+       "term": "E_p = -\\frac{G M m}{r}",
+       "meaning": "Gravitational potential energy",
+       "note": "E_{p},\\ G,\\ M,\\ m,\\ r",
+       "translations": {
+        "fr": "Énergie potentielle gravitationnelle",
+        "es": "Energía potencial gravitatoria"
+       }
+      },
+      {
+       "term": "v = \\sqrt{\\frac{G M}{r}}",
+       "meaning": "Speed on a circular orbit",
+       "note": "v,\\ G,\\ M,\\ r",
+       "translations": {
+        "fr": "Vitesse sur une orbite circulaire",
+        "es": "Velocidad en una órbita circular"
+       }
+      },
+      {
+       "term": "v_e = \\sqrt{\\frac{2 G M}{r}}",
+       "meaning": "Escape velocity",
+       "note": "v_{e},\\ G,\\ M,\\ r",
+       "translations": {
+        "fr": "Vitesse de libération",
+        "es": "Velocidad de escape"
+       }
+      },
+      {
+       "term": "T^2 = \\frac{4\\pi^2}{G M} a^3",
+       "meaning": "Kepler's third law",
+       "note": "T,\\ G,\\ M,\\ a",
+       "translations": {
+        "fr": "Troisième loi de Kepler",
+        "es": "Tercera ley de Kepler"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Oscillations",
+     "subtitle": "Oscillations · Oscilaciones",
+     "entries": [
+      {
+       "term": "f = \\frac{1}{T}",
+       "meaning": "Frequency and period",
+       "note": "f,\\ T",
+       "translations": {
+        "fr": "Fréquence et période",
+        "es": "Frecuencia y periodo"
+       }
+      },
+      {
+       "term": "T = 2\\pi\\sqrt{\\frac{m}{k}}",
+       "meaning": "Period of a mass on a spring",
+       "note": "T,\\ m,\\ k",
+       "translations": {
+        "fr": "Période d'un ressort",
+        "es": "Periodo de un muelle"
+       }
+      },
+      {
+       "term": "T = 2\\pi\\sqrt{\\frac{L}{g}}",
+       "meaning": "Period of a simple pendulum",
+       "note": "T,\\ L,\\ g",
+       "translations": {
+        "fr": "Période d'un pendule simple",
+        "es": "Periodo de un péndulo simple"
+       }
+      },
+      {
+       "term": "x = A \\cos(\\omega t + \\varphi)",
+       "meaning": "Simple harmonic motion",
+       "note": "x,\\ A,\\ \\omega,\\ t,\\ \\varphi",
+       "translations": {
+        "fr": "Mouvement harmonique simple",
+        "es": "Movimiento armónico simple"
+       }
+      },
+      {
+       "term": "\\frac{d^2 x}{d t^2} = -\\omega^2 x",
+       "meaning": "Harmonic oscillator equation",
+       "note": "\\frac{d^2x}{dt^2},\\ \\omega,\\ x",
+       "translations": {
+        "fr": "Équation de l'oscillateur harmonique",
+        "es": "Ecuación del oscilador armónico"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Fluids",
+     "subtitle": "Fluides · Fluidos",
+     "entries": [
+      {
+       "term": "\\rho = \\frac{m}{V}",
+       "meaning": "Density",
+       "note": "\\rho,\\ m,\\ V",
+       "translations": {
+        "fr": "Masse volumique",
+        "es": "Densidad"
+       }
+      },
+      {
+       "term": "p = \\frac{F}{A}",
+       "meaning": "Pressure",
+       "note": "p,\\ F,\\ A",
+       "translations": {
+        "fr": "Pression",
+        "es": "Presión"
+       }
+      },
+      {
+       "term": "p = p_0 + \\rho g h",
+       "meaning": "Hydrostatic pressure",
+       "note": "p,\\ p_{0},\\ \\rho,\\ g,\\ h",
+       "translations": {
+        "fr": "Pression hydrostatique",
+        "es": "Presión hidrostática"
+       }
+      },
+      {
+       "term": "F_A = \\rho g V",
+       "meaning": "Archimedes' principle",
+       "note": "F_{A},\\ \\rho,\\ g,\\ V",
+       "translations": {
+        "fr": "Poussée d'Archimède",
+        "es": "Principio de Arquímedes"
+       }
+      },
+      {
+       "term": "A_1 v_1 = A_2 v_2",
+       "meaning": "Continuity equation",
+       "note": "A_{1},\\ v_{1},\\ A_{2},\\ v_{2}",
+       "translations": {
+        "fr": "Équation de continuité",
+        "es": "Ecuación de continuidad"
+       }
+      },
+      {
+       "term": "p + \\frac{1}{2}\\rho v^2 + \\rho g h = C",
+       "meaning": "Bernoulli's equation",
+       "note": "p,\\ \\rho,\\ v,\\ g,\\ h,\\ C",
+       "translations": {
+        "fr": "Équation de Bernoulli",
+        "es": "Ecuación de Bernoulli"
+       }
+      },
+      {
+       "term": "F = 6\\pi\\eta r v",
+       "meaning": "Stokes' law",
+       "note": "F,\\ \\eta,\\ r,\\ v",
+       "translations": {
+        "fr": "Loi de Stokes",
+        "es": "Ley de Stokes"
+       }
+      },
+      {
+       "term": "Q = \\frac{\\pi r^4 \\Delta p}{8 \\eta L}",
+       "meaning": "Poiseuille's law",
+       "note": "Q,\\ r,\\ \\Delta p,\\ \\eta,\\ L",
+       "translations": {
+        "fr": "Loi de Poiseuille",
+        "es": "Ley de Poiseuille"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Heat and waves",
+   "subtitle": "Chaleur et ondes · Calor y ondas",
+   "sections": [
+    {
+     "title": "Thermodynamics",
+     "subtitle": "Thermodynamique · Termodinámica",
+     "entries": [
+      {
+       "term": "p V = n R T",
+       "meaning": "Ideal gas law",
+       "note": "p,\\ V,\\ n,\\ R,\\ T",
+       "translations": {
+        "fr": "Loi des gaz parfaits",
+        "es": "Ley de los gases ideales"
+       }
+      },
+      {
+       "term": "p V = N k_B T",
+       "meaning": "Ideal gas law with molecules",
+       "note": "p,\\ V,\\ N,\\ k_{B},\\ T",
+       "translations": {
+        "fr": "Loi des gaz parfaits en molécules",
+        "es": "Ley de los gases ideales con moléculas"
+       }
+      },
+      {
+       "term": "Q = m c \\Delta T",
+       "meaning": "Heat and temperature change",
+       "note": "Q,\\ m,\\ c,\\ \\Delta T",
+       "translations": {
+        "fr": "Chaleur et variation de température",
+        "es": "Calor y variación de temperatura"
+       }
+      },
+      {
+       "term": "Q = m L",
+       "meaning": "Latent heat",
+       "note": "Q,\\ m,\\ L",
+       "translations": {
+        "fr": "Chaleur latente",
+        "es": "Calor latente"
+       }
+      },
+      {
+       "term": "\\Delta U = Q - W",
+       "meaning": "First law of thermodynamics",
+       "note": "\\Delta U,\\ Q,\\ W",
+       "translations": {
+        "fr": "Premier principe de la thermodynamique",
+        "es": "Primer principio de la termodinámica"
+       }
+      },
+      {
+       "term": "\\Delta S = \\frac{Q}{T}",
+       "meaning": "Entropy change at constant temperature",
+       "note": "\\Delta S,\\ Q,\\ T",
+       "translations": {
+        "fr": "Variation d'entropie à température constante",
+        "es": "Variación de entropía a temperatura constante"
+       }
+      },
+      {
+       "term": "S = k_B \\ln \\Omega",
+       "meaning": "Boltzmann's entropy formula",
+       "note": "S,\\ k_{B},\\ \\Omega",
+       "translations": {
+        "fr": "Formule de Boltzmann",
+        "es": "Fórmula de Boltzmann"
+       }
+      },
+      {
+       "term": "\\eta = 1 - \\frac{T_C}{T_H}",
+       "meaning": "Carnot efficiency",
+       "note": "\\eta,\\ T_{C},\\ T_{H}",
+       "translations": {
+        "fr": "Rendement de Carnot",
+        "es": "Rendimiento de Carnot"
+       }
+      },
+      {
+       "term": "p_1 V_1^\\gamma = p_2 V_2^\\gamma",
+       "meaning": "Adiabatic process",
+       "note": "p_{1},\\ V_{1},\\ \\gamma,\\ p_{2},\\ V_{2}",
+       "translations": {
+        "fr": "Transformation adiabatique",
+        "es": "Proceso adiabático"
+       }
+      },
+      {
+       "term": "E_k = \\frac{3}{2} k_B T",
+       "meaning": "Mean kinetic energy of a gas molecule",
+       "note": "E_{k},\\ k_{B},\\ T",
+       "translations": {
+        "fr": "Énergie cinétique moyenne d'une molécule",
+        "es": "Energía cinética media de una molécula"
+       }
+      },
+      {
+       "term": "v_{rms} = \\sqrt{\\frac{3 k_B T}{m}}",
+       "meaning": "Root-mean-square speed of a gas",
+       "note": "v_{rms},\\ k_{B},\\ T,\\ m",
+       "translations": {
+        "fr": "Vitesse quadratique moyenne",
+        "es": "Velocidad cuadrática media"
+       }
+      },
+      {
+       "term": "\\Delta L = \\alpha L_0 \\Delta T",
+       "meaning": "Linear thermal expansion",
+       "note": "\\Delta L,\\ \\alpha,\\ L_{0},\\ \\Delta T",
+       "translations": {
+        "fr": "Dilatation thermique linéaire",
+        "es": "Dilatación térmica lineal"
+       }
+      },
+      {
+       "term": "P = \\frac{k A \\Delta T}{d}",
+       "meaning": "Heat conduction",
+       "note": "P,\\ k,\\ A,\\ \\Delta T,\\ d",
+       "translations": {
+        "fr": "Conduction thermique",
+        "es": "Conducción del calor"
+       }
+      },
+      {
+       "term": "P = \\sigma A T^4",
+       "meaning": "Stefan–Boltzmann law",
+       "note": "P,\\ \\sigma,\\ A,\\ T",
+       "translations": {
+        "fr": "Loi de Stefan-Boltzmann",
+        "es": "Ley de Stefan-Boltzmann"
+       }
+      },
+      {
+       "term": "\\lambda_{max} T = b",
+       "meaning": "Wien's displacement law",
+       "note": "\\lambda_{max},\\ T,\\ b",
+       "translations": {
+        "fr": "Loi de Wien",
+        "es": "Ley de Wien"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Waves and sound",
+     "subtitle": "Ondes et son · Ondas y sonido",
+     "entries": [
+      {
+       "term": "v = f \\lambda",
+       "meaning": "Wave speed",
+       "note": "v,\\ f,\\ \\lambda",
+       "translations": {
+        "fr": "Célérité d'une onde",
+        "es": "Velocidad de una onda"
+       }
+      },
+      {
+       "term": "k = \\frac{2\\pi}{\\lambda}",
+       "meaning": "Wavenumber",
+       "note": "k,\\ \\lambda",
+       "translations": {
+        "fr": "Nombre d'onde",
+        "es": "Número de onda"
+       }
+      },
+      {
+       "term": "v = \\sqrt{\\frac{T}{\\mu}}",
+       "meaning": "Wave speed on a string",
+       "note": "v,\\ T,\\ \\mu",
+       "translations": {
+        "fr": "Célérité sur une corde",
+        "es": "Velocidad en una cuerda"
+       }
+      },
+      {
+       "term": "f_o = f_s \\frac{v + v_o}{v - v_s}",
+       "meaning": "Doppler effect",
+       "note": "f_{o},\\ f_{s},\\ v,\\ v_{o},\\ v_{s}",
+       "translations": {
+        "fr": "Effet Doppler",
+        "es": "Efecto Doppler"
+       }
+      },
+      {
+       "term": "I = \\frac{P}{4\\pi r^2}",
+       "meaning": "Intensity of a spherical wave",
+       "note": "I,\\ P,\\ r",
+       "translations": {
+        "fr": "Intensité d'une onde sphérique",
+        "es": "Intensidad de una onda esférica"
+       }
+      },
+      {
+       "term": "L = 10 \\log\\frac{I}{I_0}",
+       "meaning": "Sound intensity level",
+       "note": "L,\\ I,\\ I_{0}",
+       "translations": {
+        "fr": "Niveau d'intensité sonore",
+        "es": "Nivel de intensidad sonora"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Optics",
+     "subtitle": "Optique · Óptica",
+     "entries": [
+      {
+       "term": "n = \\frac{c}{v}",
+       "meaning": "Refractive index",
+       "note": "n,\\ c,\\ v",
+       "translations": {
+        "fr": "Indice de réfraction",
+        "es": "Índice de refracción"
+       }
+      },
+      {
+       "term": "n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2",
+       "meaning": "Snell's law",
+       "note": "n_{1},\\ \\theta_{1},\\ n_{2},\\ \\theta_{2}",
+       "translations": {
+        "fr": "Loi de Snell-Descartes",
+        "es": "Ley de Snell"
+       }
+      },
+      {
+       "term": "\\sin\\theta_c = \\frac{n_2}{n_1}",
+       "meaning": "Critical angle",
+       "note": "\\theta_{c},\\ n_{2},\\ n_{1}",
+       "translations": {
+        "fr": "Angle critique",
+        "es": "Ángulo crítico"
+       }
+      },
+      {
+       "term": "\\tan\\theta_B = \\frac{n_2}{n_1}",
+       "meaning": "Brewster's angle",
+       "note": "\\theta_{B},\\ n_{2},\\ n_{1}",
+       "translations": {
+        "fr": "Angle de Brewster",
+        "es": "Ángulo de Brewster"
+       }
+      },
+      {
+       "term": "\\frac{1}{f} = \\frac{1}{d_o} + \\frac{1}{d_i}",
+       "meaning": "Thin lens equation",
+       "note": "f,\\ d_{o},\\ d_{i}",
+       "translations": {
+        "fr": "Relation de conjugaison",
+        "es": "Ecuación de las lentes delgadas"
+       }
+      },
+      {
+       "term": "m = -\\frac{d_i}{d_o}",
+       "meaning": "Magnification",
+       "note": "m,\\ d_{i},\\ d_{o}",
+       "translations": {
+        "fr": "Grandissement",
+        "es": "Aumento lateral"
+       }
+      },
+      {
+       "term": "D = \\frac{1}{f}",
+       "meaning": "Optical power",
+       "note": "D,\\ f",
+       "translations": {
+        "fr": "Vergence",
+        "es": "Potencia óptica"
+       }
+      },
+      {
+       "term": "I = I_0 \\cos^2\\theta",
+       "meaning": "Malus's law",
+       "note": "I,\\ I_{0},\\ \\theta",
+       "translations": {
+        "fr": "Loi de Malus",
+        "es": "Ley de Malus"
+       }
+      },
+      {
+       "term": "d \\sin\\theta = m \\lambda",
+       "meaning": "Diffraction grating",
+       "note": "d,\\ \\theta,\\ m,\\ \\lambda",
+       "translations": {
+        "fr": "Réseau de diffraction",
+        "es": "Red de difracción"
+       }
+      },
+      {
+       "term": "\\Delta y = \\frac{\\lambda L}{d}",
+       "meaning": "Double-slit fringe spacing",
+       "note": "\\Delta y,\\ \\lambda,\\ L,\\ d",
+       "translations": {
+        "fr": "Interfrange des fentes d'Young",
+        "es": "Interfranja de la doble rendija"
+       }
+      },
+      {
+       "term": "\\sin\\theta = 1.22 \\frac{\\lambda}{D}",
+       "meaning": "Rayleigh criterion",
+       "note": "\\theta,\\ \\lambda,\\ D",
+       "translations": {
+        "fr": "Critère de Rayleigh",
+        "es": "Criterio de Rayleigh"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Electricity and magnetism",
+   "subtitle": "Électricité et magnétisme · Electricidad y magnetismo",
+   "sections": [
+    {
+     "title": "Electrostatics",
+     "subtitle": "Électrostatique · Electrostática",
+     "entries": [
+      {
+       "term": "F = \\frac{1}{4\\pi\\varepsilon_0} \\frac{q_1 q_2}{r^2}",
+       "meaning": "Coulomb's law",
+       "note": "F,\\ \\varepsilon_{0},\\ q_{1},\\ q_{2},\\ r",
+       "translations": {
+        "fr": "Loi de Coulomb",
+        "es": "Ley de Coulomb"
+       }
+      },
+      {
+       "term": "E = \\frac{F}{q}",
+       "meaning": "Electric field",
+       "note": "E,\\ F,\\ q",
+       "translations": {
+        "fr": "Champ électrique",
+        "es": "Campo eléctrico"
+       }
+      },
+      {
+       "term": "E = \\frac{q}{4\\pi\\varepsilon_0 r^2}",
+       "meaning": "Field of a point charge",
+       "note": "E,\\ q,\\ \\varepsilon_{0},\\ r",
+       "translations": {
+        "fr": "Champ d'une charge ponctuelle",
+        "es": "Campo de una carga puntual"
+       }
+      },
+      {
+       "term": "V = \\frac{q}{4\\pi\\varepsilon_0 r}",
+       "meaning": "Potential of a point charge",
+       "note": "V,\\ q,\\ \\varepsilon_{0},\\ r",
+       "translations": {
+        "fr": "Potentiel d'une charge ponctuelle",
+        "es": "Potencial de una carga puntual"
+       }
+      },
+      {
+       "term": "E = \\frac{V}{d}",
+       "meaning": "Uniform field between plates",
+       "note": "E,\\ V,\\ d",
+       "translations": {
+        "fr": "Champ uniforme entre deux plaques",
+        "es": "Campo uniforme entre placas"
+       }
+      },
+      {
+       "term": "C = \\frac{Q}{V}",
+       "meaning": "Capacitance",
+       "note": "C,\\ Q,\\ V",
+       "translations": {
+        "fr": "Capacité",
+        "es": "Capacidad"
+       }
+      },
+      {
+       "term": "C = \\frac{\\varepsilon_0 \\varepsilon_r A}{d}",
+       "meaning": "Parallel-plate capacitor",
+       "note": "C,\\ \\varepsilon_{0},\\ \\varepsilon_{r},\\ A,\\ d",
+       "translations": {
+        "fr": "Condensateur plan",
+        "es": "Condensador de placas paralelas"
+       }
+      },
+      {
+       "term": "E = \\frac{1}{2} C V^2",
+       "meaning": "Energy stored in a capacitor",
+       "note": "E,\\ C,\\ V",
+       "translations": {
+        "fr": "Énergie d'un condensateur",
+        "es": "Energía de un condensador"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Circuits",
+     "subtitle": "Circuits · Circuitos",
+     "entries": [
+      {
+       "term": "I = \\frac{\\Delta Q}{\\Delta t}",
+       "meaning": "Electric current",
+       "note": "I,\\ \\Delta Q,\\ \\Delta t",
+       "translations": {
+        "fr": "Intensité du courant",
+        "es": "Intensidad de corriente"
+       }
+      },
+      {
+       "term": "V = R I",
+       "meaning": "Ohm's law",
+       "note": "V,\\ R,\\ I",
+       "translations": {
+        "fr": "Loi d'Ohm",
+        "es": "Ley de Ohm"
+       }
+      },
+      {
+       "term": "R = \\frac{\\rho L}{A}",
+       "meaning": "Resistance of a wire",
+       "note": "R,\\ \\rho,\\ L,\\ A",
+       "translations": {
+        "fr": "Résistance d'un fil",
+        "es": "Resistencia de un hilo"
+       }
+      },
+      {
+       "term": "P = V I",
+       "meaning": "Electric power",
+       "note": "P,\\ V,\\ I",
+       "translations": {
+        "fr": "Puissance électrique",
+        "es": "Potencia eléctrica"
+       }
+      },
+      {
+       "term": "P = R I^2",
+       "meaning": "Joule heating",
+       "note": "P,\\ R,\\ I",
+       "translations": {
+        "fr": "Effet Joule",
+        "es": "Efecto Joule"
+       }
+      },
+      {
+       "term": "R = R_1 + R_2",
+       "meaning": "Resistors in series",
+       "note": "R,\\ R_{1},\\ R_{2}",
+       "translations": {
+        "fr": "Résistances en série",
+        "es": "Resistencias en serie"
+       }
+      },
+      {
+       "term": "\\frac{1}{R} = \\frac{1}{R_1} + \\frac{1}{R_2}",
+       "meaning": "Resistors in parallel",
+       "note": "R,\\ R_{1},\\ R_{2}",
+       "translations": {
+        "fr": "Résistances en parallèle",
+        "es": "Resistencias en paralelo"
+       }
+      },
+      {
+       "term": "\\tau = R C",
+       "meaning": "Time constant of an RC circuit",
+       "note": "\\tau,\\ R,\\ C",
+       "translations": {
+        "fr": "Constante de temps d'un circuit RC",
+        "es": "Constante de tiempo de un circuito RC"
+       }
+      },
+      {
+       "term": "V = V_0 \\exp\\left(-\\frac{t}{R C}\\right)",
+       "meaning": "Discharge of a capacitor",
+       "note": "V,\\ V_{0},\\ t,\\ R,\\ C",
+       "translations": {
+        "fr": "Décharge d'un condensateur",
+        "es": "Descarga de un condensador"
+       }
+      },
+      {
+       "term": "X_C = \\frac{1}{2\\pi f C}",
+       "meaning": "Capacitive reactance",
+       "note": "X_{C},\\ f,\\ C",
+       "translations": {
+        "fr": "Réactance capacitive",
+        "es": "Reactancia capacitiva"
+       }
+      },
+      {
+       "term": "X_L = 2\\pi f L",
+       "meaning": "Inductive reactance",
+       "note": "X_{L},\\ f,\\ L",
+       "translations": {
+        "fr": "Réactance inductive",
+        "es": "Reactancia inductiva"
+       }
+      },
+      {
+       "term": "f = \\frac{1}{2\\pi\\sqrt{L C}}",
+       "meaning": "Resonant frequency of an LC circuit",
+       "note": "f,\\ L,\\ C",
+       "translations": {
+        "fr": "Fréquence propre d'un circuit LC",
+        "es": "Frecuencia de resonancia de un circuito LC"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Magnetism",
+     "subtitle": "Magnétisme · Magnetismo",
+     "entries": [
+      {
+       "term": "F = q v B \\sin\\theta",
+       "meaning": "Magnetic force on a moving charge",
+       "note": "F,\\ q,\\ v,\\ B,\\ \\theta",
+       "translations": {
+        "fr": "Force magnétique sur une charge",
+        "es": "Fuerza magnética sobre una carga"
+       }
+      },
+      {
+       "term": "F = B I L \\sin\\theta",
+       "meaning": "Force on a current-carrying wire",
+       "note": "F,\\ B,\\ I,\\ L,\\ \\theta",
+       "translations": {
+        "fr": "Force de Laplace",
+        "es": "Fuerza sobre un conductor"
+       }
+      },
+      {
+       "term": "r = \\frac{m v}{q B}",
+       "meaning": "Radius of a charged particle's orbit",
+       "note": "r,\\ m,\\ v,\\ q,\\ B",
+       "translations": {
+        "fr": "Rayon de la trajectoire d'une particule chargée",
+        "es": "Radio de la órbita de una partícula cargada"
+       }
+      },
+      {
+       "term": "B = \\frac{\\mu_0 I}{2\\pi r}",
+       "meaning": "Field of a long straight wire",
+       "note": "B,\\ \\mu_{0},\\ I,\\ r",
+       "translations": {
+        "fr": "Champ d'un fil rectiligne",
+        "es": "Campo de un hilo recto"
+       }
+      },
+      {
+       "term": "B = \\mu_0 n I",
+       "meaning": "Field inside a solenoid",
+       "note": "B,\\ \\mu_{0},\\ n,\\ I",
+       "translations": {
+        "fr": "Champ dans un solénoïde",
+        "es": "Campo en un solenoide"
+       }
+      },
+      {
+       "term": "\\Phi = B A \\cos\\theta",
+       "meaning": "Magnetic flux",
+       "note": "\\Phi,\\ B,\\ A,\\ \\theta",
+       "translations": {
+        "fr": "Flux magnétique",
+        "es": "Flujo magnético"
+       }
+      },
+      {
+       "term": "\\varepsilon = -N \\frac{\\Delta\\Phi}{\\Delta t}",
+       "meaning": "Faraday's law of induction",
+       "note": "\\varepsilon,\\ N,\\ \\Delta \\Phi,\\ \\Delta t",
+       "translations": {
+        "fr": "Loi de Faraday",
+        "es": "Ley de Faraday"
+       }
+      },
+      {
+       "term": "\\frac{V_s}{V_p} = \\frac{N_s}{N_p}",
+       "meaning": "Ideal transformer",
+       "note": "V_{s},\\ V_{p},\\ N_{s},\\ N_{p}",
+       "translations": {
+        "fr": "Transformateur idéal",
+        "es": "Transformador ideal"
+       }
+      },
+      {
+       "term": "E = \\frac{1}{2} L I^2",
+       "meaning": "Energy stored in an inductor",
+       "note": "E,\\ L,\\ I",
+       "translations": {
+        "fr": "Énergie d'une bobine",
+        "es": "Energía de una bobina"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Maxwell's equations",
+     "subtitle": "Équations de Maxwell · Ecuaciones de Maxwell",
+     "entries": [
+      {
+       "term": "\\nabla \\cdot E = \\frac{\\rho}{\\varepsilon_0}",
+       "meaning": "Gauss's law",
+       "note": "\\nabla\\cdot E,\\ \\rho,\\ \\varepsilon_{0}",
+       "translations": {
+        "fr": "Théorème de Gauss",
+        "es": "Ley de Gauss"
+       }
+      },
+      {
+       "term": "\\nabla \\cdot B = 0",
+       "meaning": "Gauss's law for magnetism",
+       "note": "\\nabla\\cdot B",
+       "translations": {
+        "fr": "Conservation du flux magnétique",
+        "es": "Ley de Gauss para el magnetismo"
+       }
+      },
+      {
+       "term": "\\nabla \\times E = -\\frac{\\partial B}{\\partial t}",
+       "meaning": "Maxwell–Faraday equation",
+       "note": "\\nabla\\times E,\\ \\frac{\\partial B}{\\partial t}",
+       "translations": {
+        "fr": "Équation de Maxwell-Faraday",
+        "es": "Ecuación de Maxwell-Faraday"
+       }
+      },
+      {
+       "term": "\\nabla \\times B = \\mu_0 J + \\mu_0 \\varepsilon_0 \\frac{\\partial E}{\\partial t}",
+       "meaning": "Ampère–Maxwell law",
+       "note": "\\nabla\\times B,\\ \\mu_{0},\\ J,\\ \\varepsilon_{0},\\ \\frac{\\partial E}{\\partial t}",
+       "translations": {
+        "fr": "Équation de Maxwell-Ampère",
+        "es": "Ley de Ampère-Maxwell"
+       }
+      },
+      {
+       "term": "c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}}",
+       "meaning": "Speed of light from the vacuum constants",
+       "note": "c,\\ \\mu_{0},\\ \\varepsilon_{0}",
+       "translations": {
+        "fr": "Vitesse de la lumière et constantes du vide",
+        "es": "Velocidad de la luz y constantes del vacío"
+       }
+      },
+      {
+       "term": "u = \\frac{1}{2}\\varepsilon_0 E^2 + \\frac{1}{2\\mu_0} B^2",
+       "meaning": "Energy density of the electromagnetic field",
+       "note": "u,\\ \\varepsilon_{0},\\ E,\\ \\mu_{0},\\ B",
+       "translations": {
+        "fr": "Densité d'énergie électromagnétique",
+        "es": "Densidad de energía electromagnética"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Modern physics",
+   "subtitle": "Physique moderne · Física moderna",
+   "sections": [
+    {
+     "title": "Relativity",
+     "subtitle": "Relativité · Relatividad",
+     "entries": [
+      {
+       "term": "E = m c^2",
+       "meaning": "Mass–energy equivalence",
+       "note": "E,\\ m,\\ c",
+       "translations": {
+        "fr": "Équivalence masse-énergie",
+        "es": "Equivalencia masa-energía"
+       }
+      },
+      {
+       "term": "\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}",
+       "meaning": "Lorentz factor",
+       "note": "\\gamma,\\ v,\\ c",
+       "translations": {
+        "fr": "Facteur de Lorentz",
+        "es": "Factor de Lorentz"
+       }
+      },
+      {
+       "term": "\\Delta t = \\gamma \\Delta t_0",
+       "meaning": "Time dilation",
+       "note": "\\Delta t,\\ \\gamma,\\ \\Delta t_{0}",
+       "translations": {
+        "fr": "Dilatation du temps",
+        "es": "Dilatación del tiempo"
+       }
+      },
+      {
+       "term": "L = \\frac{L_0}{\\gamma}",
+       "meaning": "Length contraction",
+       "note": "L,\\ L_{0},\\ \\gamma",
+       "translations": {
+        "fr": "Contraction des longueurs",
+        "es": "Contracción de la longitud"
+       }
+      },
+      {
+       "term": "p = \\gamma m v",
+       "meaning": "Relativistic momentum",
+       "note": "p,\\ \\gamma,\\ m,\\ v",
+       "translations": {
+        "fr": "Quantité de mouvement relativiste",
+        "es": "Momento relativista"
+       }
+      },
+      {
+       "term": "E^2 = (p c)^2 + (m c^2)^2",
+       "meaning": "Energy–momentum relation",
+       "note": "E,\\ p,\\ c,\\ m",
+       "translations": {
+        "fr": "Relation énergie-impulsion",
+        "es": "Relación energía-momento"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Quanta",
+     "subtitle": "Quanta · Cuantos",
+     "entries": [
+      {
+       "term": "E = h f",
+       "meaning": "Planck–Einstein relation",
+       "note": "E,\\ h,\\ f",
+       "translations": {
+        "fr": "Relation de Planck-Einstein",
+        "es": "Relación de Planck-Einstein"
+       }
+      },
+      {
+       "term": "E = \\hbar \\omega",
+       "meaning": "Photon energy and angular frequency",
+       "note": "E,\\ \\hbar,\\ \\omega",
+       "translations": {
+        "fr": "Énergie d'un photon et pulsation",
+        "es": "Energía de un fotón y frecuencia angular"
+       }
+      },
+      {
+       "term": "E = \\frac{h c}{\\lambda}",
+       "meaning": "Photon energy and wavelength",
+       "note": "E,\\ h,\\ c,\\ \\lambda",
+       "translations": {
+        "fr": "Énergie d'un photon et longueur d'onde",
+        "es": "Energía de un fotón y longitud de onda"
+       }
+      },
+      {
+       "term": "\\lambda = \\frac{h}{p}",
+       "meaning": "De Broglie wavelength",
+       "note": "\\lambda,\\ h,\\ p",
+       "translations": {
+        "fr": "Longueur d'onde de de Broglie",
+        "es": "Longitud de onda de De Broglie"
+       }
+      },
+      {
+       "term": "E_k = h f - \\phi",
+       "meaning": "Photoelectric effect",
+       "note": "E_{k},\\ h,\\ f,\\ \\varphi",
+       "translations": {
+        "fr": "Effet photoélectrique",
+        "es": "Efecto fotoeléctrico"
+       }
+      },
+      {
+       "term": "\\Delta\\lambda = \\frac{h}{m_e c} (1 - \\cos\\theta)",
+       "meaning": "Compton scattering",
+       "note": "\\Delta \\lambda,\\ h,\\ m_{e},\\ c,\\ \\theta",
+       "translations": {
+        "fr": "Diffusion Compton",
+        "es": "Dispersión Compton"
+       }
+      },
+      {
+       "term": "\\frac{1}{\\lambda} = R_\\infty \\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)",
+       "meaning": "Rydberg formula",
+       "note": "\\lambda,\\ R_{\\infty},\\ n_{1},\\ n_{2}",
+       "translations": {
+        "fr": "Formule de Rydberg",
+        "es": "Fórmula de Rydberg"
+       }
+      },
+      {
+       "term": "E_n = \\frac{n^2 h^2}{8 m L^2}",
+       "meaning": "Particle in a box",
+       "note": "E_{n},\\ n,\\ h,\\ m,\\ L",
+       "translations": {
+        "fr": "Particule dans une boîte",
+        "es": "Partícula en una caja"
+       }
+      },
+      {
+       "term": "i \\hbar \\frac{\\partial \\psi}{\\partial t} = H \\psi",
+       "meaning": "Schrödinger equation",
+       "note": "i,\\ \\hbar,\\ \\frac{\\partial \\psi}{\\partial t},\\ H,\\ \\psi",
+       "translations": {
+        "fr": "Équation de Schrödinger",
+        "es": "Ecuación de Schrödinger"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Nuclei",
+     "subtitle": "Noyaux · Núcleos",
+     "entries": [
+      {
+       "term": "N = N_0 \\exp(-\\lambda t)",
+       "meaning": "Radioactive decay law",
+       "note": "N,\\ N_{0},\\ \\lambda,\\ t",
+       "translations": {
+        "fr": "Loi de décroissance radioactive",
+        "es": "Ley de desintegración radiactiva"
+       }
+      },
+      {
+       "term": "t_{1/2} = \\frac{\\ln 2}{\\lambda}",
+       "meaning": "Half-life",
+       "note": "t_{1/2},\\ \\lambda",
+       "translations": {
+        "fr": "Demi-vie",
+        "es": "Periodo de semidesintegración"
+       }
+      },
+      {
+       "term": "A = \\lambda N",
+       "meaning": "Activity",
+       "note": "A,\\ \\lambda,\\ N",
+       "translations": {
+        "fr": "Activité",
+        "es": "Actividad"
+       }
+      },
+      {
+       "term": "E = \\Delta m c^2",
+       "meaning": "Binding energy from the mass defect",
+       "note": "E,\\ \\Delta m,\\ c",
+       "translations": {
+        "fr": "Énergie de liaison et défaut de masse",
+        "es": "Energía de enlace y defecto de masa"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Geometry",
+   "subtitle": "Géométrie · Geometría",
+   "sections": [
+    {
+     "title": "Shapes",
+     "subtitle": "Figures · Figuras",
+     "entries": [
+      {
+       "term": "A = \\pi r^2",
+       "meaning": "Area of a disc",
+       "note": "A,\\ r",
+       "translations": {
+        "fr": "Aire d'un disque",
+        "es": "Área de un círculo"
+       }
+      },
+      {
+       "term": "C = 2\\pi r",
+       "meaning": "Circumference of a circle",
+       "note": "C,\\ r",
+       "translations": {
+        "fr": "Périmètre d'un cercle",
+        "es": "Longitud de una circunferencia"
+       }
+      },
+      {
+       "term": "A = \\frac{1}{2} b h",
+       "meaning": "Area of a triangle",
+       "note": "A,\\ b,\\ h",
+       "translations": {
+        "fr": "Aire d'un triangle",
+        "es": "Área de un triángulo"
+       }
+      },
+      {
+       "term": "A = \\pi a b",
+       "meaning": "Area of an ellipse",
+       "note": "A,\\ a,\\ b",
+       "translations": {
+        "fr": "Aire d'une ellipse",
+        "es": "Área de una elipse"
+       }
+      },
+      {
+       "term": "V = \\frac{4}{3}\\pi r^3",
+       "meaning": "Volume of a sphere",
+       "note": "V,\\ r",
+       "translations": {
+        "fr": "Volume d'une boule",
+        "es": "Volumen de una esfera"
+       }
+      },
+      {
+       "term": "A = 4\\pi r^2",
+       "meaning": "Surface area of a sphere",
+       "note": "A,\\ r",
+       "translations": {
+        "fr": "Aire d'une sphère",
+        "es": "Área de una esfera"
+       }
+      },
+      {
+       "term": "V = \\pi r^2 h",
+       "meaning": "Volume of a cylinder",
+       "note": "V,\\ r,\\ h",
+       "translations": {
+        "fr": "Volume d'un cylindre",
+        "es": "Volumen de un cilindro"
+       }
+      },
+      {
+       "term": "V = \\frac{1}{3}\\pi r^2 h",
+       "meaning": "Volume of a cone",
+       "note": "V,\\ r,\\ h",
+       "translations": {
+        "fr": "Volume d'un cône",
+        "es": "Volumen de un cono"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Triangles, lines, sums",
+     "subtitle": "Triangles, droites, sommes · Triángulos, rectas, sumas",
+     "entries": [
+      {
+       "term": "c^2 = a^2 + b^2",
+       "meaning": "Pythagorean theorem",
+       "note": "c,\\ a,\\ b",
+       "translations": {
+        "fr": "Théorème de Pythagore",
+        "es": "Teorema de Pitágoras"
+       }
+      },
+      {
+       "term": "c^2 = a^2 + b^2 - 2 a b \\cos\\gamma",
+       "meaning": "Law of cosines",
+       "note": "c,\\ a,\\ b,\\ \\gamma",
+       "translations": {
+        "fr": "Loi des cosinus",
+        "es": "Teorema del coseno"
+       }
+      },
+      {
+       "term": "d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}",
+       "meaning": "Distance between two points",
+       "note": "d,\\ x_{2},\\ x_{1},\\ y_{2},\\ y_{1}",
+       "translations": {
+        "fr": "Distance entre deux points",
+        "es": "Distancia entre dos puntos"
+       }
+      },
+      {
+       "term": "m = \\frac{y_2 - y_1}{x_2 - x_1}",
+       "meaning": "Slope of a line",
+       "note": "m,\\ y_{2},\\ y_{1},\\ x_{2},\\ x_{1}",
+       "translations": {
+        "fr": "Pente d'une droite",
+        "es": "Pendiente de una recta"
+       }
+      },
+      {
+       "term": "S_n = \\frac{n (a_1 + a_n)}{2}",
+       "meaning": "Sum of an arithmetic sequence",
+       "note": "S_{n},\\ n,\\ a_{1},\\ a_{n}",
+       "translations": {
+        "fr": "Somme d'une suite arithmétique",
+        "es": "Suma de una progresión aritmética"
+       }
+      },
+      {
+       "term": "S_n = a_1 \\frac{1 - r^n}{1 - r}",
+       "meaning": "Sum of a geometric sequence",
+       "note": "S_{n},\\ a_{1},\\ r,\\ n",
+       "translations": {
+        "fr": "Somme d'une suite géométrique",
+        "es": "Suma de una progresión geométrica"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -5,6 +5,8 @@
  * checks every entry: its own text is accepted in both directions, and no
  * entry is unaskable.
  */
+import { AREAS, OWNER_RULES, type AccessRules } from "../shared/access.ts";
+import { missingLetters } from "../shared/vocab/letters.ts";
 import { readFileSync } from "node:fs";
 import { acceptedForms, answerLangOf, grade, writable, type AnswerLang, type Verdict } from "../shared/vocab/grade.ts";
 import { askMode, entryStatus, nextState, DAY, MINUTE, TOP_BOX } from "../shared/vocab/schedule.ts";
@@ -13,6 +15,9 @@ import { computeStats } from "../shared/vocab/stats.ts";
 import { buildSession, canWrite, distractors, localise, progressKey, type ProgressMap, type SessionEntry } from "../shared/vocab/session.ts";
 import { kanaToRomaji } from "../shared/vocab/kana.ts";
 import { kanaLessons, kanaSound, kunReading, meaningOf, pickExamples, readingsOf } from "./characters-build.ts";
+
+/** Another account, of a type that opens every area and no item. */
+const FRIEND: AccessRules = { owner: false, type: "friends", areas: [...AREAS], items: [] };
 
 let failures = 0;
 function expect(label: string, actual: unknown, wanted: unknown): void {
@@ -117,6 +122,12 @@ const cases: [string, string, AnswerLang, Verdict][] = [
   ["der Büroangestellte", "der / die Büroangestellte", "de", "right"],
   ["die Büroangestellte", "der / die Büroangestellte", "de", "right"],
   ["buenas noches", "buenas tardes / noches", "es", "right"],
+  // An English meaning's short side, a word of its own: an answer by itself too.
+  ["recklessness", "lack of scruple / recklessness", "en", "right"],
+  ["lack of scruple", "lack of scruple / recklessness", "en", "right"],
+  ["noches", "buenas tardes / noches", "es", "wrong"],
+  ["down", "to go up / down", "en", "wrong"],
+  ["to go down", "to go up / down", "en", "right"],
   ["este es mi", "este / esta es mi", "es", "right"],
   // English contractions, either way round.
   ["I am tired", "I'm tired", "en", "right"],
@@ -151,6 +162,26 @@ const cases: [string, string, AnswerLang, Verdict][] = [
   // Swahili: plain text.
   ["kitabu", "kitabu", "sw", "right"],
   ["kitbu", "kitabu", "sw", "typo"],
+  // A list of meanings: each side alone, the whole, or several sides in any order.
+  ["boy", "son, boy", "en", "right"],
+  ["son", "son, boy", "en", "right"],
+  ["son, boy", "son, boy", "en", "right"],
+  ["boy, son", "son, boy", "en", "right"],
+  ["girl", "son, boy", "en", "wrong"],
+  ["boy, girl", "son, boy", "en", "wrong"],
+  ["to sit", "to stay, to sit (respectful)", "en", "right"],
+  ["sit", "to stay, to sit (respectful)", "en", "right"],
+  ["garçon", "fils, garçon", "fr", "right"],
+  ["s'asseoir", "rester, s'asseoir", "fr", "right"],
+  ["chico", "hijo, chico", "es", "right"],
+  ["lugar", "país, lugar", "es", "right"],
+  // Not a list: a phrase opened by yes or no, a sentence, a side too long, German forms.
+  ["yes", "yes, of course", "en", "wrong"],
+  ["no", "no, thank you", "en", "wrong"],
+  ["oui", "oui, bien sûr", "fr", "wrong"],
+  ["I am fine", "Yes, I am fine.", "en", "wrong"],
+  ["fand", "finden, findet, fand, hat gefunden", "de", "wrong"],
+  ["finden", "finden, findet, fand, hat gefunden", "de", "right"],
 ];
 for (const [given, expected, lang, verdict] of cases) {
   expect(`grade(${JSON.stringify(given)}, ${JSON.stringify(expected)})`, grade(given, expected, lang), verdict);
@@ -226,6 +257,45 @@ const scripts: [string, string, string, AnswerLang, Verdict][] = [
   ["ra", "𓇳", "rꜥ", "egy", "right"],
   ["𓋹", "𓋹", "ꜥnḫ", "egy", "right"],
   ["sag", "𒊕", "", "sux", "wrong"],
+  // Inuktitut: syllabics, the Roman spelling, or the Roman spelling with y for j.
+  ["ᖃᒧᑎᒃ", "ᖃᒧᑎᒃ", "qamutik", "iu", "right"],
+  ["qamutik", "ᖃᒧᑎᒃ", "qamutik", "iu", "right"],
+  ["angiyuq", "ᐊᖏᔪᖅ", "angijuq", "iu", "accent"],
+  ["kamutik", "ᖃᒧᑎᒃ", "qamutik", "iu", "wrong"],
+  // Tibetan: the script, Wylie, or Wylie without its marks.
+  ["བོད", "བོད", "bod", "bo", "right"],
+  ["bod", "བོད", "bod", "bo", "right"],
+  ["gyag", "གཡག", "g.yag", "bo", "accent"],
+  ["pod", "བོད", "bod", "bo", "wrong"],
+  // Runes: the runes, or their transliteration, with þ typed as th.
+  ["ᛋᛏᛅᛁᚾ", "ᛋᛏᛅᛁᚾ", "stain", "gem", "right"],
+  ["stain", "ᛋᛏᛅᛁᚾ", "stain", "gem", "right"],
+  ["faþur", "ᚠᛅᚦᚢᚱ", "faþur", "gem", "right"],
+  ["fathur", "ᚠᛅᚦᚢᚱ", "faþur", "gem", "accent"],
+  ["daeg", "ᛞᚫᚷ", "dæg", "gem", "accent"],
+  ["stein", "ᛋᛏᛅᛁᚾ", "stain", "gem", "wrong"],
+  // Linear Elamite: the signs, or their transliteration; ů typed u counts.
+  // Imperial Aramaic: the letters, or the consonant transliteration; ʾ as ', š as sh (shown spelled).
+  ["\u{1084C}\u{1084B}\u{1084A}\u{10840}", "\u{1084C}\u{1084B}\u{1084A}\u{10840}", "mlkʾ", "arc", "right"],
+  ["mlkʾ", "\u{1084C}\u{1084B}\u{1084A}\u{10840}", "mlkʾ", "arc", "right"],
+  ["mlk'", "\u{1084C}\u{1084B}\u{1084A}\u{10840}", "mlkʾ", "arc", "accent"],
+  ["shlm", "\u{10854}\u{1084B}\u{1084C}", "šlm", "arc", "accent"],
+  ["mlk", "\u{1084C}\u{1084B}\u{1084A}\u{10840}", "mlkʾ", "arc", "wrong"],
+  ["`bd", "\u{1084F}\u{10841}\u{10843}", "ʿbd", "arc", "right"],
+  ["'bd", "\u{1084F}\u{10841}\u{10843}", "ʿbd", "arc", "wrong"],
+  // Bulgarian and Georgian: the script, or the transliteration (other spellings shown spelled).
+  ["вода", "вода", "voda", "bg", "right"],
+  ["voda", "вода", "voda", "bg", "right"],
+  ["dobăr den", "добър ден", "dobar den", "bg", "accent"],
+  ["voga", "вода", "voda", "bg", "wrong"],
+  ["k'ari", "კარი", "k'ari", "ka", "right"],
+  ["k’ari", "კარი", "k'ari", "ka", "right"],
+  ["kari", "კარი", "k'ari", "ka", "wrong"],
+  ["\uE0B7", "\uE0B7", "ša", "elx", "right"],
+  ["ze-m-t", "\uE0E9\uE0EA\uE0AC", "ze-m-t", "elx", "right"],
+  ["zemt", "\uE0E9\uE0EA\uE0AC", "ze-m-t", "elx", "accent"],
+  ["hu", "\uE009", "hů", "elx", "accent"],
+  ["ka", "\uE009", "hů", "elx", "wrong"],
 ];
 for (const [given, expected, reading, lang, verdict] of scripts) {
   expect(`grade(${JSON.stringify(given)}, ${JSON.stringify(expected)}, ${lang})`, grade(given, expected, lang, reading), verdict);
@@ -274,6 +344,20 @@ expect("status mastered", entryStatus(TOP_BOX, TOP_BOX), "mastered");
   const order = buildSession({ entries, pool: entries, progress, now: at, size: 2, preference: "choice", purpose: "review", newOrder: "book", random: () => 0.5 })
     .map((c) => c.entryId).sort();
   expect("review, 2 cards: the due one, then the weakest", order, [1, 2]);
+  // Difficult words: only cards answered wrong, the most missed first, due or not, however many are due.
+  const missed: ProgressMap = new Map([
+    [progressKey(1, "recognise"), { box: 2, dueAt: at - 1, lastAt: at - DAY, wrong: 0 }], // due, never missed
+    [progressKey(2, "recognise"), { box: 1, dueAt: at + 1, lastAt: at - 3 * DAY, wrong: 2 }],
+    [progressKey(3, "recognise"), { box: 5, dueAt: at + DAY, lastAt: at - DAY, wrong: 5 }],
+    [progressKey(4, "recognise"), { box: 3, dueAt: at - 1, lastAt: at - DAY, wrong: 2 }],
+    [progressKey(4, "recall"), { box: 1, dueAt: at + 1, lastAt: at - DAY, wrong: 1 }],
+  ]);
+  const hard = (size: number) =>
+    buildSession({ entries, pool: entries, progress: missed, now: at, size, preference: "choice", purpose: "hard", newOrder: "book", random: () => 0.5 })
+      .map((c) => `${c.entryId}${c.direction === "recall" ? "r" : ""}`);
+  expect("hard: missed cards only, no new word", [...hard(10)].sort(), ["2", "3", "4", "4r"]);
+  expect("hard, 3 cards: the most missed, then the lower box", [...hard(3)].sort(), ["2", "3", "4"]);
+  expect("hard, 1 card: the most missed", hard(1), ["3"]);
 }
 
 // Learning from a whole book: new entries always come, in the book's order, whatever the section ids.
@@ -606,9 +690,10 @@ expect("status mastered", entryStatus(TOP_BOX, TOP_BOX), "mastered");
         const hashOf = async (term: string): Promise<string> => String((await db.query("SELECT image FROM vocab_entries WHERE term = $1", [term]))[0]!.image);
         const sceneHash = await hashOf("der Rotor");
         expect("pictures: a copy of a picture is the same picture", await hashOf("das Cockpit"), sceneHash);
-        expect("pictures: the owner sees them, another account not in a private book", [Boolean(await store.image(sceneHash, true)), Boolean(await store.image(sceneHash, false))], [true, false]);
-        await store.setVisibility(pictureBook, "shared");
-        expect("pictures: a shared book's, every account", (await store.image(sceneHash, false))?.mime, "image/png");
+        expect("pictures: the owner sees them, another account not in a private book", [Boolean(await store.image(sceneHash, OWNER_RULES)), Boolean(await store.image(sceneHash, FRIEND))], [true, false]);
+        expect("pictures: a book ticked for the account's type", (await store.image(sceneHash, { ...FRIEND, items: ["book:pictures"] }))?.mime, "image/png");
+        expect("pictures: never to investors while protected", Boolean(await store.image(sceneHash, { ...FRIEND, type: "investors", items: ["book:pictures"] })), false);
+        expect("pictures: an imported book is protected", (await store.books()).find((b) => b.slug === "pictures")?.protected, true);
         expect("pictures: the book counts them", (await store.books()).find((b) => b.slug === "pictures")?.pictures, 4);
         // Recall cards: the picture alone says the word for a numbered part or a picture of its own, not for a scene.
         for (const row of await db.query(`SELECT e.id FROM vocab_entries e JOIN vocab_sections s ON s.id = e.section_id JOIN vocab_lessons l ON l.id = s.lesson_id WHERE l.book_id = $1`, [pictureBook])) {
@@ -619,7 +704,7 @@ expect("status mastered", entryStatus(TOP_BOX, TOP_BOX), "mastered");
         expect("pictures: recall cards", Object.entries(recall).sort(), Object.entries({ blue: [false, 0, false], cockpit: [true, 2, true], helicopter: [true, 0, false], rotor: [true, 1, true], umbrella: [true, 0, true] }));
         // The scene's words removed: its picture goes with them.
         await store.import(pictured([{ term: "der Schirm", meaning: "umbrella", image: await hashOf("der Schirm") }, { term: "blau", meaning: "blue" }]), { replace: true, images: [] });
-        expect("pictures: one no entry shows is removed", [Boolean(await store.image(sceneHash, true)), Number((await db.query("SELECT COUNT(*) AS n FROM vocab_images"))[0]!.n)], [false, 1]);
+        expect("pictures: one no entry shows is removed", [Boolean(await store.image(sceneHash, OWNER_RULES)), Number((await db.query("SELECT COUNT(*) AS n FROM vocab_images"))[0]!.n)], [false, 1]);
       }
 
       // Format 3: a sign's type, readings by language and functions; every reading an answer.
@@ -763,4 +848,10 @@ if (failures > 0) {
   console.error(`${failures} failure(s)`);
   process.exit(1);
 }
+// The letters off the keyboard: Latin or modifier letters only, never one a French, Spanish or German keyboard types.
+expect("letters: Inuktitut", missingLetters(["ła", "łi", "ki", "naaŋ"]), ["ł", "ŋ"]);
+expect("letters: none in English or French", missingLetters(["the café", "à côté", "naïve", "über", "niño"]), []);
+expect("letters: transliterations, by base letter", missingLetters(["šapiru", "Ṣābu", "rꜥ", "ʿayin", "diĝir"]), ["ā", "ĝ", "š", "ṣ", "ʿ", "ꜥ"]);
+expect("letters: no script letter", missingLetters(["𒀭", "ᐃᓄᒃᑎᑐᑦ", "добър", "ქართული"]), []);
+expect("letters: at most 24, the most used", missingLetters([..."āăąćĉċčďđēĕėęěĝğġģĥħĩīĭįĳĵķĸ"].map((c, i) => c.repeat(i + 1))).length, 24);
 console.log(`vocabulary checks passed (${cases.length + japanese.length + arabic.length} grading cases)`);

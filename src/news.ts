@@ -23,6 +23,297 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "10.1.0",
+    fr: [
+      "👪 Chaque compte a maintenant un type : famille, amis ou investisseurs. La personne qui héberge Luma choisit ce que chaque type peut ouvrir ; le contenu tiré d'un livre n'est jamais montré aux investisseurs.",
+      "🛠 Tableau de bord, comptes, accès et exports ont leur propre page, à part des paramètres.",
+    ],
+    es: [
+      "👪 Cada cuenta tiene ahora un tipo: familia, amigos o inversores. Quien aloja Luma elige lo que cada tipo puede abrir; el contenido sacado de un libro nunca se muestra a los inversores.",
+      "🛠 Panel, cuentas, acceso y exportaciones tienen su propia página, aparte de los ajustes.",
+    ],
+    en: [
+      "👪 Each account now has a type: family, friends or investors. The person who hosts Luma chooses what each type may open; content taken from a book is never shown to investors.",
+      "🛠 Dashboard, accounts, access and exports have a page of their own, apart from the settings.",
+    ],
+  },
+  {
+    version: "10.0.0",
+    fr: [
+      "📊 La personne qui héberge Luma a maintenant un tableau de bord : qui revient chaque semaine, et si l'on progresse. Il ne montre que des totaux, jamais un nom.",
+      "🔒 Pour cela, Luma garde 13 mois les connexions et les pages de progrès ouvertes, et chaque jour le nombre de mots sus. Tout est dans « Télécharger mes données » ; la page Confidentialité le dit.",
+    ],
+    es: [
+      "📊 La persona que aloja Luma tiene ahora un panel: quién vuelve cada semana, y si se progresa. Solo muestra totales, nunca un nombre.",
+      "🔒 Para ello, Luma guarda 13 meses las conexiones y las páginas de progreso abiertas, y cada día el número de palabras sabidas. Todo está en «Descargar mis datos»; la página Privacidad lo explica.",
+    ],
+    en: [
+      "📊 The person who hosts Luma now has a dashboard: who comes back each week, and whether people progress. It shows totals only, never a name.",
+      "🔒 For it, Luma keeps sign-ins and progress pages opened for 13 months, and each day the number of words known. It is all in \"Download my data\"; the Privacy page says so.",
+    ],
+  },
+  {
+    version: "9.8.0",
+    fr: ["📊 Chaque QCM a maintenant ses statistiques, comme les livres : les 30 derniers jours, tes derniers scores, tes thèmes forts et faibles. Dans « 📈 Mes progrès ».", "👋 Les nouveaux joueurs choisissent d'abord ce qui les intéresse."],
+    es: ["📊 Cada test tiene ahora sus estadísticas, como los libros: los últimos 30 días, tus últimas notas, tus temas fuertes y débiles. En «📈 Mi progreso».", "👋 Los nuevos jugadores eligen primero lo que les interesa."],
+    en: ["📊 Each test now has its own statistics, like the books: the last 30 days, your last scores, your strong and weak topics. In \"📈 My progress\".", "👋 New players first choose what they are interested in."],
+  },
+  {
+    version: "9.7.0",
+    fr: ["⚠ Cartes : taper la prononciation au lieu du sens, ou le sens dans une autre langue, n'est plus une faute. Un avertissement, et tu réponds de nouveau."],
+    es: ["⚠ Tarjetas: escribir la pronunciación en vez del significado, o el significado en otro idioma, ya no es un error. Un aviso, y respondes de nuevo."],
+    en: ["⚠ Cards: typing the pronunciation instead of the meaning, or the meaning in another language, is no longer a mistake. A warning, and you answer again."],
+  },
+  {
+    version: "9.6.2",
+    fr: ["📱 Sur iPhone, le clavier s'ouvre de nouveau quand une carte demande d'écrire la réponse."],
+    es: ["📱 En el iPhone, el teclado vuelve a abrirse cuando una tarjeta pide escribir la respuesta."],
+    en: ["📱 On an iPhone, the keyboard opens again when a card asks you to type the answer."],
+  },
+  {
+    version: "9.6.0",
+    fr: ["📐 Nouveau, dans « Sciences » : 50 constantes physiques à connaître à trois chiffres et 149 équations à écrire en LaTeX ou au clavier (F = ma), sous n'importe quelle forme équivalente."],
+    es: ["📐 Novedad, en «Ciencias»: 50 constantes físicas para saber con tres cifras y 149 ecuaciones para escribir en LaTeX o con el teclado (F = ma), en cualquier forma equivalente."],
+    en: ["📐 New, under \"Sciences\": 50 physical constants to know to three digits and 149 equations to write in LaTeX or from the keyboard (F = ma), in any equivalent form."],
+  },
+  {
+    version: "9.5.0",
+    fr: ["🔗 Nouveau : un cours complet sur LinkML (décrire des données en YAML, les valider, en générer code, SQL et RDF) et son QCM, 128 questions en quatre niveaux, dans « Informatique »."],
+    es: ["🔗 Novedad: un curso completo sobre LinkML (describir datos en YAML, validarlos, generar a partir de ellos código, SQL y RDF) y su test, 128 preguntas en cuatro niveles, en «Informática»."],
+    en: ["🔗 New: a complete LinkML course (describing data in YAML, validating it, generating code, SQL and RDF from it) and its test, 128 questions over four levels, under \"Computing\"."],
+  },
+  {
+    version: "9.4.0",
+    fr: [
+      "🐙 Le cours GitHub s'agrandit : dix parties, dont « Les applications à installer » (GitHub Desktop, la CLI, GitHub Mobile, les GitHub Apps) et « Autour du code » (Pages, Packages, Codespaces, Copilot), et des sections nouvelles ou mises à jour dans les autres parties.",
+      "Le test GitHub suit : un groupe « Outils et plateforme » avec 32 nouvelles questions.",
+    ],
+    es: [
+      "🐙 El curso de GitHub crece: diez partes, entre ellas «Las aplicaciones que se instalan» (GitHub Desktop, la CLI, GitHub Mobile, las GitHub Apps) y «Alrededor del código» (Pages, Packages, Codespaces, Copilot), y secciones nuevas o actualizadas en las demás partes.",
+      "El test de GitHub lo sigue: un grupo «Herramientas y plataforma» con 32 preguntas nuevas.",
+    ],
+    en: [
+      "🐙 The GitHub course grows: ten parts, including \"Apps you can install\" (GitHub Desktop, the CLI, GitHub Mobile, GitHub Apps) and \"Around the code\" (Pages, Packages, Codespaces, Copilot), and new or updated sections in the other parts.",
+      "The GitHub test follows: a \"Tools and platform\" group with 32 new questions.",
+    ],
+  },
+  {
+    version: "9.3.0",
+    fr: ["⌨️ Sous une réponse à écrire, des boutons pour les lettres absentes du clavier dans chaque langue : ł en inuktitut, š en bulgare, ḥ en égyptien, ʿ en araméen…"],
+    es: ["⌨️ Bajo una respuesta escrita, botones para las letras que faltan en el teclado en cada idioma: ł en inuktitut, š en búlgaro, ḥ en egipcio, ʿ en arameo…"],
+    en: ["⌨️ Under a written answer, buttons for the letters missing from the keyboard in every language: ł in Inuktitut, š in Bulgarian, ḥ in Egyptian, ʿ in Aramaic…"],
+  },
+  {
+    version: "9.2.0",
+    fr: [
+      "⚡ L'application s'ouvre bien plus vite : la page d'accueil charge environ dix fois moins, les QCM et les expériences arrivent quand on les ouvre.",
+      "🎯 Mots difficiles : une séance avec les mots les plus souvent manqués, depuis la page d'un livre.",
+      "Dans les statistiques d'un livre, touche « acquis », « connus », « en cours » ou une boîte pour voir les mots qui s'y trouvent.",
+      "Des cartes et des réglages qui ne débordent plus de leur cadre, sur téléphone comme sur ordinateur.",
+    ],
+    es: [
+      "⚡ La aplicación se abre mucho más rápido: la página de inicio carga unas diez veces menos; los tests y los experimentos llegan al abrirlos.",
+      "🎯 Palabras difíciles: una sesión con las palabras falladas más a menudo, desde la página de un libro.",
+      "En las estadísticas de un libro, toca «dominadas», «conocidas», «en curso» o una caja para ver sus palabras.",
+      "Tarjetas y ajustes que ya no se salen de su marco, en el móvil y en el ordenador.",
+    ],
+    en: [
+      "⚡ The app opens much faster: the home page loads about ten times less, and tests and experiments arrive when opened.",
+      "🎯 Difficult words: a session of the words missed most often, from a book's page.",
+      "In a book's statistics, tap \"mastered\", \"known\", \"learning\" or a box to see the words in it.",
+      "Cards and settings no longer crowd the edges of their frames, on phones and computers alike.",
+    ],
+  },
+  {
+    version: "9.1.1",
+    fr: ["Correction de la mise en ligne : les livres de notes sont inclus dans l'application déployée."],
+    es: ["Corrección del despliegue: los libros de notas se incluyen en la aplicación desplegada."],
+    en: ["Deployment fix: the note books are included in the deployed app."],
+  },
+  {
+    version: "9.1.0",
+    fr: [
+      "🎵 Les notes de musique arrivent dans Sons : « Notes à l'oreille » (écouter une note et la nommer, d'abord après un do, puis seule) et « Notes sur la portée » (lire une note en clé de sol ou de fa, puis l'entendre).",
+      "Les noms en français, en espagnol ou en anglais : ré, re ou D ; un dièse aussi bien écrit do dièse, ré bémol, C# ou Db.",
+    ],
+    es: [
+      "🎵 Las notas musicales llegan a Sonidos: «Notas de oído» (escuchar una nota y nombrarla, primero tras un do, luego sola) y «Notas en el pentagrama» (leer una nota en clave de sol o de fa, y luego oírla).",
+      "Los nombres en español, francés o inglés: re, ré o D; un sostenido escrito do sostenido, re bemol, C# o Db.",
+    ],
+    en: [
+      "🎵 Musical notes arrive in Sounds: \"Notes by ear\" (hear a note and name it, first after a C, then alone) and \"Notes on the staff\" (read a note in treble or bass clef, then hear it).",
+      "Names in English, French or Spanish: D, ré or re; a sharp written C sharp, D flat, C# or Db.",
+    ],
+  },
+  {
+    version: "9.0.2",
+    fr: ["npm run birds:fetch réessaie quand xeno-canto est surchargé, et reprend plus tard ce qui manque, au lieu de s'arrêter."],
+    es: ["npm run birds:fetch vuelve a intentarlo cuando xeno-canto está saturado y retoma después lo que falta, en lugar de detenerse."],
+    en: ["npm run birds:fetch tries again when xeno-canto is busy, and picks up what is missing later, instead of stopping."],
+  },
+  {
+    version: "9.0.1",
+    fr: ["La récupération des chants d'oiseaux (npm run birds:fetch) affiche sa demande de clé, puis sa progression oiseau par oiseau."],
+    es: ["La descarga de los cantos de aves (npm run birds:fetch) muestra su petición de clave y luego su avance ave por ave."],
+    en: ["Fetching the bird songs (npm run birds:fetch) now shows its key prompt, then its progress bird by bird."],
+  },
+  {
+    version: "9.0.0",
+    fr: [
+      "🎧 Une nouvelle section, Sons : reconnaître les oiseaux à leur chant. Trois livres, l'Europe, la Méditerranée et les Baléares, la Suisse et les Alpes : on écoute, on nomme l'oiseau, d'abord parmi quatre noms, puis en l'écrivant.",
+      "Le chant d'abord, le cri ensuite : le cri d'un oiseau arrive une fois son chant connu. Chaque enregistrement nomme son auteur et sa licence.",
+    ],
+    es: [
+      "🎧 Una nueva sección, Sonidos: reconocer las aves por su canto. Tres libros, Europa, el Mediterráneo y Baleares, Suiza y los Alpes: se escucha, se nombra el ave, primero entre cuatro nombres, luego escribiéndolo.",
+      "Primero el canto, luego el reclamo: el reclamo de un ave llega cuando su canto ya se conoce. Cada grabación nombra a su autor y su licencia.",
+    ],
+    en: [
+      "🎧 A new section, Sounds: recognising birds by their song. Three books, Europe, the Mediterranean and the Balearics, Switzerland and the Alps: listen, then name the bird, first among four names, then by typing it.",
+      "Song first, call later: a bird's call comes once its song is known. Each recording names its recordist and licence.",
+    ],
+  },
+  {
+    version: "8.11.0",
+    fr: [
+      "Deux nouveaux cours, deux alphabets vivants : 🌹 Bulgare, le cyrillique là où il est né, l'article à la fin du mot et les nombres ; 🍇 Géorgien, ses trois écritures, les consonnes éjectives, les salutations « victoire » et les nombres comptés par vingt.",
+      "Les réponses se tapent dans l'écriture ou en lettres latines (dobar den, k'ari), et les mots et les lettres des deux cours s'écoutent.",
+    ],
+    es: [
+      "Dos cursos nuevos, dos alfabetos vivos: 🌹 Búlgaro, el cirílico donde nació, el artículo al final de la palabra y los números; 🍇 Georgiano, sus tres escrituras, las consonantes eyectivas, los saludos de «victoria» y los números contados de veinte en veinte.",
+      "Las respuestas se escriben en la escritura o en letras latinas (dobar den, k'ari), y las palabras y las letras de los dos cursos se escuchan.",
+    ],
+    en: [
+      "Two new courses, two living alphabets: 🌹 Bulgarian, Cyrillic where it was born, the article at the end of the word and numbers; 🍇 Georgian, its three scripts, the ejective consonants, the \"victory\" greetings and counting by twenties.",
+      "Answers are typed in the script or in Latin letters (dobar den, k'ari), and the words and letters of both courses can be listened to.",
+    ],
+  },
+  {
+    version: "8.10.0",
+    fr: [
+      "Un nouveau cours, 𐡀 Araméen d'empire : l'araméen des rois perses, de droite à gauche dans son écriture, avec l'état emphatique, les papyrus d'Éléphantine et les signes des nombres ; 34 mots et 28 cartes de lettres et de nombres.",
+      "Une traduction anglaise du type « lack of scruple / recklessness » accepte maintenant « recklessness » seul.",
+    ],
+    es: [
+      "Un nuevo curso, 𐡀 Arameo imperial: el arameo de los reyes persas, de derecha a izquierda en su escritura, con el estado enfático, los papiros de Elefantina y los signos de los números; 34 palabras y 28 tarjetas de letras y números.",
+      "Una traducción inglesa del tipo «lack of scruple / recklessness» acepta ahora «recklessness» solo.",
+    ],
+    en: [
+      "A new course, 𐡀 Imperial Aramaic: the Aramaic of the Persian kings, right to left in its own script, with the emphatic state, the Elephantine papyri and the number signs; 34 words and 28 letter and number cards.",
+      "An English meaning such as \"lack of scruple / recklessness\" now accepts \"recklessness\" on its own.",
+    ],
+  },
+  {
+    version: "8.9.1",
+    fr: [
+      "Le rōmaji et les translittérations se choisissent par cours : les mots et les lettres d'un cours ensemble, sur la page du livre ou dans ⚙️ Paramètres › Affichage.",
+      "Les groupes de l'accueil gardent leur place : ce qui est à réviser passe en tête de son groupe seulement.",
+    ],
+    es: [
+      "El rōmaji y las transliteraciones se eligen por curso: las palabras y las letras de un curso juntas, en la página del libro o en ⚙️ Ajustes › Visualización.",
+      "Los grupos del inicio conservan su lugar: lo que hay que repasar pasa al principio de su grupo solamente.",
+    ],
+    en: [
+      "Rōmaji and transliterations are chosen per course: a course's words and letters together, on the book's page or in ⚙️ Settings › Display.",
+      "The home page's groups keep their place: what is due moves to the front of its own group only.",
+    ],
+  },
+  {
+    version: "8.9.0",
+    fr: [
+      "⚙️ Paramètres réorganisés : des rubriques (Joueurs, Compte, Données, et pour le propriétaire Contenus et Famille), un joueur à la fois choisi dans une liste, des groupes d'activités qui s'ouvrent avec Tout et Rien. Le bouton Retour du navigateur ramène où vous étiez.",
+      "Afficher ou non le rōmaji et les translittérations est désormais un choix de chaque joueur, qui le suit sur tous ses appareils.",
+      "Les livres de caractères (kana, kanji, lettres et signes des cours) ont leur propre groupe sur l'accueil : Caractères.",
+    ],
+    es: [
+      "⚙️ Ajustes reorganizados: secciones (Jugadores, Cuenta, Datos y, para el propietario, Contenidos y Familia), un jugador a la vez elegido en una lista, grupos de actividades que se abren con Todo y Nada. El botón Atrás del navegador vuelve adonde estaba.",
+      "Mostrar o no el rōmaji y las transliteraciones es ahora una elección de cada jugador, que lo sigue en todos sus dispositivos.",
+      "Los libros de caracteres (kana, kanji, letras y signos de los cursos) tienen su propio grupo en el inicio: Caracteres.",
+    ],
+    en: [
+      "⚙️ Settings reorganised: sections (Players, Account, Data, and for the owner Content and Family), one player at a time chosen from a list, activity groups that open with All and None. The browser's Back button takes you back where you were.",
+      "Showing rōmaji and transliterations or not is now each player's own choice, and it follows them on every device.",
+      "Books of characters (kana, kanji, the courses' letters and signs) have their own group on the home page: Characters.",
+    ],
+  },
+  {
+    version: "8.8.0",
+    fr: ["Un nouveau cours, 🦁 Élamite linéaire : l'écriture de l'Élam, déchiffrée en 2022, dans une police dessinée pour Luma avec ses 348 signes. Voyelles, séries syllabiques, signes de consonne, puis des noms de rois et de dieux, avec 144 cartes de signes."],
+    es: ["Un curso nuevo, 🦁 Elamita lineal: la escritura de Elam, descifrada en 2022, en una fuente dibujada para Luma con sus 348 signos. Vocales, series silábicas, signos de consonante y luego nombres de reyes y dioses, con 144 tarjetas de signos."],
+    en: ["A new course, 🦁 Linear Elamite: the script of Elam, deciphered in 2022, in a font drawn for Luma with its 348 signs. Vowels, syllabic series, consonant signs, then names of kings and gods, with 144 sign cards."],
+  },
+  {
+    version: "8.7.0",
+    fr: ["Nouveau test avec son cours, dans Informatique : 📦 Node.js et npm, du runtime et de la boucle d'événements aux modules, à package.json, aux lockfiles, à la publication et à la sécurité de la chaîne d'approvisionnement, à jour des changements de npm après les vers de 2025."],
+    es: ["Nuevo test con su curso, en Informatique: 📦 Node.js y npm, del runtime y el bucle de eventos a los módulos, package.json, los lockfiles, la publicación y la seguridad de la cadena de suministro, al día de los cambios de npm tras los gusanos de 2025."],
+    en: ["A new test with its course, under Informatique: 📦 Node.js and npm, from the runtime and the event loop to modules, package.json, lockfiles, publishing and supply-chain security, up to date with npm's changes after the 2025 worms."],
+  },
+  {
+    version: "8.6.0",
+    fr: ["Un nouveau cours, ᚱ Runes : le futhark ancien, la corne d'or de Gallehus, le futhark récent des pierres runiques vikings et le futhorc anglo-saxon, avec leur vocabulaire et 69 cartes de runes. Les réponses comptent en runes ou en lettres latines."],
+    es: ["Un curso nuevo, ᚱ Runas: el futhark antiguo, el cuerno de oro de Gallehus, el futhark nuevo de las piedras rúnicas vikingas y el futhorc anglosajón, con su vocabulario y 69 tarjetas de runas. Las respuestas valen en runas o en letras latinas."],
+    en: ["A new course, ᚱ Runes: the Elder Futhark, the golden horn of Gallehus, the Younger Futhark of the Viking runestones and the Anglo-Saxon futhorc, with their vocabulary and 69 rune cards. Answers count in runes or in Latin letters."],
+  },
+  {
+    version: "8.5.1",
+    fr: ["Les réponses séparées par des virgules : « fils, garçon » accepte « fils », « garçon », ou les deux. Et l'application se met de nouveau à jour d'elle-même, même quand une série de mots a été laissée en cours."],
+    es: ["Las respuestas separadas por comas: «hijo, chico» acepta «hijo», «chico» o las dos. Y la aplicación vuelve a actualizarse sola, aunque se haya dejado una serie de palabras a medias."],
+    en: ["Answers separated by commas: \"son, boy\" accepts \"son\", \"boy\", or both. And the app updates itself again, even when a vocabulary session was left unfinished."],
+  },
+  {
+    version: "8.5.0",
+    fr: ["Deux nouveaux cours de langue avec leur vocabulaire et leurs cartes d'écriture : 🛷 inuktitut, la langue des Inuit du Nunavut, en syllabiques, et 🏔️ tibétain, la langue de Lhassa, en écriture tibétaine. Les réponses comptent en syllabiques ou en orthographe latine, en écriture tibétaine ou en Wylie."],
+    es: ["Dos cursos de idioma nuevos con su vocabulario y sus tarjetas de escritura: 🛷 inuktitut, la lengua de los inuit de Nunavut, en silabarios, y 🏔️ tibetano, la lengua de Lhasa, en escritura tibetana. Las respuestas valen en silabarios o en ortografía latina, en escritura tibetana o en Wylie."],
+    en: ["Two new language courses with their vocabulary and script cards: 🛷 Inuktitut, the language of the Inuit of Nunavut, in syllabics, and 🏔️ Tibetan, the language of Lhasa, in Tibetan script. Answers count in syllabics or Roman spelling, in Tibetan script or Wylie."],
+  },
+  {
+    version: "8.4.1",
+    fr: ["Les lettres de translittération ꜣ et ꜥ de l'égyptien (wḏꜣt, ꜥnḫ) s'affichaient comme des cases vides sur certains appareils : elles sont maintenant dessinées par une police fournie avec l'application, comme ḥ, ḫ, ṯ et ḏ."],
+    es: ["Las letras de transliteración ꜣ y ꜥ del egipcio (wḏꜣt, ꜥnḫ) aparecían como cuadros vacíos en algunos dispositivos: ahora las dibuja una fuente incluida en la aplicación, igual que ḥ, ḫ, ṯ y ḏ."],
+    en: ["The Egyptian transliteration letters ꜣ and ꜥ (wḏꜣt, ꜥnḫ) showed as empty boxes on some devices: they are now drawn by a font bundled with the app, as are ḥ, ḫ, ṯ and ḏ."],
+  },
+  {
+    version: "8.4.0",
+    fr: ["Nouveau cours de langue : 🦙 quechua, le quechua du Sud tel qu'on le parle à Cusco, en 16 leçons, des aspirées et éjectives aux suffixes qui disent comment on sait ce qu'on dit, jusqu'à un conte du renard et du condor. Les réponses écrites avec cinq voyelles (« Qosqo ») ou à l'espagnole (« huasi ») comptent."],
+    es: ["Nuevo curso de idioma: 🦙 quechua, el quechua sureño tal como se habla en el Cusco, en 16 lecciones, de las aspiradas y glotalizadas a los sufijos que dicen cómo se sabe lo que se dice, hasta un cuento del zorro y el cóndor. Las respuestas escritas con cinco vocales («Qosqo») o a la española («huasi») valen."],
+    en: ["New language course: 🦙 Quechua, Southern Quechua as spoken in Cusco, in 16 lessons, from the aspirated and ejective stops to the suffixes that say how you know what you say, ending with a tale of the fox and the condor. Answers typed with five vowels (\"Qosqo\") or in Spanish spelling (\"huasi\") count."],
+  },
+  {
+    version: "8.3.0",
+    fr: ["Deux nouveaux tests avec leur cours, dans Informatique : 🐙 GitHub (issues, pull requests, Actions, Dependabot, travail en équipe, processus) et 🚀 Déploiement (pipelines, conteneurs, Terraform, Kubernetes, GitOps, Cloud Run, exploitation)."],
+    es: ["Dos tests nuevos con su curso, en Informatique: 🐙 GitHub (issues, pull requests, Actions, Dependabot, trabajo en equipo, procesos) y 🚀 Despliegue (pipelines, contenedores, Terraform, Kubernetes, GitOps, Cloud Run, operación)."],
+    en: ["Two new tests with their courses, under Informatique: 🐙 GitHub (issues, pull requests, Actions, Dependabot, teamwork, process) and 🚀 Deployment (pipelines, containers, Terraform, Kubernetes, GitOps, Cloud Run, operations)."],
+  },
+  {
+    version: "8.2.1",
+    fr: ["Le réglage du rōmaji vaut aussi pour les kanji et kana : « Jamais » retire la lecture de tes mots montrés sous un caractère. Le son d'un kana reste : c'est la réponse."],
+    es: ["El ajuste del rōmaji vale también para los kanji y kana: «Nunca» quita la lectura de tus palabras mostradas bajo un carácter. El sonido de un kana se queda: es la respuesta."],
+    en: ["The rōmaji setting applies to kanji and kana too: “Never” takes the reading off your words shown under a character. A kana's sound stays: it is the answer."],
+  },
+  {
+    version: "8.2.0",
+    fr: ["Le rōmaji et les translittérations peuvent être masqués : nouveau choix « Jamais », sur les cartes comme dans la liste des mots.", "Le choix vaut pour tous les livres de toutes les langues, ou pour un seul livre : « Le même choix dans tous les livres »."],
+    es: ["El rōmaji y las transliteraciones pueden ocultarse: nueva opción «Nunca», en las tarjetas y en la lista de palabras.", "La elección vale para todos los libros de todas las lenguas, o para un solo libro: «La misma elección en todos los libros»."],
+    en: ["Rōmaji and transliterations can be hidden: a new choice, “Never”, on the cards and in the word list.", "The choice applies to every book of every language, or to one book: “The same choice in every book”."],
+  },
+  {
+    version: "8.1.1",
+    fr: ["Sur ordinateur, les réglages d'un test tiennent à nouveau dans la hauteur de l'écran."],
+    es: ["En el ordenador, los ajustes de un test vuelven a caber en la altura de la pantalla."],
+    en: ["On a computer, a test's settings fit the screen's height again."],
+  },
+  {
+    version: "8.1.0",
+    fr: ["Sur tablette et ordinateur, les écrans prennent plus de place : questions, cartes, labos et leurs images.", "La page d'un livre de vocabulaire sur grand écran : les révisions et les réglages à gauche, les leçons à droite.", "Les signes des tableaux des leçons (hiéroglyphes, cunéiformes) sont plus grands. Sur téléphone, rien ne change."],
+    es: ["En tableta y ordenador, las pantallas ocupan más espacio: preguntas, tarjetas, laboratorios y sus imágenes.", "La página de un libro de vocabulario en pantalla grande: los repasos y los ajustes a la izquierda, las lecciones a la derecha.", "Los signos de las tablas de las lecciones (jeroglíficos, cuneiformes) son más grandes. En el móvil, nada cambia."],
+    en: ["On a tablet or a computer, the screens use more room: questions, cards, labs and their pictures.", "A vocabulary book's page on a large screen: reviews and settings on the left, the lessons on the right.", "The signs in the lessons' tables (hieroglyphs, cuneiform) are larger. On a phone, nothing changes."],
+  },
+  {
+    version: "8.0.1",
+    fr: ["Sur iPhone : les niveaux d'un test gardent leur taille, et les cartes d'une section sur une ligne ne sont plus coupées en bas."],
+    es: ["En iPhone: los niveles de un test conservan su tamaño, y las tarjetas de una sección en una línea ya no se cortan por abajo."],
+    en: ["On iPhone: a test's levels keep their size, and the cards of a section on one line are no longer cut at the bottom."],
+  },
+  {
     version: "8.0.0",
     fr: ["Les cours s'écoutent : en malayalam, égyptien, sumérien et akkadien, un ▶ après les mots, les lettres des tableaux et les proverbes dit le mot.", "Les cartes des lettres malayalam disent la lettre une fois la réponse donnée.", "Une voix de synthèse : pour les langues anciennes, la lecture des enseignants (nfr « nefer »), non le son perdu de la langue."],
     es: ["Los cursos se escuchan: en malayalam, egipcio, sumerio y acadio, un ▶ tras las palabras, las letras de las tablas y los proverbios dice la palabra.", "Las tarjetas de las letras malayalam dicen la letra una vez respondida.", "Una voz sintética: para las lenguas antiguas, la lectura de los profesores (nfr «nefer»), no el sonido perdido de la lengua."],

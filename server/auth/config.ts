@@ -11,8 +11,16 @@ export interface AuthConfig {
    * from the owner (the first account). "closed": only the very first account.
    */
   registration: "open" | "invite" | "closed";
-  /** Behind a reverse proxy: take the client IP from X-Forwarded-For (rate limiting). */
+  /** Behind a reverse proxy: the scheme from X-Forwarded-Proto, the client address from a header (rate limiting). */
   trustProxy: boolean;
+  /**
+   * Where the client address is, with trustProxy: the X-Forwarded-For entry added by our own proxies (Cloud Run,
+   * nginx; the default), or Cloudflare's CF-Connecting-IP (TRUST_PROXY=cloudflare). Never both: a header our proxy
+   * does not set comes from the client, and a client could pick its own address to escape the limits.
+   */
+  addressHeader?: "x-forwarded-for" | "cf-connecting-ip";
+  /** How many proxies of ours append to X-Forwarded-For (PROXY_HOPS, 1 on Cloud Run; 2 behind a load balancer). */
+  proxyHops?: number;
   /** Sign-in and sign-up attempts allowed per client address in 15 minutes. */
   attemptsPerAddress: number;
   /** Shown on the privacy page: where the app runs, and whom to ask. */
@@ -28,7 +36,9 @@ export function authConfigFromEnv(env: NodeJS.ProcessEnv, port: number): AuthCon
     secureCookies: secureEnv ? secureEnv === "true" : publicUrl.protocol === "https:",
     sessionDays: Math.max(1, Number(env.SESSION_DAYS) || 30),
     registration: env.REGISTRATION?.trim() === "closed" ? "closed" : env.REGISTRATION?.trim() === "invite" ? "invite" : "open",
-    trustProxy: env.TRUST_PROXY?.trim() === "true",
+    trustProxy: env.TRUST_PROXY?.trim() === "true" || env.TRUST_PROXY?.trim() === "cloudflare",
+    addressHeader: env.TRUST_PROXY?.trim() === "cloudflare" ? "cf-connecting-ip" : "x-forwarded-for",
+    proxyHops: Math.min(5, Math.max(1, Math.trunc(Number(env.PROXY_HOPS)) || 1)),
     attemptsPerAddress: Math.max(1, Number(env.AUTH_ATTEMPTS_PER_ADDRESS) || 100),
     privacyHosting: env.PRIVACY_HOSTING?.trim().slice(0, 200) ?? "",
     privacyContact: env.PRIVACY_CONTACT?.trim().slice(0, 200) ?? "",

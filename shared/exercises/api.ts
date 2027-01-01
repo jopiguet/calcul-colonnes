@@ -8,7 +8,6 @@ export interface ExerciseBookInfo {
   source: string;
   level: string;
   kind: string;
-  visibility: "private" | "shared";
   units: number;
   exercises: number;
   /** For the player asked about: exercises corrected, and their items right out of marked. */

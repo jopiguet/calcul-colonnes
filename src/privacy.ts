@@ -25,7 +25,7 @@ interface Texts {
 const fr: Texts = {
   title: "Confidentialité",
   intro:
-    "Luma est une application privée, ouverte sur invitation par la personne qui l'héberge. Elle n'a ni publicité, ni mesure d'audience, ni cookie tiers : un seul cookie, celui de la session.",
+    "Luma est une application privée, ouverte sur invitation par la personne qui l'héberge. Elle n'a ni publicité, ni mesure d'audience par un tiers, ni cookie tiers : un seul cookie, celui de la session.",
   sections: [
     {
       title: "Ce qui est enregistré",
@@ -34,6 +34,7 @@ const fr: Texts = {
         "Les joueurs : un prénom ou un surnom, et ce que chacun voit sur sa page d'accueil.",
         "Les résultats : opérations posées, tests (avec leurs réponses, pour en revoir les corrections), mots de vocabulaire, signalements de questions.",
         "Les partages d'un joueur avec un autre compte, les avis envoyés.",
+        "Pour le tableau de bord de la personne qui héberge Luma : les connexions, les pages de progrès ouvertes, le choix fait sur la page d'accueil d'un nouveau joueur, et chaque jour le nombre de mots sus par joueur. Ce tableau ne montre que des totaux, jamais un nom.",
       ],
     },
     {
@@ -47,6 +48,7 @@ const fr: Texts = {
       title: "Combien de temps",
       text: [
         "Tant que le compte existe. « Supprimer mon compte », sur la page Compte, efface tout aussitôt : le compte, ses joueurs et tous leurs résultats.",
+        "Les connexions, pages de progrès ouvertes et nombres de mots sus du tableau de bord : 13 mois, puis ils sont effacés.",
         "Les sauvegardes de la base gardent l'état passé quelques jours encore, puis disparaissent.",
       ],
     },
@@ -68,7 +70,7 @@ const fr: Texts = {
 const es: Texts = {
   title: "Privacidad",
   intro:
-    "Luma es una aplicación privada, abierta por invitación por la persona que la aloja. No tiene publicidad, ni medición de audiencia, ni cookies de terceros: una sola cookie, la de la sesión.",
+    "Luma es una aplicación privada, abierta por invitación por la persona que la aloja. No tiene publicidad, ni medición de audiencia por terceros, ni cookies de terceros: una sola cookie, la de la sesión.",
   sections: [
     {
       title: "Qué se guarda",
@@ -77,6 +79,7 @@ const es: Texts = {
         "Los jugadores: un nombre o un apodo, y lo que cada uno ve en su página de inicio.",
         "Los resultados: operaciones, tests (con sus respuestas, para volver a ver las correcciones), palabras de vocabulario, preguntas señaladas.",
         "Los jugadores compartidos con otra cuenta, las opiniones enviadas.",
+        "Para el panel de la persona que aloja Luma: las conexiones, las páginas de progreso abiertas, la elección hecha en la página de bienvenida de un jugador nuevo, y cada día el número de palabras sabidas por jugador. Ese panel solo muestra totales, nunca un nombre.",
       ],
     },
     {
@@ -90,6 +93,7 @@ const es: Texts = {
       title: "Cuánto tiempo",
       text: [
         "Mientras exista la cuenta. «Eliminar mi cuenta», en la página Cuenta, lo borra todo al instante: la cuenta, sus jugadores y todos sus resultados.",
+        "Las conexiones, páginas de progreso abiertas y palabras sabidas del panel: 13 meses, y después se borran.",
         "Las copias de seguridad de la base guardan el estado anterior unos días más y luego desaparecen.",
       ],
     },
@@ -111,7 +115,7 @@ const es: Texts = {
 const en: Texts = {
   title: "Privacy",
   intro:
-    "Luma is a private app, opened by invitation by the person who hosts it. It has no advertising, no analytics and no third-party cookies: a single cookie, the session's.",
+    "Luma is a private app, opened by invitation by the person who hosts it. It has no advertising, no third-party analytics and no third-party cookies: a single cookie, the session's.",
   sections: [
     {
       title: "What is stored",
@@ -120,6 +124,7 @@ const en: Texts = {
         "The players: a first name or nickname, and what each one sees on their home page.",
         "The results: column sums, tests (with their answers, to see the corrections again), vocabulary, questions reported.",
         "Players shared with another account, feedback sent.",
+        "For the dashboard of the person who hosts Luma: sign-ins, progress pages opened, the choice made on a new player's welcome page, and each day the number of words each player knows. That dashboard shows totals only, never a name.",
       ],
     },
     {
@@ -133,6 +138,7 @@ const en: Texts = {
       title: "For how long",
       text: [
         "As long as the account exists. \"Delete my account\", on the Account page, erases everything at once: the account, its players and all their results.",
+        "The dashboard's sign-ins, progress pages opened and words known: 13 months, then they are deleted.",
         "Backups of the database keep the earlier state for a few more days, then disappear.",
       ],
     },

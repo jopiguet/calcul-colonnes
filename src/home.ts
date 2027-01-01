@@ -3,6 +3,7 @@
  * waiting (concepts to review, words due). Opened after choosing a player and
  * from the ← link of every activity.
  */
+import { areaOfGroup, type Area } from "../shared/access";
 import { button, el } from "./dom";
 import { arrangeHome, dueCount } from "./home-layout";
 import { appFooter, newsBanner } from "./news";
@@ -15,22 +16,24 @@ import { lt } from "./lessons-i18n";
 import type { CourseInfo } from "../shared/lessons/api";
 import { wt } from "./workbook-i18n";
 import type { ExerciseBookInfo } from "../shared/exercises/api";
-import { bookTitle, shelfApart, shelvesOf } from "./vocab";
+import { bookTitle, shelfApart, shelvesOf, soundsCredit } from "./vocab";
 import { langName, vt } from "./vocab-i18n";
-import { dt } from "./discover/i18n";
-import { pt } from "./discover/physics-i18n";
-import { at } from "./discover/astro-i18n";
-import { bt } from "./discover/bio-i18n";
-import { mt } from "./discover/math-i18n";
 import { prt } from "./progress-i18n";
 import type { DiscoverActivity } from "./discover/activities";
-import { CALC_TOPICS, CF_TOPICS, MARX_TOPICS, CHEMBIO_TOPICS, CHEMISTRY_TOPICS, ECON_TOPICS, LINUX_TOPICS, GCP_TOPICS, REACT_TOPICS, RUST_TOPICS, SQL_TOPICS, TS_TOPICS, type Subject } from "../shared/quiz";
+import { labName } from "./discover/names";
+import { CALC_TOPICS, CF_TOPICS, GITHUB_TOPICS, DEPLOY_TOPICS, NODE_TOPICS, LINKML_TOPICS, MARX_TOPICS, CHEMBIO_TOPICS, CHEMISTRY_TOPICS, ECON_TOPICS, LINUX_TOPICS, GCP_TOPICS, REACT_TOPICS, RUST_TOPICS, SQL_TOPICS, TS_TOPICS, type Subject } from "../shared/quiz/types";
 
 const texts = {
   fr: {
     greeting: "Que fait-on, {name} ?",
     maths: "Mathématiques",
     languages: "Langues",
+    characters: "Caractères",
+    sounds: "Sons",
+    soundsNotStarted: "{count} enregistrements à découvrir",
+    formulasNotStarted: "{count} formules à découvrir",
+    oneSoundDue: "1 son à revoir",
+    soundsDue: "{count} sons à revoir",
     columnsText: "Les quatre opérations posées, des unités vers la gauche.",
     quizText: "Dérivées, intégrales, trigonométrie, limites, exponentielles.",
     toReview: "{count} notions à revoir",
@@ -54,6 +57,10 @@ const texts = {
     reactText: "Composants, état, effets, et la pile autour : Vite, tests, déploiement",
     gcpText: "IAM, comptes de service, réseau et pare-feu, en quatre niveaux",
     cfText: "DNS, cache, WAF, Workers, Zero Trust et IA, en quatre niveaux",
+    githubText: "Issues, pull requests, Actions, Dependabot et travail d'équipe, en quatre niveaux",
+    deployText: "Pipelines, conteneurs, Terraform, Kubernetes et GitOps, en quatre niveaux",
+    nodeText: "Le runtime, les modules, la boucle d'événements, npm et la chaîne d'approvisionnement, en quatre niveaux",
+    linkmlText: "Modéliser des données en YAML, les valider, générer code, SQL et RDF, en quatre niveaux",
     economics: "Économie",
     econText: "Fiscalité, bien-être, assurance sociale, travail : notions et graphiques",
     marxText: "Les trois livres du Capital : valeur, plus-value, accumulation, profit, rente, avec un cours",
@@ -66,6 +73,12 @@ const texts = {
     greeting: "¿Qué hacemos, {name}?",
     maths: "Matemáticas",
     languages: "Idiomas",
+    characters: "Caracteres",
+    sounds: "Sonidos",
+    soundsNotStarted: "{count} grabaciones por descubrir",
+    formulasNotStarted: "{count} fórmulas por descubrir",
+    oneSoundDue: "1 sonido por repasar",
+    soundsDue: "{count} sonidos por repasar",
     columnsText: "Las cuatro operaciones en columnas, de las unidades hacia la izquierda.",
     quizText: "Derivadas, integrales, trigonometría, límites, exponenciales.",
     toReview: "{count} nociones por repasar",
@@ -89,6 +102,10 @@ const texts = {
     reactText: "Componentes, estado, efectos, y la pila alrededor: Vite, tests, despliegue",
     gcpText: "IAM, cuentas de servicio, red y firewall, en cuatro niveles",
     cfText: "DNS, caché, WAF, Workers, Zero Trust e IA, en cuatro niveles",
+    githubText: "Issues, pull requests, Actions, Dependabot y trabajo en equipo, en cuatro niveles",
+    deployText: "Pipelines, contenedores, Terraform, Kubernetes y GitOps, en cuatro niveles",
+    nodeText: "El runtime, los módulos, el bucle de eventos, npm y la cadena de suministro, en cuatro niveles",
+    linkmlText: "Modelar datos en YAML, validarlos, generar código, SQL y RDF, en cuatro niveles",
     economics: "Economía",
     econText: "Impuestos, bienestar, seguro social, trabajo: conceptos y gráficos",
     marxText: "Los tres libros de El capital: valor, plusvalor, acumulación, ganancia, renta, con un curso",
@@ -101,6 +118,12 @@ const texts = {
     greeting: "What shall we do, {name}?",
     maths: "Mathematics",
     languages: "Languages",
+    characters: "Characters",
+    sounds: "Sounds",
+    soundsNotStarted: "{count} recordings to discover",
+    formulasNotStarted: "{count} formulas to discover",
+    oneSoundDue: "1 sound to review",
+    soundsDue: "{count} sounds to review",
     columnsText: "The four operations in columns, from the units leftwards.",
     quizText: "Derivatives, integrals, trigonometry, limits, exponentials.",
     toReview: "{count} concepts to review",
@@ -124,6 +147,10 @@ const texts = {
     reactText: "Components, state, effects, and the stack around them: Vite, tests, deployment",
     gcpText: "IAM, service accounts, networking and firewalls, in four levels",
     cfText: "DNS, cache, WAF, Workers, Zero Trust and AI, in four levels",
+    githubText: "Issues, pull requests, Actions, Dependabot and teamwork, in four levels",
+    deployText: "Pipelines, containers, Terraform, Kubernetes and GitOps, in four levels",
+    nodeText: "The runtime, modules, the event loop, npm and the supply chain, in four levels",
+    linkmlText: "Model data in YAML, validate it, generate code, SQL and RDF, in four levels",
     economics: "Economics",
     econText: "Taxation, welfare, social insurance, labour: concepts and charts",
     marxText: "The three volumes of Capital: value, surplus value, accumulation, profit, rent, with a course",
@@ -159,6 +186,8 @@ export interface HomeContext {
   canHide?: boolean;
   /** Draws the home page again. */
   rerender?: () => void;
+  /** The areas the account's type may open (docs/access.md); every area when absent. */
+  areas?: readonly Area[];
 }
 
 let booksCache: { books: VocabBookInfo[]; at: number } | null = null;
@@ -184,7 +213,7 @@ export function activityId(activity: Activity, books: VocabBookInfo[]): string |
     case "columns":
       return "columns";
     case "quiz":
-      return activity.subject === "chemistry" ? "chemistry" : activity.subject === "linux" ? "linux" : activity.subject === "chembio" ? "chembio" : activity.subject === "sql" ? "sql" : activity.subject === "rust" ? "rust" : activity.subject === "ts" ? "ts" : activity.subject === "react" ? "react" : activity.subject === "gcp" ? "gcp" : activity.subject === "cf" ? "cf" : activity.subject === "marx" ? "marx" : activity.subject === "econ" ? "econ" : activity.subject === "calc" ? "calc" : "quiz";
+      return activity.subject === "chemistry" ? "chemistry" : activity.subject === "linux" ? "linux" : activity.subject === "chembio" ? "chembio" : activity.subject === "sql" ? "sql" : activity.subject === "rust" ? "rust" : activity.subject === "ts" ? "ts" : activity.subject === "react" ? "react" : activity.subject === "gcp" ? "gcp" : activity.subject === "cf" ? "cf" : activity.subject === "github" ? "github" : activity.subject === "deploy" ? "deploy" : activity.subject === "node" ? "node" : activity.subject === "linkml" ? "linkml" : activity.subject === "marx" ? "marx" : activity.subject === "econ" ? "econ" : activity.subject === "calc" ? "calc" : "quiz";
     case "discover":
       return `discover-${activity.activity}`;
     case "vocab": {
@@ -212,61 +241,67 @@ function courseLabel(book: VocabBookInfo, courses: CourseInfo[], before = ""): s
 export function activityCatalog(books: VocabBookInfo[], exerciseBooks: ExerciseBookInfo[] = [], courses: CourseInfo[] = []): { group: string; activities: { id: string; title: string }[] }[] {
   return [
     { group: ht("maths"), activities: [{ id: "columns", title: qt("modeColumns") }, { id: "quiz", title: qt("modeQuiz") }, { id: "calc", title: qt("modeCalc") }] },
-    { group: ht("sciences"), activities: [{ id: "chemistry", title: qt("modeChemistry") }] },
-    { group: ht("computing"), activities: [{ id: "linux", title: qt("modeLinux") }, { id: "sql", title: qt("modeSql") }, { id: "rust", title: qt("modeRust") }, { id: "ts", title: qt("modeTs") }, { id: "react", title: qt("modeReact") }, { id: "gcp", title: qt("modeGcp") }, { id: "cf", title: qt("modeCf") }] },
+    { group: ht("sciences"), activities: [{ id: "chemistry", title: qt("modeChemistry") }, ...books.filter((b) => b.kind === "formulas").map((b) => ({ id: `vocab-${b.slug}`, title: `📐 ${bookTitle(b)}` }))] },
+    { group: ht("computing"), activities: [{ id: "linux", title: qt("modeLinux") }, { id: "sql", title: qt("modeSql") }, { id: "rust", title: qt("modeRust") }, { id: "ts", title: qt("modeTs") }, { id: "react", title: qt("modeReact") }, { id: "gcp", title: qt("modeGcp") }, { id: "cf", title: qt("modeCf") }, { id: "github", title: qt("modeGithub") }, { id: "deploy", title: qt("modeDeploy") }, { id: "node", title: qt("modeNode") }, { id: "linkml", title: qt("modeLinkml") }] },
     { group: ht("economics"), activities: [{ id: "econ", title: qt("modeEcon") }, { id: "marx", title: qt("modeMarx") }] },
     {
       group: ht("languages"),
-      activities: [
-        ...books.map((b) => ({ id: `vocab-${b.slug}`, title: `${b.kind === "characters" ? "✍️" : "💬"} ${bookTitle(b)}${courseLabel(b, courses, " · ")}` })),
-      ],
+      activities: books.filter((b) => b.kind !== "characters" && b.kind !== "sounds" && b.kind !== "formulas").map((b) => ({ id: `vocab-${b.slug}`, title: `💬 ${bookTitle(b)}${courseLabel(b, courses, " · ")}` })),
+    },
+    {
+      group: ht("characters"),
+      activities: books.filter((b) => b.kind === "characters").map((b) => ({ id: `vocab-${b.slug}`, title: `✍️ ${bookTitle(b)}${courseLabel(b, courses, " · ")}` })),
+    },
+    {
+      group: ht("sounds"),
+      activities: books.filter((b) => b.kind === "sounds").map((b) => ({ id: `vocab-${b.slug}`, title: `🎧 ${bookTitle(b)}` })),
     },
     { group: lt("group"), activities: courses.map((c) => ({ id: `lessons-${c.id}`, title: `${c.icon} ${c.title}` })) },
     { group: wt("home"), activities: exerciseBooks.map((b) => ({ id: `workbook-${b.id}`, title: `✏️ ${b.source}` })) },
     {
-      group: dt("group"),
+      group: labName("discover", "group"),
       activities: [
-        { id: "discover-dice", title: dt("diceTitle") },
-        { id: "discover-coins", title: dt("coinsTitle") },
-        { id: "discover-puzzles", title: dt("puzzlesTitle") },
+        { id: "discover-dice", title: labName("discover", "diceTitle") },
+        { id: "discover-coins", title: labName("discover", "coinsTitle") },
+        { id: "discover-puzzles", title: labName("discover", "puzzlesTitle") },
       ],
     },
     {
-      group: pt("group"),
+      group: labName("physics", "group"),
       activities: [
-        { id: "discover-throw", title: pt("throwTitle") },
-        { id: "discover-pendulum", title: pt("pendulumTitle") },
-        { id: "discover-lenses", title: pt("lensesTitle") },
-        { id: "discover-circuits", title: pt("circuitsTitle") },
+        { id: "discover-throw", title: labName("physics", "throwTitle") },
+        { id: "discover-pendulum", title: labName("physics", "pendulumTitle") },
+        { id: "discover-lenses", title: labName("physics", "lensesTitle") },
+        { id: "discover-circuits", title: labName("physics", "circuitsTitle") },
       ],
     },
     {
-      group: at("group"),
+      group: labName("astro", "group"),
       activities: [
-        { id: "discover-moon", title: at("moonTitle") },
-        { id: "discover-seasons", title: at("seasonsTitle") },
-        { id: "discover-eclipses", title: at("eclipsesTitle") },
-        { id: "discover-planets", title: at("planetsTitle") },
+        { id: "discover-moon", title: labName("astro", "moonTitle") },
+        { id: "discover-seasons", title: labName("astro", "seasonsTitle") },
+        { id: "discover-eclipses", title: labName("astro", "eclipsesTitle") },
+        { id: "discover-planets", title: labName("astro", "planetsTitle") },
       ],
     },
     {
-      group: mt("group"),
+      group: labName("math", "group"),
       activities: [
-        { id: "discover-koch", title: mt("kochTitle") },
-        { id: "discover-mandelbrot", title: mt("mandelbrotTitle") },
-        { id: "discover-chaosgame", title: mt("chaosTitle") },
-        { id: "discover-lorenz", title: mt("lorenzTitle") },
-        { id: "discover-logistic", title: mt("logisticTitle") },
+        { id: "discover-koch", title: labName("math", "kochTitle") },
+        { id: "discover-mandelbrot", title: labName("math", "mandelbrotTitle") },
+        { id: "discover-chaosgame", title: labName("math", "chaosTitle") },
+        { id: "discover-lorenz", title: labName("math", "lorenzTitle") },
+        { id: "discover-logistic", title: labName("math", "logisticTitle") },
       ],
     },
     {
       group: ht("chembio"),
       activities: [
         { id: "chembio", title: qt("modeChemBio") },
-        { id: "discover-molecules", title: bt("moleculesTitle") },
-        { id: "discover-genetics", title: bt("geneticsTitle") },
-        { id: "discover-cells", title: bt("cellsTitle") },
-        { id: "discover-ecology", title: bt("ecologyTitle") },
+        { id: "discover-molecules", title: labName("bio", "moleculesTitle") },
+        { id: "discover-genetics", title: labName("bio", "geneticsTitle") },
+        { id: "discover-cells", title: labName("bio", "cellsTitle") },
+        { id: "discover-ecology", title: labName("bio", "ecologyTitle") },
       ],
     },
   ];
@@ -329,6 +364,14 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
                     ? "gcp"
                     : (CF_TOPICS as string[]).includes(topic)
                       ? "cf"
+                    : (GITHUB_TOPICS as string[]).includes(topic)
+                      ? "github"
+                    : (DEPLOY_TOPICS as string[]).includes(topic)
+                      ? "deploy"
+                    : (NODE_TOPICS as string[]).includes(topic)
+                      ? "node"
+                    : (LINKML_TOPICS as string[]).includes(topic)
+                      ? "linkml"
                     : (MARX_TOPICS as string[]).includes(topic)
                       ? "marx"
                     : (ECON_TOPICS as string[]).includes(topic)
@@ -371,29 +414,29 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
   );
   sciences.append(labs);
 
-  // Chemistry and biology: the balancing test (docs/question-generators.md#balancing), then the labs (docs/discover.md).
+  // Chemistry and biology: the balancing test (docs/question-generators.md#balancing-equations), then the labs (docs/discover.md).
   const chembio = el("div", "activity-group");
   chembio.append(el("h2", "activity-group-title", ht("chembio")));
   const bench = el("div", "activity-grid");
   bench.append(
     card("chembio", qt("modeChemBio"), ht("chembioText"), reviewStatus(toReview("chembio")), () => ctx.open({ mode: "quiz", subject: "chembio" })),
-    card("discover-molecules", bt("moleculesTitle"), bt("moleculesText"), null, () => ctx.open({ mode: "discover", activity: "molecules" })),
-    card("discover-genetics", bt("geneticsTitle"), bt("geneticsText"), null, () => ctx.open({ mode: "discover", activity: "genetics" })),
-    card("discover-cells", bt("cellsTitle"), bt("cellsText"), null, () => ctx.open({ mode: "discover", activity: "cells" })),
-    card("discover-ecology", bt("ecologyTitle"), bt("ecologyText"), null, () => ctx.open({ mode: "discover", activity: "ecology" })),
+    card("discover-molecules", labName("bio", "moleculesTitle"), labName("bio", "moleculesText"), null, () => ctx.open({ mode: "discover", activity: "molecules" })),
+    card("discover-genetics", labName("bio", "geneticsTitle"), labName("bio", "geneticsText"), null, () => ctx.open({ mode: "discover", activity: "genetics" })),
+    card("discover-cells", labName("bio", "cellsTitle"), labName("bio", "cellsText"), null, () => ctx.open({ mode: "discover", activity: "cells" })),
+    card("discover-ecology", labName("bio", "ecologyTitle"), labName("bio", "ecologyText"), null, () => ctx.open({ mode: "discover", activity: "ecology" })),
   );
   chembio.append(bench);
 
   // Mathematical curiosities: fractals and chaos (docs/discover.md#mathematical-curiosities).
   const curiosities = el("div", "activity-group");
-  curiosities.append(el("h2", "activity-group-title", mt("group")));
+  curiosities.append(el("h2", "activity-group-title", labName("math", "group")));
   const oddities = el("div", "activity-grid");
   oddities.append(
-    card("discover-koch", mt("kochTitle"), mt("kochText"), null, () => ctx.open({ mode: "discover", activity: "koch" })),
-    card("discover-mandelbrot", mt("mandelbrotTitle"), mt("mandelbrotText"), null, () => ctx.open({ mode: "discover", activity: "mandelbrot" })),
-    card("discover-chaosgame", mt("chaosTitle"), mt("chaosText"), null, () => ctx.open({ mode: "discover", activity: "chaosgame" })),
-    card("discover-lorenz", mt("lorenzTitle"), mt("lorenzText"), null, () => ctx.open({ mode: "discover", activity: "lorenz" })),
-    card("discover-logistic", mt("logisticTitle"), mt("logisticText"), null, () => ctx.open({ mode: "discover", activity: "logistic" })),
+    card("discover-koch", labName("math", "kochTitle"), labName("math", "kochText"), null, () => ctx.open({ mode: "discover", activity: "koch" })),
+    card("discover-mandelbrot", labName("math", "mandelbrotTitle"), labName("math", "mandelbrotText"), null, () => ctx.open({ mode: "discover", activity: "mandelbrot" })),
+    card("discover-chaosgame", labName("math", "chaosTitle"), labName("math", "chaosText"), null, () => ctx.open({ mode: "discover", activity: "chaosgame" })),
+    card("discover-lorenz", labName("math", "lorenzTitle"), labName("math", "lorenzText"), null, () => ctx.open({ mode: "discover", activity: "lorenz" })),
+    card("discover-logistic", labName("math", "logisticTitle"), labName("math", "logisticText"), null, () => ctx.open({ mode: "discover", activity: "logistic" })),
   );
   curiosities.append(oddities);
 
@@ -407,6 +450,10 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
     card("react", qt("modeReact"), ht("reactText"), reviewStatus(toReview("react")), () => ctx.open({ mode: "quiz", subject: "react" })),
     card("gcp", qt("modeGcp"), ht("gcpText"), reviewStatus(toReview("gcp")), () => ctx.open({ mode: "quiz", subject: "gcp" })),
     card("cf", qt("modeCf"), ht("cfText"), reviewStatus(toReview("cf")), () => ctx.open({ mode: "quiz", subject: "cf" })),
+    card("github", qt("modeGithub"), ht("githubText"), reviewStatus(toReview("github")), () => ctx.open({ mode: "quiz", subject: "github" })),
+    card("deploy", qt("modeDeploy"), ht("deployText"), reviewStatus(toReview("deploy")), () => ctx.open({ mode: "quiz", subject: "deploy" })),
+    card("node", qt("modeNode"), ht("nodeText"), reviewStatus(toReview("node")), () => ctx.open({ mode: "quiz", subject: "node" })),
+    card("linkml", qt("modeLinkml"), ht("linkmlText"), reviewStatus(toReview("linkml")), () => ctx.open({ mode: "quiz", subject: "linkml" })),
   );
   computing.append(shell);
 
@@ -423,6 +470,14 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
   const languages = el("div", "activity-group");
   languages.append(el("h2", "activity-group-title", ht("languages")));
   const shelf = el("div", "activity-grid");
+  // Alphabets, kana, kanji, ancient scripts: the characters books, a group of their own (docs/home.md).
+  const characters = el("div", "activity-group");
+  characters.append(el("h2", "activity-group-title", ht("characters")));
+  const signGrid = el("div", "activity-grid");
+  // Sounds to recognise (birds first, docs/birds.md): a group of their own.
+  const soundGroup = el("div", "activity-group");
+  soundGroup.append(el("h2", "activity-group-title", ht("sounds")));
+  const soundGrid = el("div", "activity-grid");
   // A language with several books: one card for them all (its page opens each), unless the player keeps them apart.
   const hiddenBooks = new Set(ctx.user.hidden ?? []);
   // Every book, the language courses' words and letters included (course-<id>, course-<id>-letters): a language
@@ -433,7 +488,7 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
   const grouped = new Map(shelvesOf(shown).filter((s) => !shelfApart(s.lang)).map((s) => [s.lang, s]));
   const placed = new Set<string>();
   for (const book of ownBooks) {
-    const together = book.kind !== "characters" && !hiddenBooks.has(`vocab-${book.slug}`) ? grouped.get(book.term) : undefined;
+    const together = book.kind !== "characters" && book.kind !== "sounds" && book.kind !== "formulas" && !hiddenBooks.has(`vocab-${book.slug}`) ? grouped.get(book.term) : undefined;
     if (together) {
       if (placed.has(together.lang)) continue;
       placed.add(together.lang);
@@ -453,6 +508,27 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
     }
     const mine = progress?.books[book.id];
     const signs = book.kind === "characters";
+    // The formula book: with the sciences (docs/formulas.md).
+    if (book.kind === "formulas") {
+      const status =
+        mine && mine.due > 0
+          ? { text: mine.due === 1 ? ht("oneCardDue") : ht("cardsDue", { count: mine.due }), waiting: true }
+          : mine && mine.started > 0
+            ? { text: ht("upToDate"), waiting: false }
+            : { text: ht("formulasNotStarted", { count: book.entries }), waiting: false };
+      labs.append(card(`vocab-${book.slug}`, `📐 ${bookTitle(book)}`, vt("formulasLine"), status, () => ctx.open({ mode: "vocab", book: book.id })));
+      continue;
+    }
+    if (book.kind === "sounds") {
+      const heard =
+        mine && mine.due > 0
+          ? { text: mine.due === 1 ? ht("oneSoundDue") : ht("soundsDue", { count: mine.due }), waiting: true }
+          : mine && mine.started > 0
+            ? { text: ht("upToDate"), waiting: false }
+            : { text: ht("soundsNotStarted", { count: book.entries }), waiting: false };
+      soundGrid.append(card(`vocab-${book.slug}`, `🎧 ${bookTitle(book)}`, book.credit ? soundsCredit(book) : "", heard, () => ctx.open({ mode: "vocab", book: book.id })));
+      continue;
+    }
     const status =
       mine && mine.due > 0
         ? signs
@@ -461,14 +537,16 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
         : mine && mine.started > 0
           ? { text: ht("upToDate"), waiting: false }
           : { text: ht(signs ? "charsNotStarted" : "notStarted", { count: book.entries }), waiting: false };
-    shelf.append(
+    (signs ? signGrid : shelf).append(
       card(`vocab-${book.slug}`, `${signs ? "✍️" : "💬"} ${bookTitle(book)}`, labelOf(book), status, () =>
         ctx.open({ mode: "vocab", book: book.id }),
       ),
     );
   }
-  if (ownBooks.length === 0) shelf.append(el("p", "empty small", ht("noBooks")));
+  if (!ownBooks.some((b) => b.kind !== "characters" && b.kind !== "sounds" && b.kind !== "formulas")) shelf.append(el("p", "empty small", ht("noBooks")));
   languages.append(shelf);
+  characters.append(signGrid);
+  soundGroup.append(soundGrid);
 
   // Language courses: lessons with their exercises and words (docs/language-courses.md); a group of their own, before the vocabulary.
   const courseGroup = el("div", "activity-group");
@@ -490,36 +568,36 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
 
   // Discover: experiments rather than exercises (docs/discover.md).
   const discover = el("div", "activity-group");
-  discover.append(el("h2", "activity-group-title", dt("group")));
+  discover.append(el("h2", "activity-group-title", labName("discover", "group")));
   const lab = el("div", "activity-grid");
   lab.append(
-    card("discover-dice", dt("diceTitle"), dt("diceText"), null, () => ctx.open({ mode: "discover", activity: "dice" })),
-    card("discover-coins", dt("coinsTitle"), dt("coinsText"), null, () => ctx.open({ mode: "discover", activity: "coins" })),
-    card("discover-puzzles", dt("puzzlesTitle"), dt("puzzlesText"), null, () => ctx.open({ mode: "discover", activity: "puzzles" })),
+    card("discover-dice", labName("discover", "diceTitle"), labName("discover", "diceText"), null, () => ctx.open({ mode: "discover", activity: "dice" })),
+    card("discover-coins", labName("discover", "coinsTitle"), labName("discover", "coinsText"), null, () => ctx.open({ mode: "discover", activity: "coins" })),
+    card("discover-puzzles", labName("discover", "puzzlesTitle"), labName("discover", "puzzlesText"), null, () => ctx.open({ mode: "discover", activity: "puzzles" })),
   );
   discover.append(lab);
 
   // The physics playground: the same pattern, with simulations (docs/discover.md).
   const physics = el("div", "activity-group");
-  physics.append(el("h2", "activity-group-title", pt("group")));
+  physics.append(el("h2", "activity-group-title", labName("physics", "group")));
   const playground = el("div", "activity-grid");
   playground.append(
-    card("discover-throw", pt("throwTitle"), pt("throwText"), null, () => ctx.open({ mode: "discover", activity: "throw" })),
-    card("discover-pendulum", pt("pendulumTitle"), pt("pendulumText"), null, () => ctx.open({ mode: "discover", activity: "pendulum" })),
-    card("discover-lenses", pt("lensesTitle"), pt("lensesText"), null, () => ctx.open({ mode: "discover", activity: "lenses" })),
-    card("discover-circuits", pt("circuitsTitle"), pt("circuitsText"), null, () => ctx.open({ mode: "discover", activity: "circuits" })),
+    card("discover-throw", labName("physics", "throwTitle"), labName("physics", "throwText"), null, () => ctx.open({ mode: "discover", activity: "throw" })),
+    card("discover-pendulum", labName("physics", "pendulumTitle"), labName("physics", "pendulumText"), null, () => ctx.open({ mode: "discover", activity: "pendulum" })),
+    card("discover-lenses", labName("physics", "lensesTitle"), labName("physics", "lensesText"), null, () => ctx.open({ mode: "discover", activity: "lenses" })),
+    card("discover-circuits", labName("physics", "circuitsTitle"), labName("physics", "circuitsText"), null, () => ctx.open({ mode: "discover", activity: "circuits" })),
   );
   physics.append(playground);
 
   // Astronomy: geometric models of the sky, the same pattern again.
   const astronomy = el("div", "activity-group");
-  astronomy.append(el("h2", "activity-group-title", at("group")));
+  astronomy.append(el("h2", "activity-group-title", labName("astro", "group")));
   const sky = el("div", "activity-grid");
   sky.append(
-    card("discover-moon", at("moonTitle"), at("moonText"), null, () => ctx.open({ mode: "discover", activity: "moon" })),
-    card("discover-seasons", at("seasonsTitle"), at("seasonsText"), null, () => ctx.open({ mode: "discover", activity: "seasons" })),
-    card("discover-eclipses", at("eclipsesTitle"), at("eclipsesText"), null, () => ctx.open({ mode: "discover", activity: "eclipses" })),
-    card("discover-planets", at("planetsTitle"), at("planetsText"), null, () => ctx.open({ mode: "discover", activity: "planets" })),
+    card("discover-moon", labName("astro", "moonTitle"), labName("astro", "moonText"), null, () => ctx.open({ mode: "discover", activity: "moon" })),
+    card("discover-seasons", labName("astro", "seasonsTitle"), labName("astro", "seasonsText"), null, () => ctx.open({ mode: "discover", activity: "seasons" })),
+    card("discover-eclipses", labName("astro", "eclipsesTitle"), labName("astro", "eclipsesText"), null, () => ctx.open({ mode: "discover", activity: "eclipses" })),
+    card("discover-planets", labName("astro", "planetsTitle"), labName("astro", "planetsText"), null, () => ctx.open({ mode: "discover", activity: "planets" })),
   );
   astronomy.append(sky);
 
@@ -527,11 +605,36 @@ export async function homeView(ctx: HomeContext): Promise<HTMLElement> {
   // (docs/home.md#arranging). Activities the player's account hides are not shown; a group left empty goes too.
   const catalog = activityCatalog(books, exerciseBooks, courses);
   const titled = (group: HTMLElement): string => group.querySelector(".activity-group-title")?.textContent ?? "";
-  const named: [string, HTMLElement][] = [
+  // The groups of the areas the account's type may open (docs/access.md).
+  const areaOpen = (group: string): boolean => {
+    const area = areaOfGroup(group);
+    return !ctx.areas || area === null || ctx.areas.includes(area);
+  };
+  const named: [string, HTMLElement][] = ([
     ["maths", maths], ["sciences", sciences], ["computing", computing], ["economics", economics], ["courses", courseGroup],
-    ["languages", languages], ["workbooks", workbooks], ["discover", discover], ["physics", physics], ["astronomy", astronomy],
+    ["languages", languages], ["characters", characters], ["sounds", soundGroup], ["workbooks", workbooks], ["discover", discover], ["physics", physics], ["astronomy", astronomy],
     ["curiosities", curiosities], ["chembio", chembio],
-  ];
+  ] as [string, HTMLElement][]).filter(([id]) => areaOpen(id));
+
+  // A new player, on its own account: what it would like to learn, once (docs/home.md#welcome).
+  const untouched =
+    profile !== null &&
+    profile.skills.length === 0 &&
+    profile.operators.every((o) => o.total === 0) &&
+    Object.values(progress?.books ?? {}).every((b) => b.started === 0) &&
+    courses.every((c) => c.done === 0);
+  if (ctx.canHide && untouched && !ctx.user.layout?.welcomed && !ctx.user.layout?.groups && (ctx.user.hidden ?? []).length === 0) {
+    const { welcomeView } = await import("./welcome");
+    return welcomeView({
+      user: ctx.user,
+      groups: named
+        .map(([id, group]) => ({ id, activities: catalog.find((g) => g.group === titled(group))?.activities.map((a) => a.id) ?? [] }))
+        .filter((g) => g.activities.length > 0),
+      saveHidden: (hidden) => store.setHidden(ctx.user.id, hidden),
+      saveLayout: (layout) => store.setLayout(ctx.user.id, layout),
+      done: () => ctx.rerender?.(),
+    });
+  }
   const arranged = arrangeHome(
     named.map(([id, group]) => ({ id, el: group })),
     {

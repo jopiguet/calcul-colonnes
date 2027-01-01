@@ -1,5 +1,289 @@
 # Changelog
 
+## 10.1.1
+
+Security release, from the review of 10.1.0 (see [docs/security.md](docs/security.md)). Nothing changes for users.
+
+- **Dependencies:** hono 4.13.28 (wildcard middleware could be skipped by RegExpRouter, and five other advisories), @hono/node-server 2.2.0, vite 8.4.6 (dev server remote code execution), parse5 8.1.1 through jsdom 31.3.0; katex 0.19.8, Playwright 1.66.1, TypeScript 7.1.2 and the other minor and patch updates of Dependabot's npm group. `npm audit`: 0 vulnerabilities.
+- **Client address behind a proxy:** `TRUST_PROXY=true` read `CF-Connecting-IP` first, a header nothing sets on Cloud Run: a client could send its own and escape the per-address sign-in limit. `true` now reads only the `X-Forwarded-For` entry `PROXY_HOPS` from the end (default 1); `TRUST_PROXY=cloudflare` reads `CF-Connecting-IP`. **Behind a Cloudflare tunnel, change `TRUST_PROXY=true` to `cloudflare`.**
+- **Security headers** on every response: a Content Security Policy (scripts from the build only, no framing, no plugins), HSTS over HTTPS, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`. Violations are reported to `POST /api/csp-report` and logged.
+- **Request bodies over 1 MiB** are refused (`413 too_large`) before they are read.
+- **At most four password hashes at once** (about 32 MiB each); the others wait, so sign-ins spread over many addresses cannot fill the instance.
+- **CI:** `npm audit --omit=dev --audit-level=moderate` before the build; GitHub Actions pinned by commit SHA.
+- `npm run check:security` (36 checks), in CI; `tests/e2e/security.spec.ts` (the headers, an inline script blocked and reported, a large body refused); the test server collects CSP reports in `/tmp/luma-e2e-csp.log`.
+- Docs: `docs/security.md` (new), deployment, authentication, API, development, README, `.env.example`.
+
+## 10.1.0
+
+Account types and a management page of its own for the owner. See [docs/access.md](docs/access.md).
+
+- **Account types:** every account is *Famille*, *Amis* or *Investisseurs* (`accounts.account_type`). An invitation names the type of the account it creates; without one, an account is a friend; the owner's is family. The owner changes an account's type on the management page.
+- **The access grid** replaces *Moi seulement / Tous les comptes*: a line per area (maths, sciences, languages, computing, economics, discover, sounds), per vocabulary book imported, per workbook and for the written questions; a column per type (`content_access`).
+  - An item needs its area and its own line. Luma's own books (courses, notes, formulas) and the characters follow their area.
+  - **Protected content** (from a book, or under a licence that forbids commercial use) never opens to investors: its cell is greyed out, the server answers `409 protected_content`. A book is protected when imported (`vocab_books.from_book`); the owner can mark one it wrote, or one under an open licence, as not protected. Workbooks and the written questions are always protected.
+  - A closed area leaves the home page and the welcome page of that type's accounts (`account.areas` in the session); its routes answer `403 not_allowed` (`POST /api/attempts`, `POST /api/quizzes` of its subjects, `/api/courses/*`, `/api/exercises/*`), its books are not listed.
+  - One set of rules for the server and the browser: `shared/access.ts`; `server/access.ts` reads the grid, with a ten-second cache cleared on each change.
+- **🛠 Gestion**, the owner's management page (`#manage/<section>`, the 🛠 button of the top bar): *📊 Tableau de bord*, *👪 Comptes* (accounts and types, invitations, feedback), *🔐 Accès* (the grid), *📤 Exports*. The settings page keeps *Joueurs*, *Compte*, *Données*.
+- **Migration `044_account_types`** keeps what each account saw: every area open to every type; what was shared opened to family and friends. Every existing account but the owner's becomes a friend.
+- Routes: `PUT /api/admin/access`, `PUT /api/admin/books/:id/protected`, `PUT /api/admin/accounts/:id/type`; `POST /api/admin/invites` takes `type`; `GET /api/admin` returns the accounts, the grid and its rows. `PUT /api/admin/books/:id`, `/api/admin/exercise-books/:id` and `/api/admin/bank` are gone. `VocabBookInfo.visibility` becomes `protected`.
+- `npm run check:family`: 93 checks (the rules alone; investors, protected content, closed areas, type changes through the routes). `tests/e2e/family.spec.ts` covers the management page and the grid.
+- Docs: `docs/access.md` (new), API, authentication, database, user guide, metrics, vocabulary, exercises, question bank, development, README.
+
+## 10.0.0
+
+The first release of the business plan's 10.x series: the measures that tell whether
+Luma works, before payments (10.2). See [docs/metrics.md](docs/metrics.md).
+
+- **The owner's dashboard**, a section of the settings page (`#settings/dashboard`, owner only), week by week in the owner's time zone:
+  - **Gate 1:** families active in their 8th week (the bar marks 60%), learners whose first-try accuracy rises.
+  - **Tiles:** active learners (10 answers or more in the week), active days per learner, week-8 retention, progress pages opened by a parent.
+  - **Learning:** accuracy gain (last 4 weeks with answers against the first 4, median), delayed recall (cards answered 7 days or more after the last time), words newly known, levels passed.
+  - **Use:** active families, first session within 24 hours, flags and feedback per 1,000 answers, accounts by invitation.
+  - **Families by week of arrival**, the last 12 cohorts, share active in weeks 1, 2, 4 and 8.
+  - **Column arithmetic** over 28 days against the 28 before, with the mistakes recognised from the answer: the carry left out, the borrow left out, the wrong remainder (`classifyAttempt`).
+  - Totals only; in French, Spanish and English; tables on a phone keep their figures.
+- **The weekly report:** *Rapport de la semaine* downloads the week as Markdown (`GET /api/admin/metrics/report`); `npm run metrics:report` prints it from the database of `.env`.
+- **Events** (`events`): sign-ins (`session_start`), progress pages and book statistics opened (`progress_view`, through `POST /api/events`, once per half hour and player), the welcome page answered (`welcome_choice`).
+- **Vocabulary snapshots** (`vocab_snapshots`): each player's words known and mastered once a UTC day, after the first request of the day and at maintenance.
+- **Kept 13 months**, then purged by the maintenance run; both are in the account's data download. The privacy page says what is counted and for how long, in the three languages.
+- Migration `043_metrics`. Routes `GET /api/admin/metrics`, `GET /api/admin/metrics/report`, `POST /api/events`.
+- `npm run check:metrics` (66 checks: invented families, mistakes recognised, the routes on a fresh SQLite file, or on PostgreSQL with `CHECK_METRICS_POSTGRES`), added to CI; `tests/e2e/dashboard.spec.ts`.
+- Docs: `docs/metrics.md` (new), API, database, development, architecture, authentication, user guide, README.
+
+## 9.8.3
+
+- **Documentation brought up to date with the code** (no change to the app):
+  - `docs/api.md`: `GET /api/users/:id/quiz-stats` described, with its query and response; the index lists the sound, statistics, workbook and course routes; the subjects of `/api/users/:id/tests` include GitHub, deployment, Node.js and LinkML; `PUT /api/admin/exercise-books/:id`; `welcomed` in the layout.
+  - `docs/development.md`: the source files added since 9.0 (welcome page, test statistics, home layout, sounds, KaTeX loader, question texts, formulas, notes, birds, sound building, vocabulary export); the checks `check:formulas`, `check:notes`, `check:birds`, `check:sounds` in the table and before a release; 229 browser tests in 48 files, and the spec files missing from the table; `check:quiz` takes about ten minutes; `CHECK_SHOW`; 17 in-app courses.
+  - `docs/architecture.md`: what the maintenance imports at start (bank, workbooks, the courses', note and formula books) and the mistakes backfill; the test chunk at ~990 KB; `better-sqlite3` optional; `esbuild` and `espeak-ng`.
+  - `docs/database.md`: migrations 041 and 042, the book kinds `sounds` and `formulas`, the LinkML levels, `welcomed`, the next migration number.
+  - `docs/user-guide.md`: the welcome page; the other-side warning on a written card; English headings for Deployment and Node.js.
+  - `README.md`: the LinkML test; the GitHub course's ten parts; statistics per test, the welcome page and the other-side warning; `check:birds`, `check:notes`.
+  - Broken anchors fixed in `docs/birds.md` and in four code comments (`docs/progress.md`, which does not exist, now points to the user guide).
+- **Removed `tests/e2e/zz-shot.spec.ts`**, a screenshot script left from making the presentation deck: it tested nothing.
+
+## 9.8.2
+
+- **e2e `other-side.spec.ts` was flaky** (failed in CI, then 2 times in 3 locally): its card part took the session's first card, which the scheduler may draw in another order, may be a choice card, or may be ᐃᓄᐃᑦ, whose sound *inuit* is also a right answer for its meaning *les Inuit* (so no warning, rightly). The test now finds, through the API, the words whose sound draws the warning, and answers past other cards until one of them comes. No change to the app.
+
+## 9.8.1
+
+- **CI: no step over 30 minutes.** `checks.yml` ran everything in one job (the generator checks, then the e2e suite twice), close to its 30-minute limit. It is now parallel jobs: *checks* (build, the content checks, now with `check:formulas`, the workbook check, the image), *questions* (`check:quiz` alone) and *e2e* on SQLite and PostgreSQL, two shards each. Every job and step has a timeout of 30 minutes or less. In `release.yml`, the wait for a Checks run on the tagged commit is cut from 44 to 27 minutes, and its steps have timeouts too. No change to the app.
+
+## 9.8.0
+
+- **Statistics for each test subject**, like a book's: at the top of the subject's progress page, tiles (tests, questions and share right, the last 30 days, days in a row), right and wrong answers over the last 30 days, the last 20 tests' scores, each topic (weakest first, all time and the last 30 days) and each level (tests, share right, best score). `GET /api/users/:id/quiz-stats` over every test of the subject, counted in `shared/quiz/stats.ts`; `src/quiz-stats.ts` reuses the book statistics' panels. docs/user-guide.md.
+- **A welcome page for new players** (`src/welcome.ts`, docs/home.md#welcome): seven areas to choose from; the home page then shows only those (the rest hidden as *⋯ → Masquer* does, the chosen groups first), or *Tout montrer*. Shown once (`welcomed` in the home layout), and only to a player who has done nothing yet, has arranged nothing and hides nothing.
+- e2e: `welcome.spec.ts`; the statistics in `overview.spec.ts`; `goHome()` answers the welcome page with *Tout montrer*.
+
+## 9.7.0
+
+- **The word's other side is a warning, not a mistake.** In a written card, typing the word's sound where its meaning is asked (*qamutik* for ᖃᒧᑎᒃ, rōmaji for a kanji), its meaning in another language (*sledge* for a French question), or its meaning where a kanji's readings are asked, now shows *⚠ C'est sa prononciation. On demande son sens, en français.* (or the like): nothing is graded or recorded, the box does not move, what was typed stays selected in the field, and the same card is answered again. The server says so with the verdict `other` (`otherSide()` in `server/vocab.ts`); a letter of a script, whose meaning is its sound, is not concerned. docs/vocabulary.md; e2e `other-side.spec.ts`.
+
+## 9.6.2
+
+- **iPhone: no keyboard on a written card** (seen on the Inuktitut syllabics, answered in Latin letters). The card gave its field the focus on the next frame; iOS opens no keyboard for a focus given outside a tap, and a field that already has the focus then opens none when tapped. On a touch screen the field now waits for the tap; on a computer it still takes the focus at once. A tap on a field that has the focus anyway blurs and focuses it, which opens the keyboard. e2e: `phone-keyboard.spec.ts`.
+
+## 9.6.1
+
+- **CI failed on a job that is not Luma's:** a third workflow (pytest, `actions/checkout@v4`, `actions/setup-python@v5`) and Python tests of another project (`tests/test_h001*.py`, `tests/test_policy_register.py`, their AHV data) had been pushed into the repository; their CSVs and Git LFS captures are not here, so collection stopped at import. They are removed. Luma's own workflows, `checks.yml` and `release.yml`, are unchanged and already on Node 24 actions (`checkout@v7`, `setup-node@v7`, `upload-artifact@v7`, `google-github-actions/*@v3`). No change to the app.
+
+## 9.6.0
+
+- **Physics: constants and equations** (`content/formulas/physics.json`, docs/formulas.md), a book in *Sciences* for every account: 50 constants (CODATA 2022, IAU nominal values) and 149 equations (mechanics, fluids, thermodynamics, waves, optics, electricity, magnetism, Maxwell's equations, relativity, quanta, nuclei, geometry), named in French, Spanish and English. It runs on the vocabulary engine, both ways: the constant or equation drawn by KaTeX, its name asked; then the name, the value or the equation asked.
+- **A constant's value** is right at three significant digits or more, written as `6.67e-11`, `6,67·10⁻¹¹`, `6.67*10^(-11)` or `6.67\times10^{-11}`, with or without its symbol and unit; two digits are not enough. In multiple choice, its wrong options are the same constant with a digit or its power of ten changed.
+- **An equation** is typed in LaTeX or on a plain keyboard (`F=ma`, `v0`, `lambda`, `dQ/dt`, `∂Q/∂t`, `\frac{\partial Q}{\partial t}`, `div E`), drawn as it is typed, and right in any equivalent form: `shared/vocab/formula.ts` parses both equations and checks the answer at random values of the symbols, where the book's equation holds, and that it stops holding when one moves (`F = F` is wrong). A product without a sign is read both ways (`1/2mv^2`).
+- A fifth book kind, `formulas` (term language `zxx`), and migration 042; the book imported at start when it changes (`server/formulas.ts`); `npm run formulas:build`, `npm run check:formulas`; e2e `formulas.spec.ts`.
+
+## 9.5.0
+
+- **A LinkML course** (`src/courses/linkml/`, French, Spanish, English), *LinkML — a complete course*, in eight parts: the schema and its first commands; classes, slots, inheritance and `slot_usage`; types and enums, static and dynamic; constraints, keys, `any_of` and rules; data, inlining, validation and its plugins, conversion; the generators (JSON Schema, Pydantic, SQL, documentation, diagrams); URIs, mappings and RDF, OWL and SHACL; the project template, the linter, schemasheets, schema-automator, `SchemaView`, versions and linkml-map. Exercises with answers and sources for each part. As of the `linkml` package 1.12.
+- **The 🔗 LinkML test** in *Informatique*: four levels, eight topics in two groups (*Écrire un schéma*, *S'en servir*), 128 written questions (`shared/quiz/linkml/`, ids `lm-…`). A new subject: `QUIZ_VERSION` stays 6. Migration 041 adds the four level ids to the `quiz_results` check (SQLite rebuilds the table, keeping its rows).
+- `check:quiz` checks the LinkML questions; e2e: the course has 11 sections; the test's card, levels and groups; a test on generators and semantics, graded on the server; *Informatique* counts 11 cards.
+
+## 9.4.0
+
+- **The GitHub course, much expanded** (`src/courses/github/`, French, Spanish, English): ten parts instead of eight, 45 KB instead of 28 KB in English.
+  - **Part 9 — Apps you can install:** GitHub Desktop, the CLI (`gh`), GitHub Mobile, editor extensions and github.dev; GitHub Apps compared with OAuth apps (permissions, repositories, tokens, webhooks, rate limits); installing, reviewing and suspending apps; authenticating as an app (JWT, one-hour installation tokens, eight-hour user tokens, the October 2026 stateless tokens of about 520 characters); an app token in a workflow (`actions/create-github-app-token`); building your own (manifest, keys, webhook signatures, rate limits).
+  - **Part 10 — Around the code:** GitHub Pages (from a branch or a workflow, limits, domain verification), Packages and `ghcr.io`, Codespaces (dev containers, included core hours), Copilot (plans and AI credits since June 2026, the cloud agent and its review rules, code review, custom instructions).
+  - **New sections:** tags, releases and immutable releases; notifications and Markdown; reviewing well; account security (2FA, passkeys, fine-grained tokens, deploy keys); Actions policies; runners, minutes and debugging; newer supply-chain helpers (reachability analysis, Copilot Autofix, security campaigns).
+  - **Updated:** `pull_request_target` (refused fork checkouts in `actions/checkout`, blocked by default in public repositories from 2 December 2026), read-only caches for low-trust triggers and `cache-mode`, the example workflow on Node 22 and 24 with `actions/checkout@v7` and `actions/setup-node@v7`; two new exercises and their answers; sources for each new part.
+- **The 🐙 GitHub test:** a third group, *Outils et plateforme*, with two topics, `ghApps` and `ghPlatform`, and 32 new questions over the four levels (160 in all). `QUIZ_VERSION` 6; the new kinds are in `AVAILABILITY` from version 6, so saved tests are rebuilt unchanged. A wrong answer points to Part 9 or 10.
+- e2e: the course has 13 sections; the GitHub test's three groups; a test on the two new topics, graded on the server.
+
+## 9.3.1
+
+- **The cuneiform test failed in CI** (`document.fonts.check` false for 20 s). The three-glyph icon cuts shared the names of the whole fonts (*Noto Sans Cuneiform*, *Noto Sans Egyptian Hieroglyphs*), with a narrower range: a family split that way left Chromium, at times, reporting the whole font as not loaded. They are now a family of their own, *Luma Icons*, placed before those two in `--font`; the home page still fetches only the cuts (6 KB). The test loads the font as the page would (`document.fonts.load`), then checks it, as the lesson tests do.
+
+## 9.3.0
+
+- **Letters to type, for every language:** a written card shows, under the field, the Latin letters its book's answers use that a French, Swiss, Spanish or German keyboard lacks (ł in Inuktitut, š ž č in Bulgarian and Georgian, ā ḥ ṣ ʿ in Arabic and Aramaic, ṁ ṟ in Malayalam, þ in the runes…), after the language's own row. Taken from the whole book and direction, never from the word asked; at most 24 (`shared/vocab/letters.ts`, `letters` on the session's cards, cached ten minutes per book, emptied by an import).
+- `check:vocab`: which letters are offered; e2e: an invented book with ł and ŋ (`tests/e2e/fixtures/vocab-letters.json`).
+
+## 9.2.0
+
+- **The home page loads about ten times less.** The code it fetches drops from 4.7 MB (1.6 MB gzip) to 560 KB, sent as 146 KB:
+  - The tests (every generator and written question, 3.5 MB), the experiments and KaTeX come only when first opened (`import()`); the home page, the progress page and the settings import the light parts of `shared/quiz` only; the prompts and explanations of the generated questions moved to `src/quiz-i18n-questions.ts`, the experiments' names to `src/discover/names.ts`, the question bank's loading to `src/bank-load.ts`.
+  - **Compressed once, at build:** every text file of `dist/` is also written as `.br` and `.gz`, and the server sends the one the browser accepts. Before, nothing was compressed unless a proxy did it.
+  - **Fonts:** Fontsource's CSS for twelve script fonts (Tibetan, Malayalam, Inuktitut, Hebrew, Arabic, Georgian, Cyrillic, Greek, Runic, Imperial Aramaic…) has no unicode range, so any emoji or "＋" made the browser fetch them all. They are now declared with their scripts' ranges (`src/fonts-scripts.css`), and the course icons 𒀭 𒀝 𓋹 come from three-glyph cuts (3 KB each) instead of the whole cuneiform and hieroglyph fonts (870 KB). Fonts on the home page: 2.1 MB → 80 KB.
+- **🎯 Difficult words:** on a book's page and a shelf, once a word has been missed, a session of the cards answered wrong most often, as many as the cards per session, the most missed first (`purpose=hard`).
+- **Which words are where:** on a book's statistics, *acquis*, *connus*, *en cours* and each column of *Cartes par boîte* list their words, the most missed first (`GET /api/vocab/books/:id/words`).
+- **Layout:** a group on one line no longer clips its cards' borders and focus ring at the strip's edges; in *Paramètres*, the player's parts lose one frame, and the reading choice per course goes under the course's name on a phone instead of being cut short (*With the ques…*).
+- `check:vocab`: the difficult-words session; e2e: its button and session, the level and box lists.
+
+## 9.1.1
+
+- **The release image failed at start** (`EACCES: mkdir '/app/content/notes/sounds'`): bundled into `dist-server/index.js`, `notes-build.ts` took itself for the program and built the note books inside the server. Its command check now goes by name too, as the other scripts' (and `birds-fetch.ts`'s), and the server no longer imports the build at all: `server/notes.ts` finds the books itself.
+- **The note books were missing from the image:** `build:server` now copies `content/notes` beside the bundle, as `content/courses`; the server reads them from the sources or from `dist-server/content/notes`.
+- `check:notes`: the server reads the books where the build writes them, does not import the build, and `build:server` copies them. Rehearsed as the release does it: maintenance then the server, on PostgreSQL, from the image's files only, read-only, as an unprivileged user.
+
+## 9.1.0
+
+- **Musical notes in 🎧 Sons** ([Notes](docs/notes.md)), two books built into the app and shared with every account:
+  - **Notes à l'oreille** (20 cards): a note heard after middle C (C4 to C5), then the five black keys, then the note alone.
+  - **Notes sur la portée** (26 cards): a whole note on the treble staff (C4 to A5) or the bass staff (E2 to C4), with its ledger lines; heard once answered.
+- **Names in three languages:** choices in the interface's language (*do ré mi*, *do re mi*, *C D E*); typed, any of the three, and a black key by either name or with a sign (*C#*, *Db*, *do#*, *ré♭*). After the answer, the pitch (*B4*) and *clé de sol*, *clé de fa*, *après do* or *sans repère* in the interface's language.
+- **Nothing recorded:** `npm run notes:build` synthesizes every sound (eight decaying partials, equal temperament, A4 = 440 Hz) and draws every staff (SVG to PNG; the clefs' outlines from Noto Music, SIL OFL, with its licence in `content/notes/`). The books (1.5 MB) are committed and imported at start whenever they change (`server/notes.ts`).
+- **Sound books:** an entry may have a picture too; then the picture is the question and the recording plays with the answer. A sound book's groups are said in the interface's language.
+- `check:notes` (in CI) and `notes.spec.ts`.
+
+## 9.0.2
+
+- **`npm run birds:fetch` no longer stops at a busy xeno-canto:** a 502, 503, 429 or dropped connection is tried again after 2, 5, 15 and 30 s (or the server's *Retry-After*); a bird or recording still unreachable is left out, named at the end of the run, and fetched by the next run (what is downloaded is kept). A download refused (404, 403) is left out too. One second between birds.
+- `check:birds`: a fake xeno-canto answering 502 then 200, and 503 for good.
+
+## 9.0.1
+
+- **`npm run birds:fetch` seemed to do nothing:** its hidden key prompt was wiped by readline as it started waiting, leaving a blank line. The key is now read from raw keyboard input: the prompt stays, a * shows for each character (pasting works), Backspace and Ctrl+C work.
+- **Progress and errors:** a line per bird (`[12/42] Sylvia atricapilla`) and "Searching xeno-canto…" after the key; a network failure names the host and its cause (`ENOTFOUND`, a refused connection) instead of "fetch failed".
+
+## 9.0.0
+
+- **A new section, 🎧 Sons: recognising sounds, starting with birds** ([Birds](docs/birds.md)). Three bird books: *Oiseaux d'Europe* (42), *Oiseaux de Méditerranée et des Baléares* (42, the Balearic warbler and shearwater, Eleonora's falcon…), *Oiseaux de Suisse et des Alpes* (41, the wallcreeper, the capercaillie…). A card plays a recording; the answer is the bird's name, chosen among four at first, typed from box 3 (in French, Spanish or English, an optional part left out, or the scientific name). After the answer: the scientific name, song or call, and the recording's credit.
+- **Songs first, calls later:** a bird's call joins the new cards once its song has reached box 3; a bird with no usable song starts with its call.
+- **`npm run birds:fetch -- europe | mediterranean | alps | all`:** fetches from xeno-canto's API (version 3; the free key typed in at a hidden prompt, never stored or printed) a song and a call per bird: quality A or B, no other species in the background if possible, a licence that allows trimming (no ND), the book's countries first; trims each to 20 s of mono MP3 with ffmpeg; writes `data/birds/<book>/birds.json`, the recordings and `CREDITS.md`. Recordings stay in `data/`, never in the project. `--dry` shows the choice without downloading; a stopped run resumes.
+- **Sound books in the vocabulary engine:** a fourth kind of book, `sounds`; an entry's `audio` file, read by `vocab:import` (MP3, Ogg, Opus, M4A, WAV, at most 4 MB) and stored once by its SHA-256 (migration `040_vocab_sounds`: the kind allowed, `vocab_sounds`, `audio` on `vocab_entries`); `GET /api/vocab/sounds/:hash`; `vocab:export` writes the recordings back; only the "recognise" direction; kept off the language shelves. The species lists (names only, IOC/CINFO/SEO) are in `content/birds/`.
+- **Home page:** the *Sons* group, after *Caractères*; it can be hidden or moved like the others.
+- `check:birds` (in CI): the lists, the choice of a recording, the whole fetch against a fake xeno-canto, the format, a call waiting for its song; `birds.spec.ts` on an invented sound book (tones, invented birds).
+
+## 8.11.0
+
+- **Two new courses, two living alphabets** ([Language courses](docs/language-courses.md)):
+  - **🌹 Bulgarian** (`bulgarian`, `bg`): Cyrillic and where it was born (Preslav, after Cyril and Methodius's Glagolitic); the 30 letters in three steps (as in English and false friends, the letters from Greek, the Slavic letters with ъ and щ); the article at the end of the word (градът, жената, селото), "to be" and questions with ли; numbers to a hundred. 40 words, 30 letter cards.
+  - **🍇 Georgian** (`georgian`, `ka`): the three scripts (asomtavruli, nuskhuri, mkhedruli) and the mtavruli capitals; vowels and first consonants; aspirates and ejectives (ქარი wind, კარი door); the last ten letters and the consonant clusters; greetings ("victory"), no gender; counting by twenties. 39 words, 33 letter cards.
+- **Answers** in the script or in Latin letters: the `bulgarian` fold and `bg` rules (the official transliteration, *ž č š ă c x* also accepted); the `georgian` fold and `ka` rules (the national transliteration, the ejective's apostrophe counted, the scholarly dots and the Mtavruli capitals accepted).
+- **Sounds:** both courses can be listened to, from the script, in eSpeak NG's Bulgarian and Georgian voices ([Sounds](docs/sounds.md)): 175 and 101 sounds, words of the lessons and letter cards.
+- **Fonts:** Noto Sans's Cyrillic subsets and Noto Sans Georgian (`@fontsource/noto-sans-georgian`, SIL OFL), for Mkhedruli, Mtavruli, Asomtavruli and Nuskhuri; Cyrillic and Georgian runs in a lesson are marked `lang="bg"` and `lang="ka"`.
+- `check-lessons` and `check-vocab` cases for both keys; an e2e test of both courses (fonts, language, answers in both alphabets, the apostrophe, a ▶). The app now has 1,000 lesson exercises.
+
+## 8.10.0
+
+- **A new course, 𐡀 Imperial Aramaic** (`aramaic`, language `arc`; [Language courses](docs/language-courses.md)): the written Aramaic of the Assyrian and Persian empires, about 600–330 BCE, in five lessons: the script and its first eleven letters, the second half of the alphabet, the states of the noun (*mlk*, *mlkʾ*, *mlkyn*, *mlkyʾ*; *zy*), the Persian kings' names and the Elephantine papyri with the greeting of a letter, then the number signs and the dating of a contract. 34 words; 28 cards for the letters (sound or name) and six number signs, in the *Caractères* group.
+- **The script:** right to left in Noto Sans Imperial Aramaic (`@fontsource/noto-sans-imperial-aramaic`, SIL OFL), loaded for U+10840–1085F only; each run is set apart (`<bdi dir="rtl" lang="arc">`).
+- **Answers** in letters or consonant transliteration, the `aramaic` fold and the vocabulary's `arc` rules: ʾ may be typed ', ʿ `, *š* *sh*; ḥ ṭ ṣ without their dot; added vowels ignored; *mlk* stays apart from *mlkʾ*, *ʿbd* from *ʾbd*.
+- **An English meaning's short side after " / ":** a word of its own is accepted alone (*recklessness* for "lack of scruple / recklessness"), besides the end it may replace (*to go down* for "to go up / down"). A short function word alone (*down*) still is not.
+- `check-lessons` and `check-vocab` cases for Aramaic and the slash rule; an e2e test of the course (font, direction, transliteration, the letters among the characters).
+
+## 8.9.1
+
+- **The reading in Latin letters, chosen per course** ([Vocabulary › The reading in Latin letters](docs/vocabulary.md#the-reading-in-latin-letters)): a language course's words and letters share one choice, set on either book's page or in *⚙️ Paramètres › 👁️ Affichage*, which now lists every course and book with readings, one line and one list each. The common choice for every book and the *same choice in every book* box are gone; a shelf session follows each word's own course (`sourceBook` on the card). Stored as `users.prefs.readings` by course key; 8.9.0's per-book choices fold into their course, its common choice stays the default of a course without one.
+- **The home page's groups keep their order** ([Home page](docs/home.md#arranging)): what waits no longer moves a group to the top; it still comes first inside its group, and *N en attente* beside the group's title says what waits in it.
+
+## 8.9.0
+
+- **⚙️ Settings, reorganised** ([User guide › Settings](docs/user-guide.md#settings)): the account page becomes *⚙️ Paramètres*, in sections: *👤 Joueurs*, *🔑 Compte*, *📦 Données*, and for the owner *📚 Contenus* and *👪 Famille*. Tabs on a wide screen, a drop-down list on a phone. *Joueurs* shows one player at a time, chosen in a list (the player in play first), in parts that open and close: display, activities, sharing, own sign-in; adding a shared player sits under it. Activities come in one group per subject, closed until opened, with their count (*3 sur 3*) and *Tout* / *Rien*. *Contenus* lists the books by language, then workbooks and questions, with a search box.
+- **The browser's Back button leaves the settings:** the page has its own history entry, `#settings/<section>`; Back (the browser's or the page's) returns to the screen it was opened from, changing section does not add entries, and a reload stays on the section.
+- **The reading in Latin letters is each player's own, on every device** ([Vocabulary › The reading in Latin letters](docs/vocabulary.md#the-reading-in-latin-letters)): *Toujours* / *Après la réponse* / *Jamais*, for every book and per book, is kept with the player on the server rather than in the browser, and set from the book's page or from *👁️ Affichage* in the settings. A choice a device held before moves to the player the first time the book opens there.
+- **Migration `039_user_prefs`:** `prefs` on `users`; `PUT /api/users/:id/prefs` ([API](docs/api.md#put-apiusersidprefs)), for the player's account or the player's own session; `prefs` returned with the player and in the data export.
+- **A *Caractères* group on the home page:** the books of characters (kana and kanji, each script course's letters or signs) leave *Langues* for a group of their own, after it.
+- `settings.spec.ts`: sections and the address, Back and Forward, a reload, the phone's list, one player at a time and *Tout* / *Rien*, the reading synced between two devices and its validation, the new home group. `auth`, `family`, `sharing` and `workbook` specs follow the new page.
+
+## 8.8.0
+
+- **🦁 Linear Elamite, a script course** ([Language courses](docs/language-courses.md)): 5 lessons, 20 exercises, 36 words, in French, Spanish and English, with 144 sign cards. The script of Elam, southern Iran, about 2300–1880 BCE, deciphered in 2022: its story and the debate around it, how its vowel, syllable and consonant signs work, the five vowels, the a, e and i, o, u and ů series, the consonant signs, then names: Hatamti, *zemt* "king", Eparti, Puzur-Sušinak, Sušinak, Napireša. Values follow Desset's latest table; the numbered readings of the 2025 plate (*hi* for *he*, *ku₂* for *ko*) are given and accepted. Each card shows the sign's number and its region (general, south-west, south-east).
+- **Luma Linear Elamite, a font of the 348 signs** (`fonts/linear-elamite`, SIL Open Font License): drawn by Joachim Piguet after the sign list of Desset et al. 2022, numbered LE001–LE348 and encoded at U+E001–U+E15C in the Private Use Area until Unicode encodes the script. Sources, readings table and build scripts are in the folder; `src/fonts/LumaLinearElamite.woff2` (80 KB) is fetched only when a page shows a sign.
+- **The `elamite` fold:** strict answers count in signs or in transliteration, with *ů* typed *u* and *š* typed *sh*; the vocabulary books accept the same (`elx`). The key row writes *š* and *ů*.
+- `lessons.spec.ts`: the course, its font and its answers; `check:lessons` and `check:vocab` cover the new key.
+
+## 8.7.0
+
+- **📦 Node.js et npm, a test and a course** ([Question generators › Node.js and npm](docs/question-generators.md#nodejs-and-npm)): four levels, *Débutant* to *Expert*, eight topics in two groups, *La plateforme Node.js* (the runtime and its versions, ESM and CommonJS, the event loop, promises and streams, the built-in APIs) and *npm et l'écosystème* (`package.json` and semver, installing, lockfiles and workspaces, publishing, security and the supply chain). 128 written questions in French, Spanish and English, current as of November 2026: the yearly release model from Node 27, `require(esm)`, type stripping, Corepack leaving Node 25, npm's token changes after the 2025 worms, trusted publishing, `min-release-age` and pnpm's script approval. The course *Node.js et npm — un cours complet* has a part per topic, exercises with answers and sources; a wrong answer links to its part.
+- **Migration `038_node_levels`:** the four new level ids allowed in `quiz_results.level`.
+- The *Informatique* group now has ten cards.
+- `github-deploy.spec.ts`: the Node.js card, levels and groups, and a supply-chain test in English graded on the server; `courses.spec.ts` covers the course.
+
+## 8.6.0
+
+- **ᚱ Runes, a script course** ([Language courses](docs/language-courses.md)): 5 lessons, 20 exercises, 38 words, in French, Spanish and English, with 69 rune cards (Elder Futhark, Younger Futhark, Anglo-Saxon futhorc). The Elder Futhark and its three *ættir*, with the rune names and how they are reconstructed; reading Proto-Norse, the golden horn of Gallehus (*ek hlewagastiz holtijaz horna tawido*), *alu*, *erilaz*; the sixteen runes of the Younger Futhark, one rune for several sounds, and a runestone written for the course on the Swedish model; the Anglo-Saxon futhorc, its new vowels, the Rune Poem, and Old English in runes.
+- **The `runes` fold:** strict answers count in runes or in transliteration, and *þ*, *ŋ*, *æ* typed *th*, *ng*, *ae*. The vocabulary books accept the same (`gem`). The key row writes *þ*, *æ*, *ŋ*, *ï*.
+- **Font:** Noto Sans Runic, bundled; lesson text sets each run of runes in it, a little larger.
+- **Linear Elamite** is not added: it is not yet in Unicode, and no font for it is released under a licence the app can ship.
+- `lessons.spec.ts`: the course, its font and both ways of answering; `check:lessons` and `check:vocab` cover the new key.
+
+## 8.5.1
+
+- **Updates and redraws no longer stall:** a vocabulary session, test or experiment left open by going back to the home page, rather than stopped, kept the app from ever reloading for a new version or redrawing the home page, so it took a tap on *Mettre à jour*. Such an activity now holds the update only ten minutes after the last tap or key. Vocabulary answers are saved one by one, so nothing is lost but the place in the session.
+- **Lists of meanings separated by commas:** *son, boy* accepts *son*, *boy*, or both in any order, as a semicolon already did. Not for a sentence (*Yes, I am fine.*), a phrase opened by *yes*, *no*, *well* and the like (*yes, of course*), a side of more than four words, or German answers, where a comma joins a word's forms or the objects of one verb ([Vocabulary › What the books' notation accepts](docs/vocabulary.md)). No book needs changing.
+- `update.spec.ts`: a session left open behind the home page lets the update through after ten minutes; `check:vocab`: 18 cases for lists.
+
+## 8.5.0
+
+- **🛷 Inuktitut, a language course** ([Language courses](docs/language-courses.md)): the Inuktitut of Nunavut, 14 lessons, 56 exercises, 100 words, in French, Spanish and English, with 81 syllabics cards. Syllabics and their chart, long and double sounds, greetings, pronouns that count one, two and many, words built from a base, postbases and an ending, the present and its dual, *-nngit-* and questions, number and possession, five cases and the sound changes at their joins (*Iqaluit*, *Iqalunni*), time postbases, *-juma-*, *-gunnaq-*, *-lu*, "a dog" and "the dog" with the ergative *-up*, numbers, family and seasons, then a reading, the inuksuk and Inuit Qaujimajatuqangit.
+- **🏔️ Tibetan, a language course**: the Tibetan of Lhasa, 14 lessons, 56 exercises, 126 words, with 62 letter and stack cards. The script, the thirty letters and their tones, vowel signs, how a syllable is built, from spelling to Lhasa speech, greetings, *yin*, *red*, *yod*, *'dug*, *yod red*, negation and questions, the genitive and particles, present and future, past stems and the ergative, respectful words, numbers, Tibetan digits and the days, then a reading and *oṃ maṇi padme hūṃ*. Each word in script, Wylie and pronunciation.
+- **Answers in either writing:** the `inuktitut` fold reads syllabics into Roman spelling, the `tibetan` fold reads the script into Wylie letters; lessons and the vocabulary books (`iu`, `bo`) accept either.
+- **Fonts:** Noto Sans Canadian Aboriginal and Noto Serif Tibetan, bundled; lesson text sets each run of syllabics or Tibetan in its font, Tibetan larger and with room for its stacks.
+- `lessons.spec.ts`: both courses, their fonts and both ways of answering; `check:lessons` and `check:vocab` cover the new keys.
+
+## 8.4.1
+
+- **Transliteration letters on every device:** the Egyptological ꜣ and ꜥ (*wḏꜣt*, *ꜥnḫ*) showed as empty boxes, and ḥ ḫ ṯ ḏ came from whatever font the device had, because the app's font, Atkinson Hyperlegible Next, does not have them. They now come from Noto Sans's Latin Extended faces, bundled and declared by unicode range (`src/fonts-translit.css`), so nothing is fetched until a page shows one; upright, italic and bold.
+- `lessons.spec.ts`: the Egyptian lesson checks that this face is loaded.
+
+## 8.4.0
+
+- **🦙 Quechua, a language course** ([Language courses](docs/language-courses.md)): Southern Quechua of Cusco in Peru's official alphabet, 16 lessons, 64 exercises, 146 words, in French, Spanish and English. The alphabet and stress; plain, aspirated and ejective stops and the uvular *q*; greetings and the inclusive and exclusive "we"; *kay* and *-mi* / *-chu*; plural and possession; ten case suffixes; the present and *-chka-*; the evidentials *-mi*, *-si*, *-chá* and the other enclitics; the two pasts *-rqa-* and *-sqa-*; future, commands and conditional; derivational suffixes (*-chi-*, *-ku-*, *-naku-*, *-pu-*, *-mu-*); object suffixes (*-wa-*, *-yki*, *-sunki*); nominalizers and *-spa* / *-qti-*; numbers and kinship by the speaker's sex; a tale of the fox and the condor written for the course, and *ama suwa, ama llulla, ama qilla*.
+- **The `quechua` fold:** strict answers typed with five vowels (*Qosqo*), in Spanish spelling (*huasi*, *jatun*) or with *-nchis* count; aspirates, ejectives and *k* / *q* stay apart. The key row writes *ñ* and the ejectives.
+- No sounds for Quechua: eSpeak NG has no Quechua voice.
+- The course's words are a vocabulary book with its card under *Langues*, like the other courses.
+- `lessons.spec.ts`: the Quechua course, its spellings and its key row.
+
+## 8.3.0
+
+- **🐙 GitHub, a test and a course** ([Question generators › GitHub](docs/question-generators.md#github)): four levels, *Débutant* to *Expert*, eight topics in two groups, *Travailler ensemble* (repositories, issues and Projects, pull requests, organisations and process) and *Automatisation et sécurité* (branch protection and rulesets, Actions, secrets and OIDC, Dependabot, CodeQL and secret scanning). 128 written questions in French, Spanish and English. The course *GitHub — un cours complet* has a part per topic, exercises with answers and sources; a wrong answer links to its part.
+- **🚀 Déploiement, a test and a course** ([Question generators › Deployment](docs/question-generators.md#deployment)): the same shape for deployment systems in general, *Les fondements* (pipelines and artifacts, containers, release strategies, operations: SLOs, incidents, DORA) and *Les outils* (infrastructure as code, Terraform and OpenTofu, Kubernetes, GitOps and managed platforms, Cloud Run in depth). 128 written questions; the course *Systèmes de déploiement — un cours complet* uses Luma's own release as its worked example.
+- **Migration `037_github_deploy_levels`:** the eight new level ids allowed in `quiz_results.level`.
+- The *Informatique* group now has nine cards.
+- `tests/e2e/github-deploy.spec.ts`: both cards, levels and groups; a GitHub Actions test on a phone and a Terraform test in Spanish, graded on the server. `courses.spec.ts` covers both courses.
+
+## 8.2.1
+
+- **Books of characters** (kana and kanji, a course's letters) get the rōmaji setting too: *Jamais* takes the reading off the player's words shown under a character once answered. A kana's or a letter's sound is the answer and stays. The setting follows the common choice like the other books, or the book's own.
+- `characters.spec.ts`: the setting offered on the Characters book; with *Jamais*, 学校 under 校 without *gakkō*.
+
+## 8.2.0
+
+- **The reading in Latin letters can be switched off** ([Vocabulary › The reading in Latin letters](docs/vocabulary.md#the-reading-in-latin-letters)): rōmaji and transliterations get a third choice, *Jamais*, beside *Toujours* and *Après la réponse*: nothing under the word, under the options, in the verdict or in the book's word list.
+- **For every book at once, or one book:** the setting is common to every book of every language (*Le même choix dans tous les livres*, ticked by default); unticked, a book keeps its own. A language's shelf page shows and sets the common choice, which its mixed sessions follow (before, they always showed the reading).
+- **Offered wherever there is a reading:** every book with entries that have one (the words of the Arabic, Hebrew, Persian, Greek, Malayalam, Egyptian and Sumerian courses among them), not only the script languages listed before. The book listing gives `readings`, the number of such entries.
+- Letter and kanji cards are unchanged: their sound is what is asked.
+- `vocab.spec.ts`: never shown on a Japanese card, the common choice followed by another book, a book's own choice kept, the shelf setting it.
+
+## 8.1.1
+
+- **A test's settings on a computer** fit the screen's height again with room to spare: the topics a little tighter in the two-column layout (row gaps and padding), the 1.5rem side padding of 8.1.0 dropped. `quiz.spec.ts` "on a large screen" failed in CI, where the fonts render a few pixels taller: the page now ends about 50 px above 900 instead of 6.
+
+## 8.1.0
+
+- **Tablet and computer** (docs/development.md#screen-sizes): the screens that were a phone's column everywhere — a question, the columns, a vocabulary card, the labs, settings — are 40rem wide on an upright tablet and 44rem on a tablet on its side or a computer; the labs' pictures (Mandelbrot, orbits, curves) grow with them. Phones are unchanged.
+- **A book's page on a large screen:** the reviews and the session settings in a sticky column on the left, the lessons beside them, as a test's settings already were. On a phone, the same order as before.
+- **Signs in the lessons' tables** (hieroglyphs, cuneiform) larger: the sign is what the row is about.
+- `tests/e2e/screens.spec.ts`: the layout on a computer, an upright tablet and a phone.
+
+## 8.0.1
+
+- **iPhone, a test's levels:** Safari does not lay out a `fieldset` as a grid, so the four level buttons grew several times their height and covered the topics. The buttons now sit in their own grid (`.levels-grid`) inside the fieldset.
+- **iPhone, the home page:** a group on one line (a sideways scroll container) was shrunk by Safari below its cards, cutting their bottom (the status, "N to review"). The groups are laid out as grids instead of nested column flexboxes, so each line is as tall as its tallest card.
+
 ## 8.0.0
 
 - **Sounds of the courses** ([Sounds](docs/sounds.md)): 🌴 Malayalam, 𓋹 Egyptian, Sumerian and Akkadian can be listened to. A ▶ follows each word of the lesson text that has a sound: the italics (the transliterations), the letters in the tables of signs, the Malayalam runs and proverbs; its tooltip gives the reading (*Écouter « nefer »*). The Malayalam letter cards show a ▶ once answered. Exercises have none, so nothing gives an answer away. One sound plays at a time.

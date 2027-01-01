@@ -28,7 +28,7 @@ import type { Provider } from "./auth/providers.ts";
 import { authRoutes } from "./auth/routes.ts";
 import { AuthStore } from "./auth/store.ts";
 import type { Database } from "./db/index.ts";
-import { ACTIVITY_ID, HIDDEN_MAX, Repository, layoutOf, normalizeCode, type Scope } from "./repository.ts";
+import { ACTIVITY_ID, HIDDEN_MAX, Repository, layoutOf, normalizeCode, prefsOf, type Scope } from "./repository.ts";
 import { RateLimit } from "./auth/rate-limit.ts";
 import { VocabStore, vocabRoutes } from "./vocab.ts";
 import { BankStore, bankRoutes, bankVisible } from "./quiz-bank.ts";
@@ -37,6 +37,14 @@ import { LessonStore, lessonRoutes } from "./lessons.ts";
 import { adminRoutes } from "./admin.ts";
 import { APP_VERSION } from "./version.ts";
 import { log } from "./runtime.ts";
+import { computeQuizStats } from "../shared/quiz/stats.ts";
+import { MetricsStore } from "./metrics.ts";
+import { AccessStore, rulesOf } from "./access.ts";
+import { apiBodyLimit, cspReportRoute, securityHeaders } from "./security.ts";
+import { areaOfSubject, canArea, type Area } from "../shared/access.ts";
+
+/** A test subject named in a query: one the levels know. */
+const isSubject = (value: string | undefined): value is ReturnType<typeof subjectOf> => value !== undefined && LEVELS.some((l) => subjectOf(l) === value);
 
 const NAME_LENGTH = 20;
 const LIMIT = 1_000_000; // generous bound on the numbers the app can send
@@ -107,12 +115,22 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   const feedbackLimit = new RateLimit(20, 15 * 60_000);
   const bank = new BankStore(db);
   const store = new AuthStore(db);
+  const metrics = new MetricsStore(db);
+  const access = new AccessStore(db);
   const api = new Hono<AppEnv>();
+  // Each player's vocabulary once a UTC day, taken after the first request of the day (docs/metrics.md#snapshots).
+  api.use("*", async (_c, next) => {
+    await next();
+    void metrics.snapshotIfDue();
+  });
 
+  // Every body Luma takes is small JSON: anything over 1 MiB is refused before it is read (docs/security.md).
+  api.use("*", apiBodyLimit());
   api.use("*", originCheck(authConfig));
+  cspReportRoute(api);
   api.use("*", loadSession(store, authConfig));
   api.get("/health", (c) => c.json({ ok: true, database: db.dialect }));
-  api.route("/auth", authRoutes(store, authConfig, providers));
+  api.route("/auth", authRoutes(store, authConfig, providers, access));
 
   // Everything below needs a session, and sees only what the session may see.
   const data = new Hono<AppEnv>();
@@ -176,7 +194,32 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
       }
     })();
     if (!body || typeof body.layout !== "object" || body.layout === null || Array.isArray(body.layout)) return c.json({ error: "invalid layout" }, 400);
-    await repository.setLayout(user.id, layoutOf(body.layout));
+    const layout = layoutOf(body.layout);
+    await repository.setLayout(user.id, layout);
+    // The welcome page answered: everything, or the areas chosen (docs/metrics.md#events).
+    if (layout.welcomed && !user.layout?.welcomed) {
+      await metrics.record("welcome_choice", { accountId: c.get("session")!.accountId, userId: user.id, detail: (user.hidden?.length ?? 0) > 0 ? "some" : "all" });
+    }
+    return c.body(null, 204);
+  });
+
+  // A player's display choices (readings shown or not): its account, or the player in its own session; they follow
+  // the player on every device (docs/vocabulary.md#the-reading-in-latin-letters).
+  data.put("/users/:id/prefs", async (c) => {
+    const id = Number(c.req.param("id"));
+    const user = isInt(id, 1, Number.MAX_SAFE_INTEGER) ? await repository.getUser(id, scope(c)) : null;
+    if (!user || user.sharedBy !== undefined) return c.json({ error: "unknown user" }, 404);
+    const raw = await c.req.text();
+    if (raw.length > 20_000) return c.json({ error: "invalid prefs" }, 400);
+    const body = (() => {
+      try {
+        return JSON.parse(raw) as { prefs?: unknown };
+      } catch {
+        return null;
+      }
+    })();
+    if (!body || typeof body.prefs !== "object" || body.prefs === null || Array.isArray(body.prefs)) return c.json({ error: "invalid prefs" }, 400);
+    await repository.setPrefs(user.id, prefsOf(body.prefs));
     return c.body(null, 204);
   });
 
@@ -216,6 +259,7 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   data.post("/attempts", async (c) => {
     const attempt = parseAttempt(await c.req.json().catch(() => null));
     if (!attempt) return c.json({ error: "invalid attempt" }, 400);
+    if (!canArea(await rulesOf(c, access), "maths")) return c.json({ error: "not_allowed" }, 403);
     if (!(await repository.getUser(attempt.userId, scope(c)))) return c.json({ error: "unknown user" }, 404);
     return c.json(await repository.addAttempt(attempt), 201);
   });
@@ -225,10 +269,33 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
     const id = Number(c.req.param("id"));
     if (!isInt(id, 1, Number.MAX_SAFE_INTEGER)) return c.json({ error: "invalid id" }, 400);
     const subject = c.req.query("subject");
-    if (subject !== "calc" && subject !== "maths" && subject !== "chemistry" && subject !== "linux" && subject !== "chembio" && subject !== "sql" && subject !== "rust" && subject !== "ts" && subject !== "react" && subject !== "gcp" && subject !== "cf" && subject !== "marx" && subject !== "econ") return c.json({ error: "invalid subject" }, 400);
+    if (!isSubject(subject)) return c.json({ error: "invalid subject" }, 400);
     const user = await repository.getUser(id, scope(c));
     if (!user) return c.json({ error: "unknown user" }, 404);
     return c.json(await repository.pastTests(id, LEVELS.filter((l) => subjectOf(l) === subject), PAST_TESTS));
+  });
+
+  // A progress page opened, for the owner's dashboard: by the account (a parent) or by the player's own login.
+  data.post("/events", async (c) => {
+    const body = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    if (body.kind !== "progress_view" || !isInt(body.userId, 1, Number.MAX_SAFE_INTEGER)) return c.json({ error: "invalid event" }, 400);
+    if (!(await repository.getUser(body.userId, scope(c)))) return c.json({ error: "unknown user" }, 404);
+    const session = c.get("session")!;
+    await metrics.record("progress_view", { accountId: session.accountId, userId: body.userId, detail: session.playerId === null ? "account" : "player" });
+    return c.body(null, 204);
+  });
+
+  // A player's statistics on one test subject (docs/user-guide.md#progress-and-review-of-mistakes): every test, not only the last ones.
+  data.get("/users/:id/quiz-stats", async (c) => {
+    const id = Number(c.req.param("id"));
+    if (!isInt(id, 1, Number.MAX_SAFE_INTEGER)) return c.json({ error: "invalid id" }, 400);
+    const subject = c.req.query("subject");
+    const tz = Number(c.req.query("tz") ?? 0);
+    if (!isSubject(subject)) return c.json({ error: "invalid subject" }, 400);
+    if (!Number.isInteger(tz) || Math.abs(tz) > 14 * 60) return c.json({ error: "invalid tz" }, 400);
+    if (!(await repository.getUser(id, scope(c)))) return c.json({ error: "unknown user" }, 404);
+    const rows = await repository.quizStatsRows(id, LEVELS.filter((l) => subjectOf(l) === subject));
+    return c.json(computeQuizStats({ ...rows, now: Date.now(), offsetMinutes: tz }));
   });
 
   data.get("/users/:id/profile", async (c) => {
@@ -245,8 +312,10 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
     await bank.refresh(); // a bank imported since the server started
     const quiz = parseQuiz(await c.req.json().catch(() => null));
     if (!quiz) return c.json({ error: "invalid quiz" }, 400);
-    // Written questions only for an account that sees the bank.
-    if (quiz.bank && !(await bankVisible(repository, c.get("session")!.owner))) return c.json({ error: "invalid quiz" }, 400);
+    // A test of an area the account's type may open; written questions only for an account that sees the bank.
+    const rules = await rulesOf(c, access);
+    if (!canArea(rules, areaOfSubject(subjectOf(quiz.level)))) return c.json({ error: "not_allowed" }, 403);
+    if (quiz.bank && !bankVisible(rules)) return c.json({ error: "invalid quiz" }, 400);
     if (!(await repository.getUser(quiz.userId, scope(c)))) return c.json({ error: "unknown user" }, 404);
     return c.json(await repository.addQuiz(quiz), 201);
   });
@@ -258,9 +327,16 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   });
 
   const vocabStore = new VocabStore(db);
-  data.route("/vocab", vocabRoutes(vocabStore, repository, scope as (c: never) => Scope));
+  data.route("/vocab", vocabRoutes(vocabStore, repository, scope as (c: never) => Scope, access));
   const exerciseStore = new ExerciseStore(db);
-  data.route("/exercises", exerciseRoutes(exerciseStore, repository, scope as (c: never) => Scope));
+  // The workbooks and the courses are the languages area (docs/access.md).
+  const area = (a: Area) => async (c: Parameters<typeof rulesOf>[0], next: () => Promise<void>) => {
+    if (!canArea(await rulesOf(c, access), a)) return c.json({ error: "not_allowed" }, 403);
+    await next();
+  };
+  data.use("/exercises/*", area("languages"));
+  data.use("/courses/*", area("languages"));
+  data.route("/exercises", exerciseRoutes(exerciseStore, repository, scope as (c: never) => Scope, access));
   data.route("/courses", lessonRoutes(new LessonStore(db), repository, scope as (c: never) => Scope));
 
   // "Send feedback": a few lines for the owner, with the page and the version.
@@ -284,8 +360,8 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   });
 
   // The owner's page: invitations, who sees which content, feedback.
-  data.route("/admin", adminRoutes({ store, repository, vocab: vocabStore, exercises: exerciseStore, publicUrl: authConfig.publicUrl, registration: authConfig.registration }));
-  data.route("/quiz", bankRoutes(bank, repository, scope as (c: never) => Scope));
+  data.route("/admin", adminRoutes({ store, repository, metrics, access, vocab: vocabStore, exercises: exerciseStore, publicUrl: authConfig.publicUrl, registration: authConfig.registration }));
+  data.route("/quiz", bankRoutes(bank, repository, scope as (c: never) => Scope, access));
 
   api.route("/", data);
 
@@ -296,6 +372,8 @@ export function createApp(db: Database, authConfig: AuthConfig, providers: Map<s
   });
 
   const app = new Hono<AppEnv>();
+  // The browser's defences on every response, the built app's included (docs/security.md).
+  app.use("*", securityHeaders(authConfig.secureCookies));
   // A family app: never listed by a search engine (docs/authentication.md#family-release).
   app.use("*", async (c, next) => {
     await next();

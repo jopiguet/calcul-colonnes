@@ -15,7 +15,7 @@ import {
   saveUserId,
   type Settings,
 } from "./settings";
-import { accountView, signInView, takeInviteFromAddress, takeRedirectMessage } from "./auth";
+import { SETTINGS_SECTIONS, accountView, pageOf, signInView, type SettingsSection, takeInviteFromAddress, takeRedirectMessage } from "./auth";
 import { at, errorText } from "./auth-i18n";
 import { landingView } from "./landing";
 import "katex/dist/katex.min.css";
@@ -24,37 +24,35 @@ import "@fontsource/atkinson-hyperlegible-next/latin-600.css";
 import "@fontsource/atkinson-hyperlegible-next/latin-800.css";
 import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
 import "@fontsource/atkinson-hyperlegible-mono/latin-600.css";
+// Transliteration letters (ꜣ ꜥ ḥ ḫ ṯ ḏ …) Atkinson lacks, from Noto Sans by unicode-range.
+import "./fonts-translit.css";
 // Cuneiform and hieroglyphs: fetched only when a page shows one (unicode-range).
-import "@fontsource/noto-sans/greek-400.css";
-import "@fontsource/noto-sans/greek-ext-400.css";
-import "@fontsource/noto-sans/greek-600.css";
-import "@fontsource/noto-sans/greek-ext-600.css";
-import "@fontsource/vazirmatn/arabic-400.css";
-import "@fontsource/vazirmatn/arabic-600.css";
-import "@fontsource/amiri/arabic-400.css";
-import "@fontsource/amiri/arabic-700.css";
-import "@fontsource/noto-sans-hebrew/hebrew-400.css";
-import "@fontsource/noto-sans-hebrew/hebrew-600.css";
-import "@fontsource/noto-sans-malayalam/malayalam-400.css";
-import "@fontsource/noto-sans-malayalam/malayalam-600.css";
+// The other scripts' fonts are in fonts-scripts.css, each with its range.
 import "@fontsource/noto-sans-cuneiform/400.css";
 import "@fontsource/noto-sans-egyptian-hieroglyphs/400.css";
+import "./fonts-scripts.css";
 import { DuplicateNameError, SignedOutError, auth, store, type AuthOptions, type AuthState, type User } from "./store";
 import { openWorksheet, WORKSHEET_COUNT } from "./worksheet";
-import { loadBank, quizView, replayTest } from "./quiz";
+import { loadBank } from "./bank-load";
 import { privacyView } from "./privacy";
-import { subjectOf } from "../shared/quiz";
+import { subjectOf } from "../shared/quiz/types";
 import { activityBar, activityId, forgetBooks, homeView, vocabBooks, type Activity } from "./home";
-import { shelvesOf, showVocabStats, vocabBusy, vocabView } from "./vocab";
+import { shelvesOf, showVocabStats, stopSound, vocabBusy, vocabView } from "./vocab";
 import { qt } from "./quiz-i18n";
-import { quizBusy } from "./quiz";
 import { applyPendingUpdate, watchForUpdates } from "./update";
-import { ASTRONOMY_LABS, BIO_LABS, MATH_LABS, PHYSICS_LABS, discoverBusy, discoverView } from "./discover/index";
-import { pt } from "./discover/physics-i18n";
-import { at as astroText } from "./discover/astro-i18n";
-import { bt as bioText } from "./discover/bio-i18n";
-import { mt as mathText } from "./discover/math-i18n";
-import { dt } from "./discover/i18n";
+import { ASTRONOMY_LABS, BIO_LABS, MATH_LABS, PHYSICS_LABS } from "./discover/activities";
+import { labName } from "./discover/names";
+
+/**
+ * The tests and the experiments are loaded when first opened: their question
+ * generators and simulations are most of the code, and the home page needs none.
+ */
+let quizModule: typeof import("./quiz") | null = null;
+let discoverModule: typeof import("./discover/index") | null = null;
+const loadQuiz = async (): Promise<typeof import("./quiz")> => (quizModule ??= await import("./quiz"));
+const loadDiscover = async (): Promise<typeof import("./discover/index")> => (discoverModule ??= await import("./discover/index"));
+const quizBusy = (): boolean => quizModule?.quizBusy() ?? false;
+const discoverBusy = (): boolean => discoverModule?.discoverBusy() ?? false;
 import { progressView, type ProgressScope } from "./progress";
 import { workbookView } from "./workbook";
 import { lessonsView } from "./lessons";
@@ -200,6 +198,8 @@ async function render(): Promise<void> {
     return;
   }
   app.classList.remove("is-landing");
+  // A bird's recording stops when its page is left.
+  if (!(state.view === "play" && state.settings.mode === "vocab")) stopSound();
   // The home page and the progress overview use the width of a large screen.
   // The width changes with the content, once it is ready: the screen being
   // left keeps its own width while the next one loads.
@@ -230,7 +230,16 @@ async function render(): Promise<void> {
           state: state.auth,
           options: state.options ?? { providers: [], registration: false, publicUrl: location.origin },
           players: await store.listUsers(),
-          onBack: () => show(state.user ? "play" : "players"),
+          onBack: () => leaveSettings(),
+          section: settingsSection,
+          onSection: (section) => {
+            settingsSection = section;
+            lastSection[pageOf(section)] = section;
+            // The address follows the section, without a new history entry: Back leaves the settings at once.
+            history.replaceState(history.state, "", sectionHash(section));
+            void render();
+          },
+          currentPlayer: state.user?.id ?? null,
           onSignedOut: () => signedOut(),
           rerender: () => void render(),
           onPlayersChanged: (text?: string) => {
@@ -281,8 +290,8 @@ async function render(): Promise<void> {
             : undefined,
           // A past test taken again: the same questions, on the test's page.
           onReplay: mine
-            ? (spec, mode) => {
-                replayTest(spec, mode);
+            ? async (spec, mode) => {
+                (await loadQuiz()).replayTest(spec, mode);
                 updateSettings({ mode: "quiz", quizSubject: subjectOf(spec.level) });
                 show("play");
               }
@@ -309,6 +318,7 @@ async function render(): Promise<void> {
           showProgress: () => openProgress(fresh, "play", "all"),
           canHide: !playerSession() && fresh.sharedBy === undefined,
           rerender: () => void render(),
+          areas: state.auth?.account?.areas,
         }),
       );
     } else if (state.settings.mode === "vocab") {
@@ -386,15 +396,17 @@ async function render(): Promise<void> {
       const astronomy = ASTRONOMY_LABS.includes(state.settings.discoverActivity);
       const biology = BIO_LABS.includes(state.settings.discoverActivity);
       const curiosity = MATH_LABS.includes(state.settings.discoverActivity);
-      paint(topBar(), activityBar(curiosity ? mathText("group") : biology ? bioText("group") : astronomy ? astroText("group") : physics ? pt("group") : dt("group"), goHome), discoverView(state.settings.discoverActivity, { user: state.user }));
+      const { discoverView } = await loadDiscover();
+      paint(topBar(), activityBar(curiosity ? labName("math", "group") : biology ? labName("bio", "group") : astronomy ? labName("astro", "group") : physics ? labName("physics", "group") : labName("discover", "group"), goHome), discoverView(state.settings.discoverActivity, { user: state.user }));
     } else if (state.settings.mode === "quiz") {
       const user = state.user;
       const subject = state.settings.quizSubject;
       // Physical chemistry: the written questions are part of the tests, on both sides.
       if (subject === "chemistry" || subject === "econ" || subject === "calc") await loadBank();
+      const { quizView } = await loadQuiz();
       paint(
         topBar(),
-        activityBar(qt(subject === "chemistry" ? "modeChemistry" : subject === "linux" ? "modeLinux" : subject === "chembio" ? "modeChemBio" : subject === "sql" ? "modeSql" : subject === "rust" ? "modeRust" : subject === "ts" ? "modeTs" : subject === "react" ? "modeReact" : subject === "gcp" ? "modeGcp" : subject === "cf" ? "modeCf" : subject === "marx" ? "modeMarx" : subject === "econ" ? "modeEcon" : subject === "calc" ? "modeCalc" : "modeQuiz"), goHome),
+        activityBar(qt(subject === "chemistry" ? "modeChemistry" : subject === "linux" ? "modeLinux" : subject === "chembio" ? "modeChemBio" : subject === "sql" ? "modeSql" : subject === "rust" ? "modeRust" : subject === "ts" ? "modeTs" : subject === "react" ? "modeReact" : subject === "gcp" ? "modeGcp" : subject === "cf" ? "modeCf" : subject === "github" ? "modeGithub" : subject === "deploy" ? "modeDeploy" : subject === "node" ? "modeNode" : subject === "linkml" ? "modeLinkml" : subject === "marx" ? "modeMarx" : subject === "econ" ? "modeEcon" : subject === "calc" ? "modeCalc" : "modeQuiz"), goHome),
         quizView({
           user,
           subject,
@@ -449,7 +461,65 @@ function openProgress(user: User, back: View, scope: ProgressScope = "all"): voi
   show("progress");
 }
 
+// ------------------------------------------------------------- settings and the browser's Back button
+// The settings page has an entry of its own in the browser's history (#settings/<section>), and so has the
+// owner's management page (#manage/<section>): the browser's Back button, or the page's own, goes back to where
+// it was opened from (docs/user-guide.md#settings, docs/access.md).
+
+let settingsSection: SettingsSection = "players";
+/** The section each page last showed, to open it again. */
+const lastSection: Record<"settings" | "manage", SettingsSection> = { settings: "players", manage: "dashboard" };
+const sectionHash = (section: SettingsSection): string => `#${pageOf(section)}/${section}`;
+/** The screen the settings were opened from. */
+let beforeSettings: View = "play";
+/** True when opening the settings pushed a history entry: leaving them goes back over it. */
+let settingsEntry = false;
+
+const settingsHash = (hash: string): SettingsSection | null | undefined => {
+  const m = /^#(settings|manage)(?:\/([a-z]+))?$/.exec(hash);
+  if (!m) return undefined;
+  return SETTINGS_SECTIONS.find((s) => s === m[2]) ?? (m[1] === "manage" ? lastSection.manage : null);
+};
+
+/** Opens the settings, or with "manage" the owner's management page, on a section or the one it last showed. */
+function openSettings(section?: SettingsSection | "manage"): void {
+  if (state.view !== "account") beforeSettings = state.view;
+  settingsSection = section === "manage" ? lastSection.manage : (section ?? lastSection.settings);
+  history.pushState({ settings: true }, "", sectionHash(settingsSection));
+  settingsEntry = true;
+  show("account");
+}
+
+function leaveSettings(): void {
+  if (settingsEntry && settingsHash(location.hash) !== undefined) {
+    history.back(); // the popstate listener below shows the screen before
+    return;
+  }
+  show(beforeSettings === "account" ? "play" : beforeSettings);
+}
+
+window.addEventListener("popstate", () => {
+  if (!state.auth?.authenticated || playerSession()) return;
+  const section = settingsHash(location.hash);
+  if (section !== undefined) {
+    // Forward again, or back from a page opened from the settings (privacy).
+    if (state.view !== "account") beforeSettings = state.view;
+    settingsSection = section ?? settingsSection;
+    lastSection[pageOf(settingsSection)] = settingsSection;
+    state.view = "account";
+    void render();
+  } else if (state.view === "account") {
+    settingsEntry = false;
+    show(beforeSettings === "account" || (!state.user && beforeSettings === "play") ? (state.user ? "play" : "players") : beforeSettings);
+  }
+});
+
 function show(view: View): void {
+  if (view !== "account" && settingsHash(location.hash) !== undefined) {
+    // Left by another button of the top bar: the address loses #settings.
+    history.replaceState(null, "", location.pathname + location.search);
+    settingsEntry = false;
+  }
   leaveTour();
   if (view !== "play") stopArranging();
   state.view = view;
@@ -510,17 +580,29 @@ function goHome(): void {
   void render();
 }
 
+/** After this long without a tap or a key, an activity left open behind the home page no longer holds an update. */
+const LEFT_ALONE = 10 * 60_000;
+let lastTouch = Date.now();
+for (const type of ["pointerdown", "keydown"] as const) {
+  document.addEventListener(type, () => (lastTouch = Date.now()), { capture: true, passive: true });
+}
+
 /**
  * A quiet moment for a reload or a redraw: between activities (home page,
  * players, sign-in), with no vocabulary session, test or experiment under
  * way and nothing typed in a field. Inside an activity, an update waits for
- * the way back to the home page.
+ * the way back to the home page. An activity left open (not stopped) holds it
+ * only for LEFT_ALONE after the last tap or key.
  */
 function idle(): boolean {
   // Only between activities: the home page, the list of players, the sign-in screens.
   const between = !state.auth?.authenticated || !state.user || state.view === "players" || (state.view === "play" && state.settings.mode === "home");
   if (!between) return false;
-  if (vocabBusy() || quizBusy() || discoverBusy()) return false;
+  // A session, test or experiment left open behind the home page (by navigating away rather than
+  // stopping it) holds the reload only while it was touched recently: otherwise the window would
+  // never update or redraw again. Vocabulary answers are saved card by card; only the place in the
+  // queue is lost.
+  if ((vocabBusy() || quizBusy() || discoverBusy()) && Date.now() - lastTouch < LEFT_ALONE) return false;
   return ![...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("#app input, #app textarea")].some(
     (field) =>
       !["checkbox", "radio", "hidden", "range"].includes(field.type) && field.value.trim() !== "" && !field.disabled,
@@ -552,10 +634,17 @@ function topBar(): HTMLElement {
     }
   }
   if (state.auth?.authenticated && !playerSession() && state.view !== "account") {
-    const account = button("ghost chip icon-chip", "⚙️", () => show("account"));
+    const account = button("ghost chip icon-chip", "⚙️", () => openSettings());
     account.setAttribute("aria-label", at("account"));
     account.title = at("account");
     left.append(account);
+    // The owner's management page, apart from the settings (docs/access.md).
+    if (state.auth.account?.owner) {
+      const manage = button("ghost chip icon-chip manage-open", "🛠", () => openSettings("manage"));
+      manage.setAttribute("aria-label", at("manageOpen"));
+      manage.title = at("manageOpen");
+      left.append(manage);
+    }
   }
 
   const language = el("select", "language");
@@ -949,6 +1038,8 @@ async function enter(justSignedIn = false): Promise<void> {
     markReturning();
     // The tour: after the first sign-in, or kept on a reload while it is open.
     const tour = location.hash === "#tour" || state.auth.onboarded === false;
+    // A reload on the settings page stays there, on the same section.
+    const reopen = tour ? undefined : settingsHash(location.hash);
     clearEntryHash();
     if (tour) {
       resetTour();
@@ -968,6 +1059,12 @@ async function enter(justSignedIn = false): Promise<void> {
     state.questions = 0;
     // Every visit starts on the home page.
     updateSettings({ mode: "home" });
+    if (reopen !== undefined && !state.auth.player) {
+      beforeSettings = state.view;
+      if (reopen) settingsSection = lastSection[pageOf(reopen)] = reopen;
+      history.replaceState(null, "", sectionHash(settingsSection));
+      state.view = "account";
+    }
     await render();
   } catch (error) {
     if (error instanceof SignedOutError) return signedOut();

@@ -4,7 +4,7 @@ This guide is for the adults setting the app up for children or students. It
 describes every screen, every setting and the keyboard shortcuts.
 
 - [Signing in](#signing-in)
-- [Account page](#account-page)
+- [Settings](#settings)
 - [Players](#players)
 - [Home page](#home-page)
 - [Column arithmetic](#column-arithmetic)
@@ -15,6 +15,7 @@ describes every screen, every setting and the keyboard shortcuts.
 - [Chemical equations](#chemical-equations)
 - [Progress and review of mistakes](#progress-and-review-of-mistakes)
 - [Vocabulary](#vocabulary)
+- [Sounds: birds](#sounds-birds)
 - [Discover](#discover)
 - [Physics](#physics)
 - [Astronomy](#astronomy)
@@ -48,39 +49,47 @@ receives all existing players and their results.
 
 **An email already used.** Signing in with a provider whose email already has
 an account here is refused. Sign in to that account first, then link the
-provider from the Account page. This prevents someone from entering an account
+provider from the settings page. This prevents someone from entering an account
 just by using the same email elsewhere.
 
-## Account page
+## Settings
 
-The ⚙️ button at the top opens the Account page (not shown in a player's own
-session).
+The ⚙️ button at the top opens *⚙️ Paramètres* (not shown in a player's own
+session). The page has an address of its own, `#settings/<section>`: the
+browser's Back button leaves it for the screen it was opened from, as does
+*Retour* at the bottom; a reload stays on the same section. Its sections are
+tabs on a wide screen, a drop-down list on a phone: *Joueurs*, *Compte*,
+*Données*. The owner's account also has a 🛠 button, for its
+[management page](#management-page).
+
+**👤 Joueurs.** One player at a time, chosen in the *Joueur* list (the player
+in play first). Each part opens and closes from its title:
+
+- **👁️ Affichage:** the reading in Latin letters (rōmaji, transliteration), one line per course with a list: *Avec la question*, *Après la réponse* or *Jamais*. A language course's words and letters share one line; any other book with readings (Japanese, kanji and kana) has its own. Each player has their own choices, kept on the server: they follow them on every device. The book's page changes the same choice ([Vocabulary › The reading in Latin letters](vocabulary.md#the-reading-in-latin-letters)).
+- **🧩 Activités affichées:** one group per subject, closed until opened, with how many of its activities show (*3 sur 3*). Untick what the player should not see on their home page, or use *Tout* / *Rien* for the whole group. It is saved at once, for every device. New books show until unticked.
+- **🤝 Partage:** *Créer un code de partage* gives a code such as `K7QF2-9XMRA`, valid a week and once, for another account (the other parent, a teacher). The accounts that see the player are listed, each with *Retirer*.
+- **🔑 Connexion propre:**
+  - **Username and password:** the child signs in with the username, for example `lea.m`. Saving again replaces them and signs the child out.
+  - **Link a provider:** for an older child with their own Google or Microsoft account.
+  - **Remove:** their sign-in stops working at once.
+- A player another account shares with this one shows only *Partagé par …* and **Ne plus voir …**: its activities, sharing and sign-in are its owner's.
+- **➕ Ajouter un joueur partagé**, under the player: type the code received from the player's account.
+
+**🔑 Compte.**
 
 - **Ways to sign in:** the password and linked providers, with the date of last use.
   - **Link Google / GitHub…** adds a provider: then either the password or the provider signs in.
   - **Remove** takes one away. The last one cannot be removed.
 - **Change password** (or **Add a password** for an account created through a provider). Changing it signs out every other device.
-- **Players**, one block each:
-  - **Activités affichées:** untick what the player should not see on their home page, for example the column arithmetic for an older child. It is saved at once, for every device. New books show until unticked.
-  - **Partage:** *Créer un code de partage* gives a code such as `K7QF2-9XMRA`, valid a week and once, for another account (the other parent, a teacher). The accounts that see the player are listed, each with *Retirer*.
-  - **Own sign-in:**
-    - **Username and password:** the child signs in with the username, for example `lea.m`. Saving again replaces them and signs the child out.
-    - **Link a provider:** for an older child with their own Google or Microsoft account.
-    - **Remove:** their sign-in stops working at once.
-  - A player another account shares with this one shows only *Partagé par …* and **Ne plus voir …**: its activities, sharing and sign-in are its owner's.
-- **Ajouter un joueur partagé:** type the code received from the player's account.
 - **Devices:**
   - **Sign out other devices:** for a lost phone or a shared computer.
   - **Sign out:** this device only.
-- **Vos données:**
-  - **Télécharger mes données:** everything stored about the account and its players, as a JSON file.
-  - **Supprimer mon compte:** after typing the account's name, deletes the account, its players with all their results, its sign-ins and shares, at once and for good.
-  - **🔒 Confidentialité:** what is stored, who sees it, for how long.
-- **👪 Famille et amis** (the owner's account only, the first one on the server):
-  - **Invitations:** *Créer une invitation*, with a note saying for whom, gives a link valid once for two weeks; send it, and it opens the sign-up form. The list says which were used, and by whom.
-  - **Ce que voient les autres comptes:** each vocabulary book, and the written physical chemistry questions: *Moi seulement* or *Tous les comptes*. A book you own stays *Moi seulement*; the kanji (open licences) can be shared.
-  - **Exporter le vocabulaire:** each vocabulary book (the language courses' included) as a JSON file, *⬇️ JSON* on its line, or every book in one file. The files are in the format the import reads back, without pictures or progress. Only the owner has this.
-  - **Avis reçus:** what the others sent with *💬 Envoyer un avis*.
+
+**📦 Données:**
+
+- **Télécharger mes données:** everything stored about the account and its players, as a JSON file, with the sign-ins and progress pages opened that the owner's dashboard counts.
+- **Supprimer mon compte:** after typing the account's name, deletes the account, its players with all their results, its sign-ins and shares, at once and for good.
+- **🔒 Confidentialité:** what is stored, who sees it, for how long.
 
 In a player's own session, the 🚪 button at the top signs out.
 
@@ -89,6 +98,41 @@ owner of the server), the version with *Nouveautés* (what each release brought,
 in a few lines), *🔒 Confidentialité*, and *🧭 Visite guidée* (the
 [guided tour](#guided-tour)). After an update, the home page shows
 once what is new.
+
+## Management page
+
+The 🛠 button at the top (the owner's account only, the first one on the
+server) opens *🛠 Gestion*, apart from the settings: `#manage/<section>`,
+with the same Back, *Retour* and reload behaviour. See
+[Account types and access](access.md).
+
+**📊 Tableau de bord:** how Luma is used and whether people learn with it,
+one week at a time, in totals only. See [The owner's dashboard](metrics.md).
+
+- **Semaine:** the weeks since the first answer, the present one first; *⬇ Rapport de la semaine* downloads the week as a Markdown file.
+- **Porte 1 · ils reviennent:** the families active in their 8th week (the bar marks 60%), and the learners whose first-try answers are rising.
+- **The four tiles:** active learners (10 answers or more in the week), active days per learner, week-8 retention, progress pages opened by a parent.
+- **Ce qui est appris:** accuracy gain, delayed recall of the vocabulary, words newly known, levels passed. **Utilisation:** active families, first session, flags and feedback, invitations. Then the families by week of arrival, and column arithmetic with the carries and borrows left out. On a phone the tables keep their figures and leave the definitions out.
+
+**👪 Comptes:**
+
+- **Comptes et types:** every other account, with its email, when it was created and its players, and its type: *Famille*, *Amis* or *Investisseurs*. Changing the type applies at once.
+- **Invitations:** *Créer une invitation*, with a note saying for whom and the type of the account it creates, gives a link valid once for two weeks; send it, and it opens the sign-up form. The list says each one's type, which were used, and by whom.
+- **Avis reçus:** what the others sent with *💬 Envoyer un avis*.
+
+**🔐 Accès:** the grid, a line per area of the app (maths, sciences,
+languages, computing, economics, discover, sounds), then per vocabulary book
+you imported, per workbook, and the written questions; a column per type. A
+ticked cell opens the line to that type. A closed area leaves the home page of
+that type's accounts. 🔒 marks what comes from a book you own: its
+*Investisseurs* cell is greyed out and never opens. Untick a book's 🔒 if you
+wrote it or it is under an open licence. The language courses' books, the note
+books, the formulas and the kanji follow their area. *Chercher un livre*
+narrows a long list.
+
+**📤 Exports:** each vocabulary book (the language courses' included) as a
+JSON file, *⬇️ JSON* on its line, or every book in one file. The files are in
+the format the import reads back, without pictures or progress.
 
 ## Guided tour
 
@@ -136,13 +180,21 @@ account.
 After choosing a player, and at each visit, the app opens on the player's
 home page: **Que fait-on, Léa ?**
 
+**A new player first sees *Bienvenue !*:** seven areas to tick (Mathématiques,
+Sciences, Langues, Informatique, Économie, Découvrir, Sons). *Commencer* hides
+the activities of the areas not ticked and puts the chosen ones first; *Tout
+montrer* keeps everything. The page comes once, and only to a player with no
+work and no arrangement yet; anything hidden comes back from *⋯* on a card.
+See [Home page › Welcome](home.md#welcome).
+
 | Group | Activities | Shows |
 |---|---|---|
 | Mathématiques | 🧮 Calcul en colonnes, 📐 QCM, ∫ Analyse | For the QCM and calculus, how many kinds of question are to review |
 | Langues | 💬 one per vocabulary book: *Vocabulaire espagnol*, *Vocabulaire anglais*…; 📚 one per language with several books (*Vocabulaire allemand*: Collins, Lernwortschatz, Nietzsche) | Words due today, *À jour*, or the book's number of words if not started |
+| Caractères | ✍️ one per book of characters: *Kanji et kana*, and each script course's letters or signs (Grec, Runes, Élamite linéaire…) | Cards due today, *À jour*, or the book's number of characters if not started |
 | Exercices des livres | ✏️ one per workbook (*Grammar in Use*, *Vocabulary Advanced*…) | Exercises corrected and score, or the book's number of exercises |
-| Sciences | ⚗️ Chimie physique | Kinds of question to review, counted apart from the QCM |
-| Informatique | 🐧 Linux, 🗄️ SQL, 🦀 Rust, 🔷 TypeScript, ⚛️ React, ☁️ Google Cloud, 🔶 Cloudflare | Kinds of question to review, for each |
+| Sciences | ⚗️ Chimie physique, 📐 Physique : constantes et équations | Kinds of question to review, counted apart from the QCM; for the formulas, cards due or *199 formules à découvrir* |
+| Informatique | 🐧 Linux, 🗄️ SQL, 🦀 Rust, 🔷 TypeScript, ⚛️ React, ☁️ Google Cloud, 🔶 Cloudflare, 🐙 GitHub, 🚀 Déploiement, 📦 Node.js et npm, 🔗 LinkML | Kinds of question to review, for each |
 | Économie | 🏛️ Économie publique, ⚒️ Le Capital | Kinds of question to review, for each |
 | Découvrir | 🎲 Le labo des probabilités, 🪙 Pile ou face, 🧩 Grilles logiques | |
 | Physique | 🏀 Lancer une balle, ⏱️ Le pendule, 🔍 Les lentilles, 💡 Les circuits | |
@@ -175,7 +227,7 @@ Once it is done, it goes back to its place.
   (*📚 Vocabulaire allemand*) removes its books.
 
 Removing and adding are the account's choices, the same as *Activités
-affichées* on the Account page: a player signed in on their own, or a player
+affichées* on the settings page: a player signed in on their own, or a player
 shared by another account, can arrange the order but not remove or add.
 
 **📈 Mes progrès**, next to the greeting, opens the overview of the player's
@@ -357,6 +409,22 @@ The buttons:
 
 The result is saved by the server, which recomputes the mark itself. If the
 server cannot be reached, the page says *Résultat non enregistré*.
+
+## Physics formulas
+
+Book **📐 Physique : constantes et équations** (*Física: constantes y ecuaciones*, *Physics: constants and
+equations*), in the *Sciences* group, for every account: 50 physical constants (CODATA 2022) and 149 equations
+of mechanics, heat and waves, electricity and magnetism, modern physics and geometry, named in your language.
+It works as a vocabulary book (sessions, boxes, statistics, *Passer ce mot*):
+
+- First the constant or the equation is shown; *Qu'est-ce que c'est ?*: its name.
+- Then the name is shown. A constant: *Sa valeur, à trois chiffres significatifs*, with its symbol and unit;
+  `6.67e-11`, `6,67·10⁻¹¹` and `6.67\times10^{-11}` are all right for *G*, `6.7e-11` is not. An equation:
+  *Écris l'équation*, with its symbols; in LaTeX (`E_k = \frac{1}{2}mv^2`) or on a plain keyboard
+  (`E_k = 1/2 m v^2`), in any equivalent form (`a = F/m` for *F = ma*). What is typed is drawn under the field.
+- Buttons add the symbols a keyboard lacks (λ, μ, Δ, ∂, ∇, √, ħ, ², ₀…).
+
+See [Formulas](formulas.md) for every way of writing that is understood and how an equation is graded.
 
 ## Physical chemistry
 
@@ -575,6 +643,74 @@ of a tunnel serves a request, which Access policy decides, and the Workers
 and Workers AI bills. Each answer has been computed twice, by two
 independent programs.
 
+## GitHub
+
+Activity **🐙 GitHub**, in the *Informatique* group: multiple-choice tests
+on GitHub at four levels, *Débutant* to *Expert*, in three groups, *Travailler
+ensemble* (repositories, issues and Projects, pull requests, organisations
+and process), *Automatisation et sécurité* (branch protection and
+rulesets, Actions, secrets and OIDC, Dependabot and code scanning) and,
+since 9.4.0, *Outils et plateforme* (the apps to install: GitHub Desktop,
+github.dev, the CLI, GitHub Apps; and Pages, Packages, Codespaces, Copilot).
+They follow the written course *GitHub — a complete course*, part by part
+(ten parts).
+
+| Level | Topics |
+|---|---|
+| Débutant | commits, branches, clones and forks, issues and labels, opening and reviewing a pull request, organisations and roles, protecting `main`, workflows and triggers, secrets and `GITHUB_TOKEN`, Dependabot alerts and updates, GitHub Desktop, github.dev, `gh`, installing an app, Pages, codespaces, Copilot's pull requests |
+| Intermédiaire | remotes, syncing a fork, releases, issue forms, Projects, Discussions, merge methods, suggestions, CODEOWNERS, GitHub flow, SemVer, required checks, matrices, artifacts and cache, `permissions`, environments, `dependabot.yml`, GitHub Apps and OAuth apps, who installs an app, deploying Pages, `ghcr.io`, core hours, AI credits |
+| Avancé | rebase and force-push, LFS, signed commits, sub-issues, the merge queue, stacked pull requests, nested teams, rulesets and bypass lists, reusable workflows, concurrency, runners, OIDC, pinning by SHA, script injection, CodeQL, secret scanning, dependency review, app and user tokens, webhook signatures, custom domains, the cloud agent's workflows, dev containers |
+| Expert | Git objects, rewriting history, search and GraphQL, CODEOWNERS precedence, bisect, Enterprise, SSO and SCIM, the audit log, layered rulesets, status functions, dynamic matrices, OIDC conditions, `pull_request_target`, SBOMs, attestations, advisories, the app JWT, stateless tokens, rate limits, narrowed tokens, Pages limits, Copilot billing and code review |
+
+## Deployment
+
+Activity **🚀 Déploiement**, in the *Informatique* group: multiple-choice
+tests on deployment systems at four levels, *Débutant* to *Expert*, in two
+groups, *Les fondements* (pipelines and artifacts, containers, release
+strategies, operations) and *Les outils* (infrastructure as code, Terraform
+and OpenTofu, Kubernetes, GitOps and managed platforms such as Cloud Run).
+They follow the written course *Deployment systems — a complete course*.
+
+| Level | Topics |
+|---|---|
+| Débutant | CI and continuous delivery, environments, images and registries, recreate, rolling, blue-green and canary, logs, metrics and traces, declarative IaC, providers, plan, apply and state, Pods, Deployments and Services, Git as the source of truth |
+| Intermédiaire | build once and promote, layers, multi-stage builds, tags and digests, feature flags and probes, SLOs and error budgets, drift, remote state and locking, `count` and `for_each`, modules, resources and rolling updates, pull or push, revisions |
+| Avancé | trunk-based development, preview environments, reproducible builds, minimal and multi-architecture images, expand/contract migrations, DORA, postmortems, Pulumi, CDK and Crossplane, policy as code, `lifecycle`, `import`, `moved`, HPA, Helm, Kustomize, RBAC, Argo CD, Flux, secrets in GitOps |
+| Expert | SLSA and hermetic builds, OCI, build secrets and signatures, shadow traffic, cells and bake time, burn-rate alerts, toil and chaos, OpenTofu and licences, blast radius, replacements, `removed`, tests and ephemeral values, scheduling, operators, graceful shutdown, Cloud Run in depth, disaster recovery |
+
+## Node.js and npm
+
+Activity **📦 Node.js et npm**, in the *Informatique* group: multiple-choice
+tests on Node.js and the npm ecosystem at four levels, *Débutant* to
+*Expert*, in two groups, *La plateforme Node.js* (the runtime and its
+versions, modules, the event loop, built-in APIs) and *npm et l'écosystème*
+(`package.json` and semver, installing and lockfiles, publishing, security
+and the supply chain). They follow the written course *Node.js and npm — a
+complete course*.
+
+| Level | Topics |
+|---|---|
+| Débutant | what Node is, LTS lines, the REPL and version managers, `import` and `require`, `"type"`, `node:`, the event loop in one picture, `fs/promises`, `process.env`, `http`, `--watch`, `package.json`, `devDependencies`, carets, scripts, the lockfile, `npx`, the registry, scopes, `npm audit`, install scripts, typosquatting, secrets |
+| Intermédiaire | the release schedule, `engines`, `node --run`, exit codes, `import.meta.dirname`, `require(esm)`, JSON imports, microtasks, `Promise.all`, unhandled rejections, `pipeline`, `--env-file`, `node --test`, `fetch`, tildes and 0.x, hooks, peers, `npm ci`, overrides, workspaces, `npm version`, `exports`, types, dist-tags, npm tokens after 2025, `audit fix --force`, integrity |
+| Avancé | worker threads, graceful shutdown, the inspector, event-loop delay, the dual package hazard, conditions, resolution, `#imports`, `AbortSignal`, the loop's phases, backpressure, `AsyncLocalStorage`, type stripping, `parseArgs`, `execFile`, `timingSafeEqual`, `bin`, platform packages, `npm explain`, prereleases, phantom dependencies, pnpm, Corepack, trusted publishing, provenance, deprecation, Shai-Hulud, `min-release-age`, the permission model |
+| Expert | the libuv pool, heap snapshots, PID 1, Node-API, top-level `await` and `require`, the ESM cache, live bindings, customization hooks, `error` events, starvation, transfers, late handlers, keep-alive behind balancers, unread bodies, `vm`, preloading, `types` first, `sideEffects`, `ERESOLVE`, type changes, dedupe, reproducibility, registry proxies, Plug'n'Play, ESM-only packages, `prepare`, bundling, publint, dependency confusion, lockfile injection, `.npmrc` tokens, `pull_request_target` |
+
+## LinkML
+
+Activity **🔗 LinkML**, in the *Informatique* group: multiple-choice tests on
+LinkML, the Linked Data Modeling Language, at four levels, *Débutant* to
+*Expert*, in two groups, *Écrire un schéma* (the schema and its header,
+classes and slots, types and enums, constraints) and *S'en servir* (data and
+validation, generators, URIs and RDF, the project and its tools). They
+follow the written course *LinkML — a complete course*.
+
+| Level | Topics |
+|---|---|
+| Débutant | what LinkML is, `id` and `name`, `linkml:types`, `linkml-validate`, slots and attributes, `is_a`, `multivalued`, descriptions, built-in types, enums, `required`, `pattern`, bounds, `identifier`, data formats, references, `linkml-convert`, `gen-json-schema`, `gen-pydantic`, `gen-doc`, CURIEs, `class_uri`, `exact_mappings`, the Copier template, `linkml-lint`, schemasheets, `deprecated` |
+| Intermédiaire | `default_range`, `tree_root`, `default_prefix`, mixins, `abstract`, `slot_usage`, `meaning`, `typeof`, `uriorcurie`, `identifier` and `key`, `unique_keys`, `ifabsent`, cardinality, inlining, `inlined_as_list`, `closed`, `--target-class`, `gen-sqltables`, `gen-erdiagram`, `gen-python`, close mappings, `slot_uri`, `id_prefixes`, prefix registries, `extends: recommended`, `generalize-tsv`, `SchemaView`, `uv` and `just` |
+| Avancé | modules and imports, explicit prefixes, `version`, induced slots, `--materialize-attributes`, dynamic enums, `include_self`, `vskit expand`, `structured_pattern`, `Any` with `any_of`, rules, dictionaries, data as RDF, `RecommendedSlotsPlugin`, `validate()`, link tables, CI, `gen-jsonld-context`, broad mappings, `gen-owl`, `gen-shacl`, exit codes, `copier update`, major versions, linkml-map |
+| Expert | shared core schemas, w3id, mixins against `is_a`, invalid `slot_usage`, combined refinements, `class_ancestors`, shared meanings, `include` and `minus`, `xsd:dateTime`, `nodeidentifier`, experimental rules, `equals_expression`, `exactly_one_of`, keys, compact dictionaries, when to inline, blank nodes, drift, SHACL against OWL, generator coverage, `gen-typescript`, ORCID URIs, mapping direction, `canonical_prefixes`, `standard_naming`, DataHarmonizer, minor versions, reviewing drafts |
+
 ## Calculus
 
 Activity **∫ Analyse** (*∫ Cálculo*, *∫ Calculus*), in the *Mathématiques*
@@ -642,7 +778,7 @@ Every answer has been computed twice, by two independent programs.
 
 Every test comes with a course to read in the app, short for most
 (*Mathématiques — l'essentiel du test*, a part per group of topics) and
-long for *🔶 Cloudflare* and *⚒️ Le Capital*. **📖 Lire le cours** in the
+long for *🔶 Cloudflare*, *🐙 GitHub*, *🚀 Déploiement*, *📦 Node.js et npm*, *🔗 LinkML* and *⚒️ Le Capital*. **📖 Lire le cours** in the
 test's settings opens it in the player's language: a contents list, the parts with their tables, code and
 formulas, exercises with answers, and the sources. **← Retour au test**
 goes back to the settings.
@@ -676,6 +812,20 @@ side.
 ## Progress and review of mistakes
 
 <img src="images/progress.png" width="260" alt="Progress page">
+
+**Statistics of a test subject.** Each subject's progress page (*📈 Mes progrès* after a
+test, or *Détails* on its card in the overview) opens with the same panels as a vocabulary
+book's statistics, over every test of the subject:
+
+- **Tiles:** tests taken (since the first), questions and the share right, the last 30
+  days' share right, days in a row with a test and active days out of 30.
+- **The last 30 days:** right and wrong answers per day.
+- **The last tests:** each of the last 20 tests' score, in %.
+- **By topic:** weakest first, all time and, in brackets, the last 30 days.
+- **By level:** tests, share right and the best score of one test.
+
+The figures come from `GET /api/users/:id/quiz-stats?subject=…` (`shared/quiz/stats.ts`),
+days ending at the player's midnight.
 
 Every test answer is filed under its **kind of question**, for example
 *Dérivée d'un produit* or *Équations cos x = a*. For each kind, the player's
@@ -750,12 +900,17 @@ card for them, *📚 Vocabulaire allemand*. Its page has:
 - **Nouveaux mots:** *Au hasard* or *Dans l'ordre du livre*. For the English word list, random is the default, so a child doesn't learn every word in *a* first.
 - **Apprendre au hasard dans tout le livre:** a learning session whose new words come from anywhere in the book.
 - **Questions:** *Mélangé* (multiple choice for new words, written answers once they are known), *Choix multiples* or *Écrit*. Mixed suits most children.
-- **Rōmaji** (Japanese only): *Toujours* shows the rōmaji under the Japanese during the question; *Après la réponse* shows the Japanese alone, and the rōmaji once answered. The second is the step towards reading kana. Remembered per book.
+- **Letters to type:** under a written answer, buttons for the letters a keyboard lacks: the language's accents, and the letters its answers use (*ł* in Inuktitut, *š* in Bulgarian, *ḥ* in Egyptian…). A tap types the letter where the cursor is.
+- **Rōmaji / Transcription** (every book whose words have a reading in Latin letters: Japanese, Arabic, Hebrew, Persian, Greek, Malayalam, Egyptian, Sumerian): *Toujours* shows it under the word during the question; *Après la réponse* shows the script alone, and the reading once answered, the step towards reading the script; *Jamais* never shows it, on the cards or in the word list. The choice is per course: a language course's words and letters share it, any other book has its own; it is also set in *⚙️ Paramètres › 👁️ Affichage*. In a shelf session each word follows its own course. See [Vocabulary › The reading in Latin letters](vocabulary.md#the-reading-in-latin-letters).
 - **Lessons:** click one to see its sections. Each section shows its number of words, how many are due, and a bar that fills as its words are learnt, then known, then mastered. 
   - *Apprendre* starts a section, *Continuer* goes on with it: words due, then up to 8 new ones.
   - *Réviser* goes back over the section's words already learnt, without new ones.
   - *Apprendre la leçon* and *Réviser la leçon* do the same for every section of the chapter.
   - *📖 Voir les mots* lists the lesson's words, section by section: the word, its reading, its meaning in the app's language, and how far it is learnt.
+
+**🎯 Mots difficiles (n)**, beside the review buttons once a word has been missed: a session of
+the words answered wrong most often, as many as *Cartes par séance* (15, 30 or 50), the most
+missed first, due or not. On a shelf, across the books ticked.
 
 **Skipping a word.** In a lesson's word list, *Passer* skips a word the
 player already knows, or does not want: it no longer comes up in lessons or
@@ -774,9 +929,9 @@ for this book:
 
 - **Four figures:** words seen (out of the book's), words mastered (and known), the share of right answers over 30 days, and the days in a row with at least one answer (with the record).
 - **The last 30 days:** right and wrong answers per day. Hover a bar (or tap it) for the day's figures and the number of new words.
-- **Where the words stand:** mastered, known, learning, new.
+- **Where the words stand:** mastered, known, learning, new. Tap *acquis*, *connus* or *en cours* to list the words at that level, the most missed first; tap it again to hide them.
 - **To review, next 14 days:** how many cards come due each day; today includes the overdue ones. A tall first bar means reviews are piling up.
-- **Cards per box:** for each direction, how many cards are in boxes 1 to 6.
+- **Cards per box:** for each direction, how many cards are in boxes 1 to 6. Tap a column to list its words.
 - **By kind of question:** the share right in multiple choice and in writing, recognising a word and recalling it; written answers by verdict (exact, accents, nearly, article, wrong).
 - **By lesson:** words seen out of the lesson's, with the progress bar.
 - **The hardest words:** the 12 words with the most mistakes, with their rōmaji in Japanese.
@@ -796,6 +951,7 @@ word answered wrong goes back to the start.
 - **Written:** type the answer and press Enter. For Spanish answers, buttons under the field add *á é í ó ú ü ñ ¿ ¡*; for French ones, *é è ê à â ç ô î û ù œ*.
   - A missing accent or a single slip in a long word is counted right, and the correct spelling is shown.
   - A missing or wrong article (*lápiz* for *el lápiz*) is counted wrong: the gender belongs to the word.
+  - **The word's other side** is a warning, not a mistake: its sound where its meaning is asked (*qamutik* for ᖃᒧᑎᒃ, the rōmaji of a kanji), its meaning in another of the app's languages (*sledge* for a French question), or its meaning where its reading is asked. *⚠ C'est sa prononciation. On demande son sens, en français.* The answer is not recorded, the text typed stays selected, and the card waits for the answer asked.
 - **After each answer:** Enter goes on. The six dots show the word's box. A wrong answer comes back at the end of the session.
 - **The summary** lists the words to review, with their answers.
 
@@ -805,10 +961,30 @@ answer sends it back to the first box. A few minutes a day is enough; a long
 session once a week is less effective. The method is described in
 [Vocabulary › The learning method](vocabulary.md#the-learning-method).
 
+## Sounds: birds
+
+The **🎧 Sons** group holds books of recordings to recognise: *Oiseaux d'Europe*,
+*Oiseaux de Méditerranée et des Baléares*, *Oiseaux de Suisse et des Alpes*,
+once the server has them ([Birds](birds.md): the recordings are fetched from
+xeno-canto and imported by the owner).
+
+- A card plays a bird's song; **▶ Écouter** (or **R**) plays it again. *Quel oiseau ?*: four names to choose from at first, then, once the bird is better known, its name typed: in French, Spanish or English, with or without its optional part (*rougegorge* for *Rougegorge (familier)*), or its scientific name.
+- After the answer: the scientific name, *chant* or *cri*, and who made the recording, under which licence.
+- Each bird starts with its song; its call comes once the song has been named right in writing.
+- Sessions, boxes, statistics and *Passer ce mot* work as in the vocabulary.
+
+## Sounds: notes
+
+Two books in **🎧 Sons**, there for every account:
+
+- **Notes à l'oreille:** a note is heard; *Quelle note ?* First after middle C, to find it by its distance, then the black keys, then the note alone.
+- **Notes sur la portée:** a note on the treble staff, then the bass staff; once answered, it is heard.
+- The choices are in your language; typed, the name may be in French, Spanish or English (*ré*, *re*, *D*), and a black key as *do dièse*, *ré bémol*, *C#* or *Db*. See [Notes](notes.md).
+
 ## Language courses
 
 Group *Cours de langues*, before *Langues*: one card per course, **🏛️ Latin**
-**𓋹 Égyptien hiéroglyphique**, **𒀭 Sumérien**, **𒀝 Akkadien**, **🏺 Grec ancien**, **🌹 Persan**, **🌙 Arabe**, **📜 Hébreu** and **🌴 Malayalam**, with the exercises done (*12 exercices sur 126 réussis*). See
+**𓋹 Égyptien hiéroglyphique**, **𒀭 Sumérien**, **𒀝 Akkadien**, **🏺 Grec ancien**, **🌹 Persan**, **🌙 Arabe**, **📜 Hébreu**, **🌴 Malayalam**, **🦙 Quechua**, **🛷 Inuktitut**, **🏔️ Tibétain**, **ᚱ Runes** and **🦁 Élamite linéaire**, with the exercises done (*12 exercices sur 126 réussis*). See
 [Language courses](language-courses.md) for how they are written.
 
 **The course page** lists the lessons (31 in Latin), each with its exercises done
@@ -880,6 +1056,45 @@ course page opens the Malayalam letters as cards, like the kana: the letter
 shown and its sound chosen or typed, then the sound shown and the letter
 chosen. The last lesson is a compendium of proverbs, all of them in the
 course vocabulary.
+
+The Quechua course teaches Southern Quechua of Cusco in Peru's official
+alphabet, three vowels. Answers typed with five vowels (*Qosqo*), Spanish
+spellings (*huasi*, *jatun*) or *-nchis* for *-nchik* count; an aspirate or
+an ejective does not stand for a plain stop (*p'acha* is not *pacha*), and
+the buttons under the fields write *ñ* and the ejectives. The course has no
+sounds.
+
+The Inuktitut course teaches the language of Nunavut in syllabics and in its
+Roman spelling; answers count in either (ᖃᒧᑎᒃ or *qamutik*), and *y* for *j*
+too, but *k* does not stand for *q*. The Tibetan course teaches the Tibetan of
+Lhasa in its script, with Wylie transliteration and a guide to pronunciation;
+answers count in script or in Wylie (བོད or *bod*), not as pronounced (*pö*).
+Both have letter cards (syllabics, Tibetan letters and stacks) and no sounds.
+
+The Runes course teaches the three rune rows: the Elder Futhark, the Younger
+Futhark of the Viking runestones and the Anglo-Saxon futhorc. Answers count in
+runes or in transliteration (ᚦᚢᚱ, *þur* or *thur*); the buttons under the
+fields write *þ*, *æ*, *ŋ* and *ï*. It has 69 rune cards and no sounds.
+
+The Linear Elamite course teaches the script of Elam, deciphered in 2022, in
+Luma's own font of its 348 signs. Answers are typed by value (*ka*, *ze-m-t*);
+*ů* may be typed *u* and *š* *sh*, and the numbered readings of the 2025 plate
+(*hi* for *he*) count where an exercise gives them. Its 144 sign cards show each
+sign's number (LE001–LE348) and region. No sounds.
+
+The Imperial Aramaic course teaches the Aramaic the Persian kings governed in,
+right to left in its own script. Answers are typed in consonant transliteration
+(*mlkʾ*, *šlm*): ʾ may be typed ' and ʿ `, *š* *sh*, ḥ ṭ ṣ without their dot,
+and vowels you add are ignored; the buttons under the fields write ʾ ʿ ḥ ṭ ṣ š.
+Its 28 cards are the 22 letters (sound or name) and six number signs. No sounds.
+
+The Bulgarian and Georgian courses teach two living alphabets and the first
+steps of each language. Answers count in the script or in Latin letters:
+Bulgarian in the official transliteration (*dobar den*; *ž*, *č*, *š*, *ă*
+also work), Georgian in the national one, where the apostrophe marks an
+ejective and counts (*k'ari* "door", *kari* "wind"). Both can be listened to:
+a ▶ after the Cyrillic and Georgian words of the lessons and on the 30 and 33
+letter cards.
 
 Every course's words (and the Malayalam letters) also have their card under
 *Langues* on the home page, with the words to review, beside your own books
@@ -1091,6 +1306,7 @@ connection to the server; it does not work offline.
 - When the window comes back to the front, and every 15 minutes while it is in front, the app asks the server whether a new version is out.
 - If so, on the home page or the list of players, it reloads at once.
 - Inside an activity it never interrupts: a bar at the bottom offers *Mettre à jour*, and otherwise the update happens on the next return to the home page.
+- A session, test or experiment left open rather than stopped (by going back to the home page) holds the update only for ten minutes after the last tap or key; after that the update and the redraw go through. Vocabulary answers are saved one by one, so only the place in the session is lost.
 - Coming back to the home page after a few minutes, it is redrawn from the server: the words due are current, and a newly imported book appears.
 
 ## What is stored where

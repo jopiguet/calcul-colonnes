@@ -1,3 +1,4 @@
+import { readingCourse } from "../shared/reading.ts";
 import {
   QUIZ_VERSION,
   RECENT,
@@ -20,6 +21,8 @@ import type {
   PastTest,
   PlayerShare,
   HomeLayout,
+  ReadingMode,
+  UserPrefs,
   Profile,
   SkillProgress,
   User,
@@ -54,6 +57,7 @@ export function layoutOf(raw: unknown): HomeLayout {
   if (groups.length) out.groups = groups;
   const open = ids(v.open, GROUP_ID, 30);
   if (open.length) out.open = open;
+  if (v.welcomed === true) out.welcomed = true;
   if (v.cards && typeof v.cards === "object" && !Array.isArray(v.cards)) {
     const cards: Record<string, string[]> = {};
     for (const [group, list] of Object.entries(v.cards as Record<string, unknown>).slice(0, 30)) {
@@ -63,6 +67,35 @@ export function layoutOf(raw: unknown): HomeLayout {
     }
     if (Object.keys(cards).length) out.cards = cards;
   }
+  return out;
+}
+
+const READING_MODES = new Set(["always", "after", "never"]);
+/** Stored or sent display choices, kept to what they may hold; anything else is dropped. */
+export function prefsOf(raw: unknown): UserPrefs {
+  let value: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const v = value as Record<string, unknown>;
+  const out: UserPrefs = {};
+  if (typeof v.reading === "string" && READING_MODES.has(v.reading)) out.reading = v.reading as ReadingMode;
+  // Per course; 8.9.0's per-book choices (readingBooks) fold into their course, the course's own choice first.
+  const readings: Record<string, ReadingMode> = {};
+  const add = (map: unknown, key: (id: string) => string): void => {
+    if (!map || typeof map !== "object" || Array.isArray(map)) return;
+    for (const [id, mode] of Object.entries(map as Record<string, unknown>).slice(0, HIDDEN_MAX)) {
+      if (ACTIVITY_ID.test(id) && typeof mode === "string" && READING_MODES.has(mode) && !(key(id) in readings)) readings[key(id)] = mode as ReadingMode;
+    }
+  };
+  add(v.readings, (id) => id);
+  add(v.readingBooks, readingCourse);
+  if (Object.keys(readings).length) out.readings = readings;
   return out;
 }
 
@@ -83,6 +116,7 @@ const toUser = (row: Row, accountId?: number): User => ({
   createdAt: Number(row.created_at),
   hidden: hiddenOf(row.hidden),
   layout: layoutOf(row.layout),
+  prefs: prefsOf(row.prefs),
   ...(accountId !== undefined && row.account_id !== null && row.account_id !== undefined && Number(row.account_id) !== accountId
     ? { sharedBy: String(row.owner_name ?? "") }
     : {}),
@@ -90,7 +124,7 @@ const toUser = (row: Row, accountId?: number): User => ({
 
 /** Players a session's account sees: its own, and those shared with it. Uses $1 for the account id. */
 const VISIBLE = "(u.account_id = $1 OR EXISTS (SELECT 1 FROM player_shares s WHERE s.user_id = u.id AND s.account_id = $1))";
-const USER_COLUMNS = "u.id, u.name, u.created_at, u.hidden, u.layout, u.account_id, o.name AS owner_name";
+const USER_COLUMNS = "u.id, u.name, u.created_at, u.hidden, u.layout, u.prefs, u.account_id, o.name AS owner_name";
 
 /** Share codes: 10 characters without look-alikes (0/O, 1/I), about 50 bits, shown as XXXXX-XXXXX. */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -170,6 +204,10 @@ export class Repository {
       [id, scope.accountId],
     );
     return rows[0] ? toUser(rows[0], scope.accountId) : null;
+  }
+
+  async setPrefs(id: number, prefs: UserPrefs): Promise<void> {
+    await this.db.query("UPDATE users SET prefs = $1 WHERE id = $2", [JSON.stringify(prefsOf(prefs)), id]);
   }
 
   async setLayout(id: number, layout: HomeLayout): Promise<void> {
@@ -448,7 +486,7 @@ export class Repository {
       [accountId],
     );
     const players = [];
-    for (const p of await all("SELECT id, name, created_at, hidden, layout, onboarded_at FROM users WHERE account_id = $1 ORDER BY id", [accountId])) {
+    for (const p of await all("SELECT id, name, created_at, hidden, layout, prefs, onboarded_at FROM users WHERE account_id = $1 ORDER BY id", [accountId])) {
       const id = Number(p.id);
       players.push({
         ...p,
@@ -465,6 +503,7 @@ export class Repository {
         vocabularySkipped: await all("SELECT * FROM vocab_skips WHERE user_id = $1", [id]),
         exerciseAnswers: await all("SELECT book_id, exercise_id, answers, results, score, total, checked_at, updated_at FROM exercise_answers WHERE user_id = $1 ORDER BY book_id, exercise_id", [id]),
         lessonAnswers: await all("SELECT course, lesson, exercise, answers, results, overrides, score, total, checked_at FROM lesson_answers WHERE user_id = $1 ORDER BY course, lesson, exercise", [id]),
+        vocabularySnapshots: await all("SELECT day, known, mastered FROM vocab_snapshots WHERE user_id = $1 ORDER BY day", [id]),
       });
     }
     const sharedWithMe = await all(
@@ -472,7 +511,8 @@ export class Repository {
       [accountId],
     );
     const feedback = await all("SELECT at, page, version, text FROM feedback WHERE account_id = $1 ORDER BY at", [accountId]);
-    return { format: "luma-export", exportedAt: new Date().toISOString(), account, signInMethods: methods, players, sharedWithMe, feedback };
+    const events = await all("SELECT at, kind, user_id, detail FROM events WHERE account_id = $1 ORDER BY at", [accountId]);
+    return { format: "luma-export", exportedAt: new Date().toISOString(), account, signInMethods: methods, players, sharedWithMe, feedback, events };
   }
 
   // ------------------------------------------------------------- feedback
@@ -515,6 +555,21 @@ export class Repository {
   async setSetting(key: string, value: string): Promise<void> {
     await this.db.query("DELETE FROM app_settings WHERE key = $1", [key]);
     await this.db.query("INSERT INTO app_settings (key, value) VALUES ($1, $2)", [key, value]);
+  }
+
+  /** Every test at these levels and its answers: what shared/quiz/stats.ts counts. */
+  async quizStatsRows(userId: number, levels: Level[]): Promise<{ tests: { at: number; level: string; count: number; correct: number }[]; answers: { at: number; topic: string; correct: boolean }[] }> {
+    const list = levels.map((_, i) => `$${i + 2}`).join(", ");
+    const tests = await this.db.query(`SELECT at, level, question_count, correct FROM quiz_results WHERE user_id = $1 AND level IN (${list})`, [userId, ...levels]);
+    const answers = await this.db.query(
+      `SELECT a.at, a.topic, a.correct FROM quiz_answers a JOIN quiz_results r ON r.id = a.quiz_id
+        WHERE a.user_id = $1 AND r.level IN (${list})`,
+      [userId, ...levels],
+    );
+    return {
+      tests: tests.map((r) => ({ at: Number(r.at), level: String(r.level), count: Number(r.question_count), correct: Number(r.correct) })),
+      answers: answers.map((r) => ({ at: Number(r.at), topic: String(r.topic), correct: Number(r.correct) === 1 })),
+    };
   }
 
   /** A player's tests at these levels, newest first. */
@@ -627,7 +682,7 @@ export class Repository {
   /** `since`: start of "today" in the player's time zone, in epoch milliseconds. */
   async stats(since: number, scope: Scope): Promise<UserStats[]> {
     const rows = await this.db.query(
-      `SELECT u.id, u.name, u.created_at, u.hidden, u.layout, u.account_id, o.name AS owner_name,
+      `SELECT u.id, u.name, u.created_at, u.hidden, u.layout, u.prefs, u.account_id, o.name AS owner_name,
               COUNT(a.id)                                                  AS total,
               COALESCE(SUM(a.correct), 0)                                  AS correct,
               COALESCE(SUM(CASE WHEN a.at >= $2 THEN 1 ELSE 0 END), 0)         AS today_total,
@@ -636,7 +691,7 @@ export class Repository {
          LEFT JOIN accounts o ON o.id = u.account_id
          LEFT JOIN attempts a ON a.user_id = u.id
         WHERE ${VISIBLE} AND (CAST($3 AS BIGINT) = 0 OR u.id = CAST($3 AS BIGINT))
-        GROUP BY u.id, u.name, u.created_at, u.hidden, u.layout, u.account_id, o.name`,
+        GROUP BY u.id, u.name, u.created_at, u.hidden, u.layout, u.prefs, u.account_id, o.name`,
       [scope.accountId, since, scope.playerId ?? 0],
     );
     // Separate query: joining both tables at once would multiply the rows.

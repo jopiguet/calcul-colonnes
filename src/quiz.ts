@@ -16,6 +16,10 @@ import {
   REACT_TOPICS,
   GCP_TOPICS,
   CF_TOPICS,
+  GITHUB_TOPICS,
+  DEPLOY_TOPICS,
+  NODE_TOPICS,
+  LINKML_TOPICS,
   MARX_TOPICS,
   ECON_TOPICS,
   CALC_TOPICS,
@@ -29,7 +33,6 @@ import {
   TYPED_MAX,
   bankRevision,
   localized,
-  registerBank,
   TOPIC_GROUPS,
   generateQuiz,
   gradeQuiz,
@@ -50,9 +53,11 @@ import {
 import { button, el } from "./dom";
 import { drawGraph } from "./graph";
 import { currentLang } from "./i18n";
-import { explanationText, groupName, levelHint, levelName, mistakeName, promptText, qt, topicName } from "./quiz-i18n";
+import { groupName, levelHint, levelName, mistakeName, qt, testDate, topicName } from "./quiz-i18n";
+import { explanationText, promptText } from "./quiz-i18n-questions";
 import { saveSettings, type Settings } from "./settings";
 import { quizBank, store, type PastTest, type User } from "./store";
+import { loadBank } from "./bank-load";
 
 /**
  * Multiple-choice tests. Three screens: settings, one question at a time,
@@ -121,23 +126,7 @@ async function reviewFocus(user: User, level: Level, topics: Topic[]): Promise<s
 
 const LETTERS = ["A", "B", "C", "D"];
 
-let bankLoadedAt = 0;
-/** The bank changes only on an import: asked again after a few minutes. */
-const BANK_FOR = 5 * 60_000;
-
-/**
- * Loads the question bank for the physical chemistry tests. A failure keeps
- * the bank already loaded (or none): the tests then have only calculations.
- */
-export async function loadBank(): Promise<void> {
-  if (Date.now() - bankLoadedAt < BANK_FOR) return;
-  try {
-    registerBank(await quizBank.load());
-    bankLoadedAt = Date.now();
-  } catch {
-    // offline: generated questions only
-  }
-}
+export { loadBank };
 
 /** A sentence with inline $…$ formulas and `code`. */
 function richString(shown: string, cls: string, tag: "p" | "span" | "div" = "span"): HTMLElement {
@@ -164,7 +153,7 @@ const promptView = (q: Question): HTMLElement =>
 
 /** The level of this subject's tests. */
 /** The setting that keeps each test's level. */
-const LEVEL_SETTING: Record<Subject, "quizLevel" | "chemLevel" | "linuxLevel" | "chembioLevel" | "sqlLevel" | "rustLevel" | "tsLevel" | "reactLevel" | "gcpLevel" | "cfLevel" | "marxLevel" | "econLevel" | "calcLevel"> = {
+const LEVEL_SETTING: Record<Subject, "quizLevel" | "chemLevel" | "linuxLevel" | "chembioLevel" | "sqlLevel" | "rustLevel" | "tsLevel" | "reactLevel" | "gcpLevel" | "cfLevel" | "githubLevel" | "deployLevel" | "nodeLevel" | "linkmlLevel" | "marxLevel" | "econLevel" | "calcLevel"> = {
   maths: "quizLevel",
   chemistry: "chemLevel",
   linux: "linuxLevel",
@@ -175,6 +164,10 @@ const LEVEL_SETTING: Record<Subject, "quizLevel" | "chemLevel" | "linuxLevel" | 
   react: "reactLevel",
   gcp: "gcpLevel",
   cf: "cfLevel",
+  github: "githubLevel",
+  deploy: "deployLevel",
+  node: "nodeLevel",
+  linkml: "linkmlLevel",
   marx: "marxLevel",
   econ: "econLevel",
   calc: "calcLevel",
@@ -277,6 +270,14 @@ function chosenTopics(ctx: QuizContext): Topic[] {
                     ? ctx.settings.gcpTopics
                     : ctx.subject === "cf"
                       ? ctx.settings.cfTopics
+                    : ctx.subject === "github"
+                      ? ctx.settings.githubTopics
+                    : ctx.subject === "deploy"
+                      ? ctx.settings.deployTopics
+                    : ctx.subject === "node"
+                      ? ctx.settings.nodeTopics
+                    : ctx.subject === "linkml"
+                      ? ctx.settings.linkmlTopics
                     : ctx.subject === "marx"
                       ? ctx.settings.marxTopics
                     : ctx.subject === "econ"
@@ -311,10 +312,14 @@ function setupView(ctx: QuizContext): HTMLElement {
   const react = ctx.subject === "react";
   const gcp = ctx.subject === "gcp";
   const cf = ctx.subject === "cf";
+  const github = ctx.subject === "github";
+  const deploy = ctx.subject === "deploy";
+  const node = ctx.subject === "node";
+  const linkml = ctx.subject === "linkml";
   const marx = ctx.subject === "marx";
   const econ = ctx.subject === "econ";
   const calc = ctx.subject === "calc";
-  wrap.append(el("h1", "title", qt(chemistry ? "chemSetupTitle" : linux ? "linuxSetupTitle" : chembio ? "chembioSetupTitle" : sql ? "sqlSetupTitle" : rust ? "rustSetupTitle" : ts ? "tsSetupTitle" : react ? "reactSetupTitle" : gcp ? "gcpSetupTitle" : cf ? "cfSetupTitle" : marx ? "marxSetupTitle" : econ ? "econSetupTitle" : calc ? "calcSetupTitle" : "setupTitle")));
+  wrap.append(el("h1", "title", qt(chemistry ? "chemSetupTitle" : linux ? "linuxSetupTitle" : chembio ? "chembioSetupTitle" : sql ? "sqlSetupTitle" : rust ? "rustSetupTitle" : ts ? "tsSetupTitle" : react ? "reactSetupTitle" : gcp ? "gcpSetupTitle" : cf ? "cfSetupTitle" : github ? "githubSetupTitle" : deploy ? "deploySetupTitle" : node ? "nodeSetupTitle" : linkml ? "linkmlSetupTitle" : marx ? "marxSetupTitle" : econ ? "econSetupTitle" : calc ? "calcSetupTitle" : "setupTitle")));
   // No concept questions for this subject in the bank loaded: say so (docs/question-bank.md).
   const banked = (topics: readonly string[]): boolean => bankRevision() > 0 && currentBank().units.some((u) => topics.includes(u.topic));
   if (chemistry && !banked(CHEMISTRY_TOPICS)) wrap.append(el("p", "hint", qt("noBank")));
@@ -329,14 +334,17 @@ function setupView(ctx: QuizContext): HTMLElement {
   }
 
   // Every test: Débutant, Intermédiaire, Avancé, Expert.
+  // The buttons in their own grid: Safari does not lay out a fieldset as a grid (its rows grew over the topics).
   const level = el("fieldset", "segmented levels-four");
   level.append(el("legend", "field-label", qt("level")));
+  const levelGrid = el("div", "levels-grid");
+  level.append(levelGrid);
   for (const value of SUBJECT_LEVELS[ctx.subject]) {
     const on = value === testLevel;
     const option = button(on ? "segment on" : "segment", levelName(value), () => save({ [LEVEL_SETTING[ctx.subject]]: value }));
     option.setAttribute("aria-pressed", String(on));
     option.dataset.focus = `level-${value}`;
-    level.append(option);
+    levelGrid.append(option);
   }
   level.append(el("p", "hint mode-hint", levelHint(testLevel)));
 
@@ -358,12 +366,12 @@ function setupView(ctx: QuizContext): HTMLElement {
       box.dataset.focus = `topic-${topic}`;
       box.checked = effective.includes(topic);
       box.addEventListener("change", () => {
-        const chosen = (chemistry ? CHEMISTRY_TOPICS : linux ? LINUX_TOPICS : chembio ? CHEMBIO_TOPICS : sql ? SQL_TOPICS : rust ? RUST_TOPICS : ts ? TS_TOPICS : react ? REACT_TOPICS : gcp ? GCP_TOPICS : cf ? CF_TOPICS : marx ? MARX_TOPICS : econ ? ECON_TOPICS : calc ? CALC_TOPICS : TOPICS).filter((t) => (t === topic ? box.checked : effective.includes(t)));
+        const chosen = (chemistry ? CHEMISTRY_TOPICS : linux ? LINUX_TOPICS : chembio ? CHEMBIO_TOPICS : sql ? SQL_TOPICS : rust ? RUST_TOPICS : ts ? TS_TOPICS : react ? REACT_TOPICS : gcp ? GCP_TOPICS : cf ? CF_TOPICS : github ? GITHUB_TOPICS : deploy ? DEPLOY_TOPICS : node ? NODE_TOPICS : linkml ? LINKML_TOPICS : marx ? MARX_TOPICS : econ ? ECON_TOPICS : calc ? CALC_TOPICS : TOPICS).filter((t) => (t === topic ? box.checked : effective.includes(t)));
         if (chosen.length === 0) {
           box.checked = true; // at least one topic stays selected
           return;
         }
-        save(chemistry ? { chemTopics: chosen } : linux ? { linuxTopics: chosen } : chembio ? { chembioTopics: chosen } : sql ? { sqlTopics: chosen } : rust ? { rustTopics: chosen } : ts ? { tsTopics: chosen } : react ? { reactTopics: chosen } : gcp ? { gcpTopics: chosen } : cf ? { cfTopics: chosen } : marx ? { marxTopics: chosen } : econ ? { econTopics: chosen } : calc ? { calcTopics: chosen } : { quizTopics: chosen });
+        save(chemistry ? { chemTopics: chosen } : linux ? { linuxTopics: chosen } : chembio ? { chembioTopics: chosen } : sql ? { sqlTopics: chosen } : rust ? { rustTopics: chosen } : ts ? { tsTopics: chosen } : react ? { reactTopics: chosen } : gcp ? { gcpTopics: chosen } : cf ? { cfTopics: chosen } : github ? { githubTopics: chosen } : deploy ? { deployTopics: chosen } : node ? { nodeTopics: chosen } : linkml ? { linkmlTopics: chosen } : marx ? { marxTopics: chosen } : econ ? { econTopics: chosen } : calc ? { calcTopics: chosen } : { quizTopics: chosen });
       });
       label.append(box, el("span", undefined, topicName(topic)));
       block.append(label);
@@ -792,8 +800,7 @@ export function rebuildPast(t: PastTest): { spec: QuizSpec; questions: Question[
 }
 
 /** When a test was taken, in the player's language. */
-export const testDate = (at: number): string =>
-  new Intl.DateTimeFormat(currentLang(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(at));
+export { testDate };
 
 /**
  * The corrections of a past test, as at the end of it, for the player or an

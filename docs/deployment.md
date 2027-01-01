@@ -92,7 +92,8 @@ Set in `.env`:
 | `COOKIE_SECURE` | from `PUBLIC_URL` | Force `true` or `false` |
 | `SESSION_DAYS` | `30` | Session lifetime after last use |
 | `REGISTRATION` | `open` | `closed`: only the first account can be created |
-| `TRUST_PROXY` | `false` | `true` behind a reverse proxy or Cloudflare, for rate limiting by client address (`CF-Connecting-IP`, else the last `X-Forwarded-For` entry) |
+| `TRUST_PROXY` | `false` | For rate limiting by client address: `true` behind Cloud Run or a reverse proxy (`X-Forwarded-For`), `cloudflare` behind a Cloudflare tunnel or proxy (`CF-Connecting-IP`). See [Security](security.md#the-client-address) |
+| `PROXY_HOPS` | `1` | With `TRUST_PROXY=true`: proxies of yours that append to `X-Forwarded-For` (2 with a load balancer in front of Cloud Run) |
 | `HOST` | *(all interfaces)* | `127.0.0.1` when only a local proxy or tunnel should connect |
 | `AUTH_ATTEMPTS_PER_ADDRESS` | `100` | Sign-in attempts per address in 15 minutes |
 | `GOOGLE_*`, `MICROSOFT_*`, `GITHUB_*`, `OIDC_*` | *(empty)* | Providers, see [Authentication › Providers](authentication.md#providers-1) |
@@ -139,12 +140,12 @@ certificate.
 ```ini
 PUBLIC_URL=https://calcul.example.ch
 HOST=127.0.0.1
-TRUST_PROXY=true
+TRUST_PROXY=cloudflare
 REGISTRATION=closed        # after creating your account
 ```
 
 - **`HOST=127.0.0.1`:** only `cloudflared`, on the same machine, can reach the server.
-- **`TRUST_PROXY=true`:** rate limits use the visitor's address from `CF-Connecting-IP`.
+- **`TRUST_PROXY=cloudflare`:** rate limits use the visitor's address from `CF-Connecting-IP` (before 10.1.1, `true` did this; it now reads `X-Forwarded-For` only).
 
 Then `npm run build && npm start`, or the systemd unit above.
 
@@ -328,7 +329,7 @@ Two GitHub Actions workflows, for one developer working on `main`:
 
 | Workflow | When | What |
 |---|---|---|
-| [checks.yml](../.github/workflows/checks.yml) | Every push to `main` | Type checks and build, `check:quiz`, `check:vocab`, `check:family`, `check:discover`, `check:physics`, `check:astronomy`, `check:biology`, `check:math`, `check:tour`, the e2e suite on SQLite and again on PostgreSQL, the image build. Nothing is deployed. |
+| [checks.yml](../.github/workflows/checks.yml) | Every push to `main` | Parallel jobs, none longer than 30 minutes (every job and step has a timeout): **checks** (type checks and build, the content checks from `check:vocab` to `check:formulas`, `check:exercises`, the image build), **questions** (`check:quiz`, with PostgreSQL for the SQL questions) and **e2e**, the suite on SQLite and on PostgreSQL, each in two shards (`--shard=1/2`, `2/2`), four jobs at once. Nothing is deployed. |
 | [release.yml](../.github/workflows/release.yml) | A tag `v*`, or *Run workflow* | The same checks, unless the commit already passed them on `main`; then the steps below |
 
 A release:
@@ -383,6 +384,7 @@ on pull requests, so merge them to `main` and watch the checks there.
 - **Sign-in required** for everything except the sign-in screen and `/api/health`. Each account sees only its own players; a player's own session sees only that player. Details: [Authentication](authentication.md).
 - **Passwords** are hashed with scrypt; sessions are random tokens stored only as SHA-256; cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` with HTTPS.
 - **Cross-site requests** that change data are refused, and sign-in attempts are rate limited. Rate limits are kept in memory, so run a single server process (on Cloud Run: `--max-instances=1`, as the setup script sets).
+- **Browser headers and request size:** a Content Security Policy, HSTS over HTTPS and the other headers on every response; request bodies over 1 MiB refused. Details, and the routine that keeps dependencies current: [Security](security.md).
 - **Open registration:** with `REGISTRATION=open`, anyone who reaches the server can create an account. Their account is empty and sees nothing of others, but close registration if the server is public and meant for one family or class.
 - **Grading cannot be forged from the browser:** the server recomputes every mark. A signed-in user can still post fabricated answers for their own players through the API.
 - **Personal data:** the database holds first names and learning results of children. Keep backups as private as the database. Deleting a player from the Scores screen removes all their rows.
@@ -437,6 +439,11 @@ a proxy:
 | `/assets/*` | `public, max-age=31536000, immutable` | Their names contain a hash of their content: a new build has new names |
 | Other files (icons) | `public, max-age=86400` | |
 | `/api/*` | `no-store` | Per account, changes with every answer |
+
+**Compression.** `npm run build` also writes every text file of `dist/` compressed, as `.br`
+(Brotli) and `.gz` (vite.config.ts), and the server sends the one the browser accepts
+(`serveStatic`'s `precompressed`, with `Vary: Accept-Encoding`): no work per request, nothing to set
+at a proxy. The home page's code goes over the wire at about 150 KB.
 
 Before 5.3, `index.html` had no `Cache-Control`: browsers could keep it for
 hours from its date alone, which is why an installed desktop app showed an old

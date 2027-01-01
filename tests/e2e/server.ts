@@ -7,8 +7,13 @@
  *   engine production uses is tested on every change. Never point it at a
  *   database you want to keep.
  */
-import { rmSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { OWNER_EMAIL, OWNER_PASSWORD } from "./owner.ts";
+
+// What the Content Security Policy blocks during the suite, one JSON line per report (docs/security.md): after a
+// run, only the security test's own probe may be in it.
+process.env.CSP_REPORT_LOG ||= "/tmp/luma-e2e-csp.log";
+writeFileSync(process.env.CSP_REPORT_LOG, "");
 
 const postgres = process.env.E2E_DATABASE_URL?.trim();
 
@@ -27,8 +32,8 @@ if (postgres) {
 
 // Before the server starts: the database ready (migrations, invented books and
 // bank), an owner account the tests can sign in to, and the content shared
-// with every account, so that each test's own account sees the books and the
-// written questions as before (the family tests make them private again).
+// with family and friends, so that each test's own account (a friend) sees the
+// books and the written questions (the family tests close them again).
 {
   const { openDatabase } = await import("../../server/db/index.ts");
   const { maintain } = await import("../../server/maintenance.ts");
@@ -39,9 +44,13 @@ if (postgres) {
   const store = new AuthStore(db);
   const { account } = await store.createAccount(OWNER_EMAIL, "Owner");
   await store.addCredential({ accountId: account.id, playerId: null, type: "password", provider: "", subject: OWNER_EMAIL, secret: await hashPassword(OWNER_PASSWORD), label: OWNER_EMAIL });
-  await db.query("UPDATE vocab_books SET visibility = 'shared'");
-  await db.query("UPDATE exercise_books SET visibility = 'shared'");
-  await db.query("INSERT INTO app_settings (key, value) VALUES ('bank_visibility', 'shared')");
+  // Every book, workbook and the written questions open to family and friends (docs/access.md).
+  await db.query("DELETE FROM content_access WHERE content NOT LIKE 'area:%'");
+  for (const type of ["family", "friends"]) {
+    await db.query("INSERT INTO content_access (content, account_type) SELECT 'book:' || slug, $1 FROM vocab_books", [type]);
+    await db.query("INSERT INTO content_access (content, account_type) SELECT 'workbook:' || id, $1 FROM exercise_books", [type]);
+    await db.query("INSERT INTO content_access (content, account_type) VALUES ('bank', $1)", [type]);
+  }
   await db.close();
 }
 

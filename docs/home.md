@@ -1,10 +1,23 @@
 # The home page
 
 The player's home page (`src/home.ts`) lists every activity as a card, in
-twelve groups: Mathématiques, Sciences, Informatique, Économie, Cours de
-langues, Langues, Exercices des livres, Découvrir, Physique, Astronomie,
+fourteen groups: Mathématiques, Sciences (with the formula book, docs/formulas.md), Informatique, Économie, Cours de
+langues, Langues, Caractères (the books of characters: kana and kanji, each
+script course's letters or signs), Sons (sound books: the birds, docs/birds.md, and the notes, docs/notes.md), Exercices des livres, Découvrir, Physique, Astronomie,
 Curiosités mathématiques, Chimie et biologie. What a group holds and what each
 card shows is in the [user guide](user-guide.md#home-page).
+
+## Welcome
+
+A new player, on its own account, first sees **Bienvenue !** (`src/welcome.ts`): seven
+choices (Mathématiques, Sciences, Langues, Informatique, Économie, Découvrir, Sons), each
+standing for home groups (Sciences: Sciences, Physique, Astronomie, Chimie et biologie;
+Langues: Langues, Caractères, Cours de langues; Mathématiques: with the Curiosités). With
+**Commencer**, the activities of the groups not chosen are hidden, exactly as *⋯ → Masquer*
+does, and the chosen groups come first; **Tout montrer** hides nothing. Either way the layout
+keeps `welcomed: true` and the page is not shown again. It is shown only to a player with no
+work anywhere (no test, calculation, card or lesson), no arrangement and nothing hidden, so
+existing players never see it. Everything can be put back from *⋯* on a card.
 
 ## Arranging
 
@@ -18,9 +31,10 @@ card shows is in the [user guide](user-guide.md#home-page).
 - **What waits first.** A card whose status waits (`card()` in `home.ts`,
   red: words due, notions to review) carries `data-due`, the number in its
   status. Outside the arranging mode, those cards come first in their group,
-  the largest first (a stable sort: the rest keeps its order), and groups with
-  something waiting come first on the page, by their total. Nothing is stored:
-  when it is done, the card is back in its place.
+  the largest first (a stable sort: the rest keeps its order). The groups
+  themselves never move for it: they keep the player's order (or the app's),
+  and *N en attente* beside a group's title says what waits in it. Nothing is
+  stored: when it is done, the card is back in its place.
 - **The ⋯ of a card** opens a menu placed on the page (it would be cut by the
   group's sideways scroll): *✥ Réorganiser l'accueil*, *＋ Ajouter une
   activité*, *✕ Retirer de l'accueil*. A click elsewhere, Escape, or the card

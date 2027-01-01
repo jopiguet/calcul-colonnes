@@ -10,24 +10,32 @@ from the app's own origin.
 | Method | Path | |
 |---|---|---|
 | `GET` | [`/api/health`](#get-apihealth) | Server and database check |
+| `POST` | `/api/csp-report` | The browser's Content Security Policy reports; logged, always `204` ([Security](security.md#the-browser)) |
 | `GET` | [`/api/users`](#get-apiusers) | List players |
 | `POST` | [`/api/users`](#post-apiusers) | Add a player |
 | `DELETE` | [`/api/users/:id`](#delete-apiusersid) | Delete a player and all their results |
 | `GET` | [`/api/users/:id/profile`](#get-apiusersidprofile) | Progress of one player |
 | `GET` | [`/api/users/:id/tests`](#get-apiusersidtests) | A player's last tests in one subject, to see their corrections again |
+| `GET` | [`/api/users/:id/quiz-stats`](#get-apiusersidquiz-stats) | A player's statistics in one test subject |
 | `POST` | [`/api/attempts`](#post-apiattempts) | Record a column-arithmetic answer |
 | `POST` | [`/api/quizzes`](#post-apiquizzes) | Record a finished test |
 | `GET` | [`/api/stats`](#get-apistats) | Totals of every player |
 | `GET` | [`/api/vocab/books`](#get-apivocabbooks) | Vocabulary books, with their lessons and sections |
+| `GET` | [`/api/vocab/sounds/:hash`](#get-apivocabsoundshash) | A recording of a sound book |
 | `GET` | [`/api/vocab/images/:hash`](#get-apivocabimageshash) | A picture of a picture dictionary |
 | `GET` | [`/api/vocab/progress`](#get-apivocabprogress) | One player's vocabulary progress |
 | `GET` | [`/api/vocab/lessons/:id/words`](#get-apivocablessonsidwords) | A lesson's words, for a player |
+| `GET` | [`/api/vocab/books/:id/words`](#get-apivocabbooksidwords) | The words a player has started in a book, with their boxes |
 | `PUT` | [`/api/vocab/skips`](#put-apivocabskips) | Skip a word, or put it back |
+| `GET` | [`/api/vocab/stats`](#get-apivocabstats) | A book's statistics for a player |
 | `GET` | [`/api/vocab/session`](#get-apivocabsession) | Cards for a practice session |
 | `POST` | [`/api/vocab/answers`](#post-apivocabanswers) | Record an answer; the server grades it |
+| | [`/api/exercises/…`](#workbook-exercises) | Workbook exercises |
+| | [`/api/courses/…`](#language-courses) | Language courses |
+| `POST` | [`/api/events`](#post-apievents) | A progress page opened, for the owner's dashboard |
 | `POST` | [`/api/feedback`](#family-release) | Send feedback to the owner |
 | `GET` | [`/api/export`](#family-release) | Everything stored about the account (account sessions only) |
-| `GET` `POST` `DELETE` `PUT` | [`/api/admin/…`](#family-release) | The owner's page: invitations, content visibility, vocabulary export, feedback |
+| `GET` `POST` `DELETE` `PUT` | [`/api/admin/…`](#family-release) | The owner's management page: accounts and their types, invitations, the access grid, vocabulary export, feedback, the dashboard |
 
 The [authentication routes](#authentication) are under `/api/auth`.
 
@@ -41,9 +49,12 @@ What a session sees:
 | Player (their own sign-in) | That player only | `POST /api/users`, `DELETE /api/users/:id` and the account routes of `/api/auth` answer `403 account_only` |
 
 A player outside the scope answers `404 unknown user`, like one that does not
-exist. A vocabulary book the account may not see (private, and not the
-owner's account) answers `404` like one that does not exist, and the question
-bank is empty for it (see [Family release](#family-release)).
+exist. What an account may open follows its type and the owner's grid
+([Account types and access](access.md)): a vocabulary book or a workbook it
+may not see answers `404` like one that does not exist, the question bank is
+empty for it, and a route of a closed area (`POST /api/attempts`,
+`POST /api/quizzes` of that subject, `/api/courses/*`, `/api/exercises/*`)
+answers `403 not_allowed`.
 
 ## Family release
 
@@ -55,15 +66,18 @@ See [Authentication › Family release](authentication.md#family-release).
 | `POST` | `/api/auth/register` | `invite` added | With `REGISTRATION=invite`, required once the owner exists: `403 invite_invalid` otherwise |
 | `GET` | `/api/auth/oauth/:provider/start?intent=login&invite=…` | | The invitation for a provider's sign-up |
 | `DELETE` | `/api/auth/account` | `{ "confirm": "delete-account" }` | Deletes the account and everything it owns. `409 owner_with_members` for the owner while other accounts exist |
-| `GET` | `/api/export` | | The account, its sign-in methods (no secret), its players with all their results, shares and feedback, as a file |
+| `GET` | `/api/export` | | The account, its sign-in methods (no secret), its players with all their results and vocabulary snapshots, shares, feedback and the dashboard's events, as a file |
 | `POST` | `/api/feedback` | `{ "text": "…", "page": "home" }` | At most 2,000 characters; 20 per account in 15 minutes |
-| `GET` | `/api/admin` | | Owner only (`403 owner_only` otherwise): registration mode, invitations, books with their visibility, the bank's, the last 100 feedback messages |
-| `POST` | `/api/admin/invites` | `{ "note": "Tante Rosa" }` | `{ code, link, invite }`: the link is shown once |
+| `GET` | `/api/admin` | | Owner only (`403 owner_only` otherwise): registration mode, `types`, the other `accounts` with their type, `invites`, `access` (`rows`: areas, books, workbooks and the written questions, each with `protected`; `grid`: the types each row is open to), `books` (for the exports), the last 100 feedback messages |
+| `POST` | `/api/admin/invites` | `{ "note": "Tante Rosa", "type": "investors" }` | `{ code, link, invite }`: the link is shown once. `type` `family`, `friends` (the default) or `investors` |
 | `DELETE` | `/api/admin/invites/:id` | | |
-| `PUT` | `/api/admin/books/:id` | `{ "visibility": "shared" }` | `private` or `shared` |
+| `PUT` | `/api/admin/access` | `{ "content": "book:collins-spanish", "type": "friends", "allowed": false }` | One cell of the grid. `content`: `area:<area>`, `book:<slug>`, `workbook:<id>` or `bank`. `409 protected_content` for protected content and investors, `404 unknown_content` for a row not in the grid |
+| `PUT` | `/api/admin/books/:id/protected` | `{ "protected": false }` | Whether a book you imported comes from a book; protected again, investors lose it at once. `404` for a book that follows its area |
+| `PUT` | `/api/admin/accounts/:id/type` | `{ "type": "family" }` | An account's type; `404` for the owner's own account |
+| `GET` | `/api/admin/metrics?week=2027-01-04&tz=60` | | The dashboard's figures for the week holding `week` (the present week when absent), days in the zone `tz` (minutes east of UTC): `Metrics` in `shared/types.ts`, described in [The owner's dashboard](metrics.md). `400 invalid week` for a bad date or zone |
+| `GET` | `/api/admin/metrics/report?week=…&tz=…&lang=fr` | | The same week as a Markdown file, `luma-week-<monday>.md`; `lang` `fr`, `es` or `en` |
 | `GET` | `/api/admin/books/:id/export` | | The book as a format-3 file, `<book id>.json`, pictures left out ([Vocabulary](vocabulary.md#listing-and-exporting)) |
 | `GET` | `/api/admin/vocab-export` | | Every book, `{ exported, books: [file, …] }`, `vocabulary-<date>.json` |
-| `PUT` | `/api/admin/bank` | `{ "visibility": "shared" }` | The written questions |
 
 ## Errors
 
@@ -73,9 +87,10 @@ Errors are `{"error": "<reason>"}` with:
 |---|---|
 | `400` | Invalid input: `invalid name`, `invalid id`, `invalid attempt`, `invalid quiz`, `invalid since` |
 | `401` | `not_signed_in`: no valid session |
-| `403` | `account_only`: a player's own session on an account route. `cross_site`: change requested from another site |
+| `403` | `account_only`: a player's own session on an account route. `cross_site`: change requested from another site. `not_allowed`: an area the account's type may not open. `owner_only`: an `/api/admin` route for another account |
 | `404` | `unknown user` |
 | `409` | `name already used` |
+| `413` | `too_large`: a request body over 1 MiB, refused before it is read ([Security](security.md)) |
 | `500` | `database error` (details in the server log) |
 
 ## `GET /api/health`
@@ -101,6 +116,7 @@ Players sorted by name: the account's own, and those other accounts share with i
 |---|---|
 | `hidden` | Activities taken off the player's home page: `columns`, `quiz`, `chemistry`, `vocab-<book slug>`, `discover-dice`, `discover-coins`, `discover-puzzles` |
 | `layout` | How the player arranged its home page: `{ groups, cards, open }` ([Home page](home.md#what-is-stored)); `{}` for the app's order |
+| `prefs` | The player's display choices: `{ readings }`, by course key (`course-<id>`, or a book's slug), each `always`, `after` or `never` ([Vocabulary › The reading in Latin letters](vocabulary.md#the-reading-in-latin-letters)); `{}` for the defaults |
 | `sharedBy` | Only for a player another account owns and shares with this one: that account's name |
 
 ## `POST /api/users`
@@ -147,12 +163,29 @@ Replaces the list. Ids are `[a-z0-9-]`, at most 200. Unknown ids are kept
 ```
 
 How the player arranged its home page ([Home page](home.md#what-is-stored)):
-the order of the groups, of the cards in each group, the groups shown whole.
+the order of the groups, of the cards in each group, the groups shown whole,
+and `welcomed: true` once the [welcome page](home.md#welcome) is answered.
 Allowed to the player's account and to the player in its own session (not to
 an account it is shared with: `404`). Replaces the layout, kept to what it may
 hold (unknown keys and badly formed ids dropped). `204`; `400` when `layout`
 is not an object or the body passes 20 kB. Returned as `layout` with the
 player.
+
+### `PUT /api/users/:id/prefs`
+
+```json
+{ "prefs": { "readings": { "course-greek": "never", "test-japanese": "after" } } }
+```
+
+The player's display choices: the reading in Latin letters per course (a
+language course's books share `course-<id>`; any other book is keyed by its
+slug). 8.9.0's `readingBooks` (per book slug) is still accepted and folded into
+its course; `reading` (every book) is kept as the default of a course with no
+choice of its own. Allowed to the player's account and to the player in its
+own session (not to an account it is shared with: `404`). Replaces them, kept
+to what they may hold (unknown keys, modes and badly formed slugs dropped).
+`204`; `400` when `prefs` is not an object or the body passes 20 kB. Returned
+as `prefs` with the player.
 
 ### `POST /api/users/:id/invites`
 
@@ -243,7 +276,7 @@ Case, spaces and dashes are ignored. `201` with the player (with
 
 | Query | |
 |---|---|
-| `subject` | `maths`, `chemistry`, `linux`, `chembio`, `sql`, `rust`, `ts`, `react`, `gcp`, `cf`, `marx`, `econ` or `calc`: the levels of that subject |
+| `subject` | `maths`, `chemistry`, `linux`, `chembio`, `sql`, `rust`, `ts`, `react`, `gcp`, `econ`, `calc`, `cf`, `marx`, `github`, `deploy`, `node` or `linkml`: the levels of that subject |
 
 `200`: the player's last 50 tests in that subject, newest first, as stored:
 
@@ -272,6 +305,43 @@ revision `bank`), and the answers as given: an option index, `-1` for a
 blank, or the text typed. The browser rebuilds it to show the corrections.
 Allowed for the player's own account and the accounts it is shared with
 (`404 unknown user` otherwise); `400` for a bad id or subject.
+
+## `GET /api/users/:id/quiz-stats`
+
+| Query | |
+|---|---|
+| `subject` | A test subject, as for [`/api/users/:id/tests`](#get-apiusersidtests) |
+| `tz` | The browser's offset from UTC in minutes (`-new Date().getTimezoneOffset()`), at most ±840; days are counted in that zone. Default 0. |
+
+`200`: the figures at the top of the subject's progress page (`QuizStats` in `shared/types.ts`, computed by `computeQuizStats` in `shared/quiz/stats.ts`):
+
+```json
+{
+  "totals": { "tests": 14, "questions": 140, "right": 103, "activeDays": 9, "streak": 2, "first": 1792337328999 },
+  "days": [{ "day": "2026-12-01", "tests": 1, "answers": 10, "right": 8 }],
+  "scores": [{ "at": 1792337328999, "level": "school", "count": 10, "correct": 7 }],
+  "topics": [{ "topic": "fractions", "answers": 40, "right": 25, "recentAnswers": 10, "recentRight": 8, "last": 1792337328999 }],
+  "levels": [{ "level": "school", "tests": 9, "questions": 90, "right": 70, "best": 100 }]
+}
+```
+
+`days` holds the last 30 days, oldest first; `scores` the last 20 tests, oldest
+first; `topics` every topic answered, all time and over the last 30 days;
+`levels` every level taken, `best` being the best score of one test in %.
+`400` for a bad id, subject or `tz`; `404 unknown user` for a player the
+session may not see.
+
+## `POST /api/events`
+
+```json
+{ "kind": "progress_view", "userId": 3 }
+```
+
+Sent by the app when a progress page or a book's statistics open, for the
+[owner's dashboard](metrics.md#events). `204`; the same player's page within 30
+minutes is recorded once. `400 invalid event` for any other `kind`; `404 unknown user`
+for a player the session may not see. Sign-ins and the welcome page are recorded by
+the server itself.
 
 ## `POST /api/attempts`
 
@@ -319,7 +389,7 @@ right.
 | Field | |
 |---|---|
 | `seed` | 0 … 2³² − 1 |
-| `level` | `school`, `university`, `chemistry`, `chemistryAdvanced`, `linux`, `chembio`, `sql`, `rustBeginner`, `rustIntermediate`, `rustAdvanced`, `rustExpert`, `tsBeginner`, `tsIntermediate`, `tsAdvanced`, `tsExpert`, `reactBeginner`, `reactIntermediate`, `reactAdvanced`, `reactExpert`, `gcpBeginner`, `gcpIntermediate`, `gcpAdvanced` or `gcpExpert`, `econ`, `econAdvanced`, `calc`, `calcAdvanced`, `cfBeginner`, `cfIntermediate`, `cfAdvanced`, `cfExpert`, `marxBeginner`, `marxIntermediate`, `marxAdvanced`, `mathBeginner`, `mathExpert`, `chemBeginner`, `chemExpert`, `linuxBeginner`, `linuxAdvanced`, `linuxExpert`, `chembioBeginner`, `chembioAdvanced`, `chembioExpert`, `sqlBeginner`, `sqlAdvanced`, `sqlExpert`, `econBeginner`, `econExpert`, `calcBeginner`, `calcExpert`, `marxExpert` (each subject's four levels: [Question generators › Levels](question-generators.md#levels)) |
+| `level` | `school`, `university`, `chemistry`, `chemistryAdvanced`, `linux`, `chembio`, `sql`, `rustBeginner`, `rustIntermediate`, `rustAdvanced`, `rustExpert`, `tsBeginner`, `tsIntermediate`, `tsAdvanced`, `tsExpert`, `reactBeginner`, `reactIntermediate`, `reactAdvanced`, `reactExpert`, `gcpBeginner`, `gcpIntermediate`, `gcpAdvanced` or `gcpExpert`, `econ`, `econAdvanced`, `calc`, `calcAdvanced`, `cfBeginner`, `cfIntermediate`, `cfAdvanced`, `cfExpert`, `marxBeginner`, `marxIntermediate`, `marxAdvanced`, `mathBeginner`, `mathExpert`, `chemBeginner`, `chemExpert`, `linuxBeginner`, `linuxAdvanced`, `linuxExpert`, `chembioBeginner`, `chembioAdvanced`, `chembioExpert`, `sqlBeginner`, `sqlAdvanced`, `sqlExpert`, `econBeginner`, `econExpert`, `calcBeginner`, `calcExpert`, `marxExpert`, `githubBeginner`, `githubIntermediate`, `githubAdvanced`, `githubExpert`, `deployBeginner`, `deployIntermediate`, `deployAdvanced`, `deployExpert`, `nodeBeginner`, `nodeIntermediate`, `nodeAdvanced`, `nodeExpert` (each subject's four levels: [Question generators › Levels](question-generators.md#levels)) |
 | `topics` | Non-empty, without duplicates: maths topics for the four maths levels (`derivatives`, `integrals`…), `gases`, `firstLaw`, `secondLaw`, `phases`, `mixtures`, `equilibrium` for the four chemistry levels; `linuxFiles`, `linuxText`, `linuxShell`, `linuxProcesses`, `linuxSystem`, `linuxNetwork`, `linuxTools` for the four Linux levels; `balancing` for the four chemical-equation levels; `sqlSelect`, `sqlAggregate`, `sqlJoins`, `sqlModify`, `sqlPostgres`, `sqlSqlite`, `sqlMysql`, `sqlPractice` for the four SQL levels; for the Rust levels, those of `rustBasics`, `rustOwnership`, `rustTypes`, `rustErrors`, `rustCollections`, `rustConcurrency`, `rustCargo`, `rustUnsafe` that the level has; for the TypeScript levels, those of `tsBasics`, `tsFunctions`, `tsObjects`, `tsNarrowing`, `tsGenerics`, `tsTypeLevel`, `tsRuntime`, `tsTooling` that the level has; for the React levels, those of `reactComponents`, `reactState`, `reactEffects`, `reactRendering`, `reactData`, `reactTyping`, `reactTooling`, `reactTesting` that the level has; for the Google Cloud levels, those of `gcpHierarchy`, `gcpIam`, `gcpServiceAccounts`, `gcpSecurity`, `gcpNetworking`, `gcpCompute`, `gcpStorage`, `gcpOperations` that the level has; `econWelfare`, `econMarketFailure`, `econPublicChoice`, `econIncidence`, `econOptimalTax`, `econTaxDesign`, `econSocialInsurance`, `econRedistribution`, `econLabour` for the four economics levels; `calcLimits`, `calcDerivatives`, `calcApplications`, `calcIntegrals`, `calcTranscendental`, `calcTechniques`, `calcOde`, `calcParametric`, `calcSeries`, `calcVectors`, `calcMultivariable`, `calcVectorCalculus`, `calcStochastic` for the four calculus levels; for the Cloudflare levels, those of `cfDns`, `cfTls`, `cfCache`, `cfSecurity`, `cfWorkers`, `cfStorage`, `cfZeroTrust`, `cfAi` that the level has; for the Capital levels, those of `marxCommodity`, `marxMoney`, `marxSurplus`, `marxWorkingDay`, `marxRelative`, `marxWages`, `marxAccumulation`, `marxPrimitive`, `marxCirculation`, `marxReproduction`, `marxProfit`, `marxCredit` that the level has |
 | `count` | 1 … 30 (the app offers 5, 10, 15, 20) |
 | `focus` | Kinds of question brought back for review; known ids, without duplicates. Optional, default `[]`. |
@@ -448,6 +518,15 @@ imported. `kind` is `translation` or `definition`; `term` and `meaning` are the
 language studied and the language of the meanings. `pictures` counts the
 entries with a picture (a picture dictionary).
 
+### `GET /api/vocab/sounds/:hash`
+
+A recording of a sound book, by its SHA-256, as stored by the import: its bytes
+with their type (`audio/mpeg`, `audio/ogg`, `audio/mp4` or `audio/wav`), cached
+for a year (`immutable`). `404` unless an entry the account may see uses it. A
+session's cards in a sound book carry the hash in `audio`: the recording is
+the question, the `prompt` (the scientific name) is shown with the answer. See
+[Birds](birds.md).
+
 ### `GET /api/vocab/images/:hash`
 
 A picture, by its SHA-256 (64 hexadecimal digits), as stored by the import:
@@ -475,7 +554,7 @@ recall card, `pictureAlone` when the picture alone says which word. See
 ```
 
 `due` counts cards (an entry has two: recognise and recall), in every book;
-`books` gives it per book, with the number of entries started. Every section
+`books` gives it per book, with the number of entries started and, as `hard`, the entries missed at least once (absent when none). Every section
 is listed; an entry counts as `new` until one of its cards has been answered.
 A skipped entry counts only as `skipped`, and its cards are never due.
 
@@ -499,7 +578,20 @@ meaning in `lang` when the book has it. `404` for an unknown lesson.
 ```
 
 `status` is `new`, `learning`, `known` or `mastered`; `reading` is the
-rōmaji or transliteration, or a kanji's readings.
+rōmaji or transliteration, or a kanji's readings. A book's listing gives `readings`: its entries with a reading in Latin letters.
+
+### `GET /api/vocab/books/:id/words`
+
+`?userId=1&lang=fr`: every word the player has started in the book (status `learning`, `known`
+or `mastered`; skipped words left out), with the box of each card started and the wrong answers
+of all its cards. The statistics page lists them under a level or a box. `404` for an unknown or
+hidden book.
+
+```json
+[
+  { "id": 17, "term": "el lápiz", "reading": "", "meaning": "pencil", "status": "learning", "boxes": { "recognise": 3, "recall": 1 }, "wrong": 2 }
+]
+```
 
 ### `PUT /api/vocab/skips`
 
@@ -554,7 +646,7 @@ Errors: `invalid query` (400), `unknown user`, `unknown book` (404).
 | `kind` | `section`, `lesson`, `all` (a whole book) or `books` (several books of a shelf) |
 | `id` | Section, lesson or book id |
 | `books` | For `kind=books`: the books' ids, comma-separated (1 … 12), each visible to the account |
-| `purpose` | `learn` (default): cards due, recall cards just available, new entries. `review`: cards already started, due or not, weakest first. `due`: cards due only. |
+| `purpose` | `learn` (default): cards due, recall cards just available, new entries. `review`: cards already started, due or not, weakest first. `due`: cards due only. `hard`: the cards answered wrong most often (`wrong_count`), the most missed first, then the lowest box; due or not, no new entry. |
 | `size` | 1 … 60 cards |
 | `mode` | `mixed` (default), `choice` or `written` |
 | `order` | New entries: `book` (default, the book's order) or `random` |
@@ -575,6 +667,9 @@ Errors: `invalid query` (400), `unknown user`, `unknown book` (404).
   }
 ]
 ```
+
+A written card whose book's answers use letters a usual keyboard lacks carries them as `letters`
+(`["ł", "ŋ"]`): the same for every card of that book and direction ([Vocabulary › Letters to type](vocabulary.md#letters-to-type)).
 
 `options` is present for `choice` cards only. With `kind=books` and more than
 one book, each card has `source`, the title of its word's book, and its wrong
@@ -661,13 +756,15 @@ the end of this section. Redirects from provider sign-in carry them as
 ```json
 {
   "authenticated": true,
-  "account": { "id": 1, "name": "Joachim", "email": "joachim@example.ch" },
+  "account": { "id": 1, "name": "Joachim", "email": "joachim@example.ch", "owner": true, "type": "family", "areas": ["maths", "sciences", "languages", "computing", "economics", "discover", "sounds"] },
   "player": null,
   "onboarded": true
 }
 ```
 
-`player` is `{ "id": 3, "name": "Léa" }` for a player's own session. Signed
+`type` is the account's type and `areas` the areas it may open
+([Account types and access](access.md)); the home page shows the groups of
+those areas only. `player` is `{ "id": 3, "name": "Léa" }` for a player's own session. Signed
 out: `{ "authenticated": false }`.
 
 `onboarded` is `false` until the [guided tour](user-guide.md#guided-tour) is

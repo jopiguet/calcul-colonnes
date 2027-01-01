@@ -55,21 +55,24 @@
  * Malayalam is answered in its script or in transliteration, scholarly or
  * "Manglish" (kēraḷaṁ, keralam): as printed it is right; the same by the
  * course's Malayalam key (long and short vowels, ട and ത, ള and ല… one) it is
- * "accent", so the spelling is shown.
+ * "accent", so the spelling is shown. Inuktitut (syllabics or Roman
+ * orthography) and Tibetan (script or Wylie) are graded the same way, each by its key.
  */
 
 import { hasKana, kanaToRomaji } from "./kana";
-import { malayalamKey } from "../lessons/grade";
+import { gradeFormula } from "./formula";
+import { aramaicKey, bulgarianKey, elamiteKey, georgianKey, inuktitutKey, malayalamKey, runicKey, tibetanKey } from "../lessons/grade";
 
-export type Verdict = "right" | "accent" | "typo" | "article" | "wrong";
-export type AnswerLang = "en" | "fr" | "es" | "de" | "ja" | "ar" | "pt" | "sw" | "zh" | "sux" | "egy" | "ml";
+/** "other" is never given by grade(): the server says so when the word's other side was typed. */
+export type Verdict = "right" | "accent" | "typo" | "article" | "wrong" | "other";
+export type AnswerLang = "zxx" | "en" | "fr" | "es" | "de" | "ja" | "ar" | "pt" | "sw" | "zh" | "sux" | "egy" | "ml" | "iu" | "bo" | "gem" | "elx" | "arc" | "bg" | "ka";
 
 /** Languages written in their own script and also answered by their reading (as Arabic). */
-export const SCRIPT_LANGS: ReadonlySet<string> = new Set(["ja", "ar", "zh", "sux", "egy", "ml"]);
+export const SCRIPT_LANGS: ReadonlySet<string> = new Set(["ja", "ar", "zh", "sux", "egy", "ml", "iu", "bo", "gem", "elx", "arc", "bg", "ka"]);
 
 /** The grading rules for a book language: those it has, else English (plain text). */
 export function answerLangOf(code: string): AnswerLang {
-  const known: readonly string[] = ["en", "fr", "es", "de", "ja", "ar", "pt", "sw", "zh", "sux", "egy", "ml"];
+  const known: readonly string[] = ["zxx", "en", "fr", "es", "de", "ja", "ar", "pt", "sw", "zh", "sux", "egy", "ml", "iu", "bo", "gem", "elx", "arc", "bg", "ka"];
   return (known.includes(code) ? code : "en") as AnswerLang;
 }
 
@@ -90,6 +93,14 @@ const ARTICLES: Record<AnswerLang, string[]> = {
   sux: [],
   egy: [],
   ml: [],
+  iu: [],
+  bo: [],
+  gem: [],
+  elx: [],
+  arc: [],
+  bg: [],
+  ka: [],
+  zxx: [],
 };
 
 /** Text as shown: book typography cleaned, "..." for an open end. */
@@ -304,11 +315,46 @@ export function germanHeads(expected: string): string[] {
   return [...heads];
 }
 
-/** Every form accepted in this language: as printed, and for German the word alone. */
+/** Words that open a phrase rather than a list: "yes, of course", "no, thank you", "well, …". */
+const OPENERS = new Set(["yes", "no", "oui", "non", "si", "sí", "well", "oh", "ah", "ok", "okay", "so", "alors", "bon", "bueno", "pues", "ja", "nein", "doch", "also", "hey", "please", "s'il", "por"]);
+
+/**
+ * The sides of a list of meanings, "son, boy", "to stay, to sit (respectful)": each is an answer of
+ * its own. Not a sentence ("Yes, I'm fine.", punctuation inside), not a phrase opened by "yes" or
+ * "well", not a side of more than four words. Not in German answers either: there a comma joins a
+ * word's forms ("finden, findet, fand, hat gefunden", their own rule) or the objects of one verb
+ * ("einen Beruf, das Wort, ein Buch ergreifen"). [] when it is no list.
+ */
+export function commaSides(expected: string, lang: AnswerLang): string[] {
+  if (!expected.includes(",") || /[.?!¿¡…]/.test(expected)) return [];
+  if (lang === "de") return [];
+  const sides = expected.split(/,(?![^(]*\))/).map((side) => side.trim()).filter(Boolean);
+  if (sides.length < 2) return [];
+  const words = (side: string): string[] => side.replace(/\([^)]*\)/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (sides.some((side) => words(side).length === 0 || words(side).length > 4)) return [];
+  if (OPENERS.has(normalise(words(sides[0]!)[0] ?? ""))) return [];
+  return sides;
+}
+
+/** Every form accepted in this language: as printed, each side of a list, and for German the word alone. */
 function formsFor(expected: string, lang: AnswerLang): string[] {
-  const forms = acceptedForms(expected);
-  if (lang !== "de") return forms;
+  const forms = [...acceptedForms(expected), ...commaSides(expected, lang).flatMap(acceptedForms)];
+  // An English meaning: a short side after " / " that is a word of its own is an answer of its own too
+  // ("lack of scruple / recklessness" → "recklessness"), besides the end it may replace ("to go up / down").
+  if (lang === "en") forms.push(...ownShortSides(expected).flatMap(acceptedForms));
+  if (lang !== "de") return [...new Set(forms)];
   return [...new Set([...forms, ...germanHeads(expected).flatMap(acceptedForms)])];
+}
+
+/** The sides of " / " shorter than the first, of 5 letters or more, not words of the first side. */
+function ownShortSides(expected: string): string[] {
+  const sides = expected.split(/\s+\/\s+/).map((side) => side.trim());
+  if (sides.length < 2) return [];
+  const first = normalise(sides[0]!).split(" ");
+  return sides.slice(1).filter((side) => {
+    const words = normalise(side).split(" ").filter(Boolean);
+    return words.length > 0 && words.length < first.length && normalise(side).replace(/[^a-z]/g, "").length >= 5 && !words.some((w) => first.includes(w));
+  });
 }
 
 /** Japanese text: full-width forms folded (ＣＤ → CD, （ → (), Japanese punctuation and spaces dropped. */
@@ -446,10 +492,21 @@ function gradeScript(given: string, expected: string, reading: string, lang: Ans
  * Japanese term: rōmaji is accepted for it.
  */
 export function grade(given: string, expected: string, lang: AnswerLang, reading = ""): Verdict {
+  // A formula book: a constant's value to three significant digits, or the same equation (shared/vocab/formula.ts).
+  if (lang === "zxx") return gradeFormula(given, expected) ? "right" : "wrong";
   if (lang === "ja") return gradeJapanese(given, expected, reading);
   if (lang === "ar") return gradeArabic(given, expected, reading);
   if (lang === "zh" || lang === "sux" || lang === "egy") return gradeScript(given, expected, reading, lang);
-  if (lang === "ml") return gradeMalayalam(given, expected, reading);
+  if (lang === "ml") return gradeKeyed(given, expected, reading, malayalamKey);
+  if (lang === "iu") return gradeKeyed(given, expected, reading, inuktitutKey);
+  if (lang === "bo") return gradeKeyed(given, expected, reading, tibetanKey);
+  if (lang === "gem") return gradeKeyed(given, expected, reading, runicKey);
+  if (lang === "elx") return gradeKeyed(given, expected, reading, elamiteKey);
+  if (lang === "bg") return gradeKeyed(given, expected, reading, bulgarianKey);
+  // An apostrophe marks an ejective: kept apart from a plain letter (k' is not k).
+  if (lang === "ka") return gradeKeyed(given, expected, reading, georgianKey);
+  // A backtick is ayin here, not an apostrophe (which is aleph).
+  if (lang === "arc") return gradeKeyed(given.replace(/`/g, "ʿ"), expected, reading, aramaicKey);
   // English: contractions written out on both sides ("I'm" and "I am").
   const english = (t: string): string => (lang === "en" ? expandEnglish(t) : t);
   const answer = english(normalise(given));
@@ -462,6 +519,12 @@ export function grade(given: string, expected: string, lang: AnswerLang, reading
   const tried = optional ? [answer, withoutArticle(answer, lang)] : [answer];
 
   if (candidates.some((f) => tried.includes(f))) return "right";
+  // Several sides of a list typed together, in any order: "boy, son" for "son, boy".
+  if (given.includes(",") && commaSides(expected, lang).length > 0) {
+    const typed = given.split(",").map((part) => english(normalise(part))).filter(Boolean);
+    const known = (part: string): boolean => candidates.includes(part) || (optional && candidates.includes(withoutArticle(part, lang)));
+    if (typed.length > 1 && typed.every(known)) return "right";
+  }
   if (lang === "de" && candidates.some((f) => tried.some((t) => germanFold(t) === germanFold(f)))) return "right";
   if (candidates.some((f) => tried.some((t) => plain(t) === plain(f)))) return "accent";
 
@@ -478,14 +541,17 @@ export function grade(given: string, expected: string, lang: AnswerLang, reading
   return "wrong";
 }
 
-/** Malayalam: the script as printed, or its transliteration; then the same by the Malayalam key. */
-function gradeMalayalam(given: string, expected: string, reading: string): Verdict {
+/**
+ * Malayalam, Inuktitut, Tibetan: the script as printed, or the reading (transliteration, Roman
+ * orthography, Wylie); then the same by the language's key, "accent", so the spelling is shown.
+ */
+function gradeKeyed(given: string, expected: string, reading: string, key: (t: string) => string): Verdict {
   const answer = normalise(given);
   if (!answer) return "wrong";
   const forms = [...acceptedForms(expected), ...(reading ? acceptedForms(reading) : [])];
   if (forms.map(normalise).includes(answer)) return "right";
-  const key = malayalamKey(answer);
-  return key && forms.some((f) => malayalamKey(f) === key) ? "accent" : "wrong";
+  const k = key(answer);
+  return k && forms.some((f) => key(f) === k) ? "accent" : "wrong";
 }
 
 /** Written answers are asked only for short entries; long phrases stay multiple choice. */

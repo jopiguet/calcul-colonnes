@@ -1,12 +1,12 @@
-import { CALC_TOPICS, CF_TOPICS, MARX_TOPICS, ECON_TOPICS, GCP_TOPICS, REACT_TOPICS, TS_TOPICS, RUST_TOPICS, SQL_TOPICS, CHEMBIO_TOPICS, CHEMISTRY_TOPICS, LINUX_TOPICS, TOPICS, type AnswerMode, type Level, type QuizSpec, type SkillStatus, type Subject, type Topic } from "../shared/quiz";
+import { CALC_TOPICS, CF_TOPICS, GITHUB_TOPICS, DEPLOY_TOPICS, NODE_TOPICS, LINKML_TOPICS, MARX_TOPICS, ECON_TOPICS, GCP_TOPICS, REACT_TOPICS, TS_TOPICS, RUST_TOPICS, SQL_TOPICS, CHEMBIO_TOPICS, CHEMISTRY_TOPICS, LINUX_TOPICS, TOPICS, type Level, type Subject, type Topic } from "../shared/quiz/types";
+import type { AnswerMode, QuizSpec, SkillStatus } from "../shared/quiz";
 import type { Profile, SkillProgress } from "../shared/types";
 import { button, el } from "./dom";
 import { bookTitle, statusBar } from "./vocab";
 import { vocabBooks } from "./home";
 import { prt } from "./progress-i18n";
-import { pastTestView, testDate } from "./quiz";
-import { levelName, mistakeName, qt, skillName, statusName, topicName } from "./quiz-i18n";
-import { store, vocab, type PastTest, type User, type VocabBookInfo, type VocabProgress } from "./store";
+import { levelName, mistakeName, qt, skillName, statusName, testDate, topicName } from "./quiz-i18n";
+import { progressViewed, store, vocab, type PastTest, type User, type VocabBookInfo, type VocabProgress } from "./store";
 
 /**
  * Progress pages. The overview shows every activity of a player at a glance,
@@ -45,6 +45,14 @@ export const subjectOfTopic = (topic: Topic | string): Subject =>
                   ? "gcp"
                   : (CF_TOPICS as string[]).includes(topic)
                     ? "cf"
+                  : (GITHUB_TOPICS as string[]).includes(topic)
+                    ? "github"
+                  : (DEPLOY_TOPICS as string[]).includes(topic)
+                    ? "deploy"
+                  : (NODE_TOPICS as string[]).includes(topic)
+                    ? "node"
+                  : (LINKML_TOPICS as string[]).includes(topic)
+                    ? "linkml"
                   : (MARX_TOPICS as string[]).includes(topic)
                     ? "marx"
                   : (ECON_TOPICS as string[]).includes(topic)
@@ -64,11 +72,15 @@ const SUBJECT_TITLES: Record<Subject, () => string> = {
   react: () => qt("modeReact"),
   gcp: () => qt("modeGcp"),
   cf: () => qt("modeCf"),
+  github: () => qt("modeGithub"),
+  deploy: () => qt("modeDeploy"),
+  node: () => qt("modeNode"),
+  linkml: () => qt("modeLinkml"),
   marx: () => qt("modeMarx"),
   econ: () => qt("modeEcon"),
   calc: () => qt("modeCalc"),
 };
-const SUBJECT_ACTIVITY: Record<Subject, string> = { maths: "quiz", chemistry: "chemistry", linux: "linux", chembio: "chembio", sql: "sql", rust: "rust", ts: "ts", react: "react", gcp: "gcp", cf: "cf", marx: "marx", econ: "econ", calc: "calc" };
+const SUBJECT_ACTIVITY: Record<Subject, string> = { maths: "quiz", chemistry: "chemistry", linux: "linux", chembio: "chembio", sql: "sql", rust: "rust", ts: "ts", react: "react", gcp: "gcp", cf: "cf", github: "github", deploy: "deploy", node: "node", linkml: "linkml", marx: "marx", econ: "econ", calc: "calc" };
 
 function dots(recent: boolean[]): HTMLElement {
   const line = el("span", "dots");
@@ -285,7 +297,7 @@ async function overview(ctx: ProgressContext, profile: Profile): Promise<HTMLEle
       }),
     );
   }
-  for (const subject of ["maths", "chemistry", "linux", "chembio", "sql", "rust", "ts", "react", "gcp", "cf", "marx", "econ", "calc"] as const) {
+  for (const subject of ["maths", "chemistry", "linux", "chembio", "sql", "rust", "ts", "react", "gcp", "cf", "github", "deploy", "node", "linkml", "marx", "econ", "calc"] as const) {
     if (hidden.has(SUBJECT_ACTIVITY[subject])) continue;
     const skills = profile.skills.filter((s) => subjectOfTopic(s.topic) === subject);
     grid.append(
@@ -336,6 +348,7 @@ export async function progressView(ctx: ProgressContext): Promise<HTMLElement> {
   if (openTest && (openTest.userId !== ctx.user.id || openTest.subject !== ctx.scope)) openTest = null;
   if (openTest) {
     const replay = ctx.onReplay;
+    const { pastTestView } = await import("./quiz");
     return pastTestView({
       viewer: ctx.user,
       test: openTest.test,
@@ -353,6 +366,7 @@ export async function progressView(ctx: ProgressContext): Promise<HTMLElement> {
   }
   if (ctx.scope === "all" || ctx.scope === "columns") allTests = false;
   const profile = await store.profile(ctx.user.id);
+  progressViewed(ctx.user.id);
   const wrap = el("section", `sheet progress-page is-${ctx.scope}`);
   wrap.append(el("h1", "title", `📈 ${qt("progressOf", { name: ctx.user.name })}`));
   if (ctx.scope === "all") {
@@ -360,7 +374,13 @@ export async function progressView(ctx: ProgressContext): Promise<HTMLElement> {
   } else if (ctx.scope === "columns") {
     wrap.append(el("h2", "subtitle", qt("arithmetic")), ...columnsSection(profile));
   } else {
-    wrap.append(el("h2", "subtitle", SUBJECT_TITLES[ctx.scope]()), await testsSection(ctx, ctx.scope, Boolean(ctx.onReplay)), ...subjectSection(profile, ctx.scope));
+    const { quizStatsSection } = await import("./quiz-stats");
+    wrap.append(
+      el("h2", "subtitle", SUBJECT_TITLES[ctx.scope]()),
+      await quizStatsSection(ctx.user, ctx.scope),
+      await testsSection(ctx, ctx.scope, Boolean(ctx.onReplay)),
+      ...subjectSection(profile, ctx.scope),
+    );
   }
   wrap.append(button("primary", ctx.fromOverview ? prt("backOverview") : qt("back"), ctx.onBack));
   return wrap;

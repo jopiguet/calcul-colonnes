@@ -18,6 +18,7 @@ import { acceptedForms, display, normalise, writable } from "./grade";
 import { NEW_PER_SESSION, RECALL_AFTER, askMode, type CardState, type Direction, type ModePreference } from "./schedule";
 import type { BookKind, EntryInfo, TranslationLang } from "./format";
 import type { VocabCard } from "../types";
+import { constantTerm, constantVariants, maskConstant } from "./formula";
 
 export interface SessionEntry {
   id: number;
@@ -45,6 +46,8 @@ export interface SessionEntry {
   imageUses?: number;
   /** Format 3: what the entry is, its readings by language, what it does in writing. */
   info?: EntryInfo;
+  /** Sound book: the recording's hash. */
+  audio?: string;
   book: BookInfo;
 }
 
@@ -66,9 +69,12 @@ export interface BookInfo {
 export type ProgressMap = Map<string, CardState>;
 export const progressKey = (entryId: number, direction: Direction): string => `${entryId}:${direction}`;
 
-/** The directions an entry is learnt in: a kanji is also read. */
-export const directionsOf = (entry: Pick<SessionEntry, "readings">): Direction[] =>
-  entry.readings ? ["recognise", "recall", "read"] : ["recognise", "recall"];
+/** The directions an entry is learnt in: a kanji is also read; a recording is only recognised (heard, then named). */
+export const directionsOf = (entry: Pick<SessionEntry, "readings"> & { book?: Pick<BookInfo, "kind"> }): Direction[] =>
+  entry.book?.kind === "sounds" ? ["recognise"] : entry.readings ? ["recognise", "recall", "read"] : ["recognise", "recall"];
+
+/** Sound book: a call joins once the song of the same bird has reached this box (typed right once). */
+export const SONG_BEFORE_CALL = 3;
 
 /**
  * The entry with its meaning in the interface's language, when the book gives
@@ -99,6 +105,8 @@ export function sides(entry: SessionEntry, direction: Direction): { prompt: stri
  * readings, in kana or rōmaji.
  */
 export function canWrite(entry: SessionEntry, direction: Direction): boolean {
+  // A formula: its value or its equation is always typed; its name, when short.
+  if (entry.book.kind === "formulas") return direction === "recall" || writable(entry.meaning, entry.book.meaningLang);
   if (direction === "recognise" && entry.book.kind === "definition") return false;
   if (entry.book.kind === "characters") return direction === "read" || writable(entry.meaning) && direction === "recognise";
   const { answer, lang } = sides(entry, direction);
@@ -122,6 +130,8 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  * answer or like another option.
  */
 export function distractors(entry: SessionEntry, direction: Direction, pool: SessionEntry[], random: () => number): string[] {
+  // A constant's value: the same constant with one digit, or its power of ten, changed (another constant's symbol would give it away).
+  if (entry.book.kind === "formulas" && direction === "recall" && constantTerm(entry.term)) return constantVariants(entry.term, random);
   const { answer, prompt } = sides(entry, direction);
   // Another entry with the same prompt would be a second right answer
   // ("large": macro, magn): never offered as a wrong option.
@@ -170,6 +180,13 @@ export function distractors(entry: SessionEntry, direction: Direction, pool: Ses
   return chosen;
 }
 
+/** A formula card: what it asks, and with a recall the constant boxed or the equation's symbols. */
+function formulaFields(entry: SessionEntry, direction: Direction): Pick<VocabCard, "formula" | "hint"> {
+  const constant = constantTerm(entry.term) !== null;
+  const hint = direction !== "recall" ? "" : constant ? maskConstant(entry.term) : entry.note;
+  return { formula: constant ? "constant" : "equation", ...(hint ? { hint } : {}) };
+}
+
 export interface SessionRequest {
   /** Entries to practise (a section, a lesson, or everything for "due"). */
   entries: SessionEntry[];
@@ -187,7 +204,11 @@ export interface SessionRequest {
   random: () => number;
 }
 
-export type SessionPurpose = "learn" | "review" | "due";
+/**
+ * learn: new words, and what is due; review: every card started, weakest first;
+ * due: what is due only; hard: the cards answered wrong most often (the difficult words).
+ */
+export type SessionPurpose = "learn" | "review" | "due" | "hard";
 export type NewOrder = "book" | "random";
 
 export function buildSession(req: SessionRequest): VocabCard[] {
@@ -198,10 +219,22 @@ export function buildSession(req: SessionRequest): VocabCard[] {
   const ahead: { entry: SessionEntry; direction: Direction; state: CardState }[] = [];
   const ready: { entry: SessionEntry; direction: Direction }[] = [];
   const fresh: SessionEntry[] = [];
+  // Sound books: the songs' boxes by bird (the meaning), so a call waits for its song.
+  const songBox = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.book.kind !== "sounds" || entry.group !== "song") continue;
+    const key = `${entry.book.id ?? 0}\u0000${entry.meaning}`;
+    songBox.set(key, Math.max(songBox.get(key) ?? 0, progress.get(progressKey(entry.id, "recognise"))?.box ?? 0));
+  }
+  const waiting = (entry: SessionEntry): boolean => {
+    if (entry.book.kind !== "sounds" || entry.group !== "call") return false;
+    const key = `${entry.book.id ?? 0}\u0000${entry.meaning}`;
+    return songBox.has(key) && songBox.get(key)! < SONG_BEFORE_CALL;
+  };
   for (const entry of entries) {
     const directions = directionsOf(entry);
     const states = directions.map((d) => [d, progress.get(progressKey(entry.id, d))] as const);
-    if (states.every(([, state]) => !state)) fresh.push(entry);
+    if (states.every(([, state]) => !state) && !waiting(entry)) fresh.push(entry);
     for (const [direction, state] of states) {
       if (!state) continue;
       (state.dueAt <= now ? due : ahead).push({ entry, direction, state });
@@ -226,6 +259,14 @@ export function buildSession(req: SessionRequest): VocabCard[] {
       (a, b) => a.state.box - b.state.box || (a.state.lastAt ?? 0) - (b.state.lastAt ?? 0),
     );
     for (const d of order) if (picked.length < size) picked.push({ entry: d.entry, direction: d.direction, box: d.state.box });
+  }
+  if (req.purpose === "hard") {
+    // The difficult words alone: most wrong answers first, then the lowest box; due or not.
+    picked.length = 0;
+    const order = shuffle([...due, ...ahead].filter((d) => (d.state.wrong ?? 0) > 0), req.random).sort(
+      (a, b) => (b.state.wrong ?? 0) - (a.state.wrong ?? 0) || a.state.box - b.state.box,
+    );
+    for (const d of order.slice(0, size)) picked.push({ entry: d.entry, direction: d.direction, box: d.state.box });
   }
   if (req.purpose === "learn") {
     for (const r of ready) if (picked.length < reviewRoom) picked.push({ ...r, box: 0 });
@@ -265,6 +306,8 @@ export function buildSession(req: SessionRequest): VocabCard[] {
       ...(entry.image && entry.part ? { part: entry.part } : {}),
       // The picture says which word without its caption: its own, or a numbered part of a diagram.
       ...(entry.image && direction === "recall" && (entry.part || entry.imageUses === 1) ? { pictureAlone: true } : {}),
+      ...(entry.audio ? { audio: entry.audio } : {}),
+      ...(entry.book.kind === "formulas" ? formulaFields(entry, direction) : {}),
     };
     if (mode === "choice") {
       card.options = shuffle([display(answer), ...distractors(entry, direction, req.pool, req.random)], req.random);

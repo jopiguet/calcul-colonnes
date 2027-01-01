@@ -49,7 +49,7 @@ jobs:
   tested:
     if: ${{ !inputs.promote }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       actions: read
     outputs:
@@ -63,8 +63,9 @@ jobs:
           query="repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$GITHUB_SHA&event=push&per_page=20"
           passed=false
           # The run on main may not be queued yet: look for up to 2 minutes before
-          # deciding there is none; once found, wait for it to finish.
-          for attempt in $(seq 1 88); do
+          # deciding there is none; once found, wait for it to finish (its jobs run
+          # in parallel, each under 30 minutes).
+          for attempt in $(seq 1 54); do
             runs=$(gh api "$query")
             total=$(jq '.workflow_runs | length' <<<"$runs")
             success=$(jq '[.workflow_runs[] | select(.conclusion == "success")] | length' <<<"$runs")
@@ -104,7 +105,7 @@ jobs:
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Version
         id: version
@@ -116,17 +117,19 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "image=$REPOSITORY:$tag" >> "$GITHUB_OUTPUT"
 
-      - uses: google-github-actions/auth@v3
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOYER }}
 
-      - uses: google-github-actions/setup-gcloud@v3
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
       - name: Build the image
+        timeout-minutes: 20
         run: docker build --build-arg BUILD_ID=${{ steps.version.outputs.tag }} -t ${{ steps.version.outputs.image }} .
 
       - name: Start the image and check it
+        timeout-minutes: 10
         env:
           IMAGE: ${{ steps.version.outputs.image }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -143,11 +146,13 @@ jobs:
           curl -fsS localhost:8080/ | grep -q 'id="app"'
 
       - name: Push the image
+        timeout-minutes: 10
         run: |
           gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
           docker push ${{ steps.version.outputs.image }}
 
       - name: Rehearse the migrations on a copy of production
+        timeout-minutes: 15
         id: rehearse
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
@@ -171,11 +176,13 @@ jobs:
         run: neonctl branches delete "${{ steps.rehearse.outputs.branch }}" --project-id "${{ vars.NEON_PROJECT_ID }}" || true
 
       - name: Migrate production
+        timeout-minutes: 15
         run: |
           gcloud run jobs update "$JOB" --image ${{ steps.version.outputs.image }} --region "$REGION" --project "$PROJECT" --quiet
           gcloud run jobs execute "$JOB" --region "$REGION" --project "$PROJECT" --wait
 
       - name: Deploy the candidate (no traffic)
+        timeout-minutes: 15
         id: candidate
         run: |
           gcloud run deploy "$SERVICE" --image ${{ steps.version.outputs.image }} \
@@ -185,6 +192,7 @@ jobs:
           echo "url=$(jq -r '.status.traffic[] | select(.tag == "candidate") | .url' <<<"$describe")" >> "$GITHUB_OUTPUT"
 
       - name: Smoke test the candidate
+        timeout-minutes: 10
         env:
           URL: ${{ steps.candidate.outputs.url }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -194,6 +202,7 @@ jobs:
           curl -fsS "$URL/" | grep -q 'id="app"'
 
       - name: Move all traffic to the candidate
+        timeout-minutes: 10
         if: ${{ !inputs.hold }}
         run: |
           # The candidate is the newest revision: "latest" also lets a later
@@ -217,14 +226,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: google-github-actions/auth@v3
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOYER }}
 
-      - uses: google-github-actions/setup-gcloud@v3
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
       - name: Smoke test the candidate and move all traffic to it
+        timeout-minutes: 15
         run: |
           describe=$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT" --format json)
           revision=$(jq -r '.status.traffic[] | select(.tag == "candidate") | .revisionName' <<<"$describe")

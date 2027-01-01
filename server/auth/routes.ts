@@ -1,3 +1,5 @@
+import { AREAS } from "../../shared/access.ts";
+import type { AccessStore } from "../access.ts";
 import { createHash } from "node:crypto";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono, type Context } from "hono";
@@ -9,7 +11,7 @@ import { hashPassword, passwordProblem, verifyAgainstNothing, verifyPassword } f
 import { exchangeCode, type Provider } from "./providers.ts";
 import { RateLimit } from "./rate-limit.ts";
 import { cookieOptions, endSession, flowCookieName, randomToken, startSession } from "./sessions.ts";
-import { AuthStore, FLOW_LIFETIME, type Credential } from "./store.ts";
+import { AuthStore, FLOW_LIFETIME, type Account, type Credential } from "./store.ts";
 import { log } from "../runtime.ts";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,7 +43,7 @@ function toMethod(c: Credential): SignInMethod {
   };
 }
 
-export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<string, Provider>): Hono<AppEnv> {
+export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<string, Provider>, access?: AccessStore): Hono<AppEnv> {
   const auth = new Hono<AppEnv>();
 
   // Attempts per client address (sign-in and sign-up), failures per identifier.
@@ -50,13 +52,17 @@ export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<
 
   const clientAddress = (c: Context): string => {
     if (config.trustProxy) {
-      // Cloudflare (tunnel or proxy) gives the visitor's address on its own.
-      const cloudflare = c.req.header("cf-connecting-ip")?.trim();
-      if (cloudflare) return cloudflare;
-      // Proxies append to X-Forwarded-For: the last entry is the one our proxy
-      // added; earlier entries come from the client and can be forged.
-      const forwarded = c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim();
-      if (forwarded) return forwarded;
+      // Cloudflare (tunnel or proxy, TRUST_PROXY=cloudflare) gives the visitor's address on its own.
+      if (config.addressHeader === "cf-connecting-ip") {
+        const cloudflare = c.req.header("cf-connecting-ip")?.trim();
+        if (cloudflare) return cloudflare;
+      } else {
+        // Each proxy of ours appends to X-Forwarded-For: the entry PROXY_HOPS from the end is the address our first
+        // proxy saw; earlier entries come from the client and can be forged.
+        const entries = c.req.header("x-forwarded-for")?.split(",").map((e) => e.trim()) ?? [];
+        const forwarded = entries.at(-(config.proxyHops ?? 1));
+        if (forwarded) return forwarded;
+      }
     }
     return getConnInfo(c).remote.address ?? "unknown";
   };
@@ -67,6 +73,12 @@ export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<
   const registrationOpen = async (): Promise<boolean> =>
     config.registration === "open" || (await store.accountCount()) === 0;
   /** Sign-up with an invitation only: REGISTRATION=invite, once the owner's account exists. */
+  // The account as the browser sees it: its type and the areas that type may open (docs/access.md).
+  const accountView = async (account: Account): Promise<NonNullable<AuthState["account"]>> => {
+    const owner = account.role === "owner";
+    const areas = owner || !access ? [...AREAS] : await access.areas(account.accountType);
+    return { id: account.id, name: account.name, email: account.email, owner, type: account.accountType, areas };
+  };
   const inviteNeeded = async (): Promise<boolean> => config.registration === "invite" && (await store.accountCount()) > 0;
   const inviteCode = (raw: unknown): string => (typeof raw === "string" ? raw.trim().slice(0, 100) : "");
 
@@ -81,7 +93,7 @@ export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<
       session.playerId === null ? null : { id: session.playerId, name: (await store.playerName(session.playerId)) ?? "" };
     return c.json({
       authenticated: true,
-      account: { id: account.id, name: account.name, email: account.email, owner: account.role === "owner" },
+      account: await accountView(account),
       player,
       onboarded: await store.onboarded(account.id, session.playerId),
     } satisfies AuthState);
@@ -150,7 +162,8 @@ export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<
     });
     if (claimed > 0) log.info(`account ${account.id} took over ${claimed} existing player(s)`);
     await startSession(c, store, config, account.id, null);
-    return c.json({ authenticated: true, account: { id: account.id, name, email, owner: account.role === "owner" }, player: null } satisfies AuthState, 201);
+    const created = (await store.getAccount(account.id)) ?? account;
+    return c.json({ authenticated: true, account: await accountView(created), player: null } satisfies AuthState, 201);
   });
 
   auth.post("/login", async (c) => {
