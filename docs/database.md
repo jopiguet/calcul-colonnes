@@ -64,6 +64,7 @@ others. See [Authentication › Sharing a player](authentication.md#sharing-a-pl
 | `name` | text | |
 | `role` | text | `owner` (the first account: the management page) or `member` |
 | `account_type` | text | `family`, `friends` (the default) or `investors`: what the account may open ([Account types and access](access.md)); `family` for the owner |
+| `declaration`, `declared_at` | text, bigint | The version of the sign-up declaration accepted, and when ([Privacy and GDPR](privacy.md)); NULL before 10.1.3 |
 | `created_at` | bigint | |
 | `onboarded_at` | bigint, nullable | when the account first finished or skipped the [guided tour](user-guide.md#guided-tour); `NULL` until then, so it opens after sign-in |
 
@@ -73,7 +74,7 @@ The family release ([Authentication › Family release](authentication.md#family
 
 | Table | Content |
 |---|---|
-| `account_invites` | `id` (SHA-256 of the code), `created_by`, `note`, `created_at`, `expires_at` (two weeks), `used_at`, `used_by`, `account_type` (the type it gives) |
+| `account_invites` | `id` (SHA-256 of the code), `created_by`, `note`, `created_at`, `expires_at` (two weeks), `used_at`, `used_by`, `account_type` (the type it gives); deleted 90 days after use or expiry |
 | `content_access` | the owner's grid: one row per content and type open to it, primary key `(content, account_type)`; `content` is `area:<area>`, `book:<slug>`, `workbook:<id>` or `bank` |
 | `app_settings` | key/value set by the owner: `bank_visibility` (before 10.1; no longer read) |
 | `feedback` | `id`, `account_id`, `player_id` (null when the account sent it), `at`, `page`, `version`, `text` |
@@ -303,6 +304,7 @@ runs: add tables and columns, rename or drop later.
 | `042_formulas` | formula books: `formulas` allowed as `vocab_books.kind` (SQLite rebuilds the table) (docs/formulas.md) |
 | `043_metrics` | the owner's dashboard: `events`, `vocab_snapshots` (docs/metrics.md) |
 | `044_account_types` | account types and the access grid: `account_type` on `accounts` and `account_invites`, `from_book` on `vocab_books`, `content_access` filled from what was shared (common SQL, one file; docs/access.md) |
+| `045_gdpr` | `declaration`, `declared_at` on `accounts`: the sign-up declaration accepted (docs/privacy.md) |
 
 **File names.**
 
@@ -312,7 +314,7 @@ runs: add tables and columns, rename or drop later.
 
 **Adding a migration.**
 
-1. Create `045_name.sql` (the next number), or the pair of `045_name.sqlite.sql` and `045_name.postgres.sql`.
+1. Create `046_name.sql` (the next number), or the pair of `046_name.sqlite.sql` and `046_name.postgres.sql`.
 2. Restart the server.
 3. Never edit a migration that has already been applied somewhere: add a new one.
 

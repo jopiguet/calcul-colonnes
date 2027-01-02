@@ -480,7 +480,7 @@ export class Repository {
   async exportAccount(accountId: number): Promise<Record<string, unknown>> {
     const one = async (sql: string, params: number[]) => (await this.db.query(sql, params))[0] ?? null;
     const all = (sql: string, params: number[]) => this.db.query(sql, params);
-    const account = await one("SELECT id, email, name, role, created_at, onboarded_at FROM accounts WHERE id = $1", [accountId]);
+    const account = await one("SELECT id, email, name, role, account_type, created_at, onboarded_at, declaration, declared_at FROM accounts WHERE id = $1", [accountId]);
     const methods = await all(
       "SELECT type, provider, label, player_id, created_at, last_used_at FROM credentials WHERE account_id = $1 ORDER BY id",
       [accountId],
@@ -512,7 +512,9 @@ export class Repository {
     );
     const feedback = await all("SELECT at, page, version, text FROM feedback WHERE account_id = $1 ORDER BY at", [accountId]);
     const events = await all("SELECT at, kind, user_id, detail FROM events WHERE account_id = $1 ORDER BY at", [accountId]);
-    return { format: "luma-export", exportedAt: new Date().toISOString(), account, signInMethods: methods, players, sharedWithMe, feedback, events };
+    // The devices signed in: when, and the browser each one named (never the token).
+    const sessions = await all("SELECT created_at, last_seen_at, expires_at, user_agent, player_id FROM sessions WHERE account_id = $1 ORDER BY created_at", [accountId]);
+    return { format: "luma-export", exportedAt: new Date().toISOString(), account, signInMethods: methods, players, sharedWithMe, feedback, events, sessions };
   }
 
   // ------------------------------------------------------------- feedback

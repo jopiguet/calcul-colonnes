@@ -164,6 +164,10 @@ test("the owner's account cannot be deleted while others exist; the privacy page
   await page.click(".account .privacy-link");
   await expect(page.locator(".privacy h1")).toHaveText("🔒 Confidentialité");
   await expect(page.locator(".privacy")).toContainText("Supprimer mon compte");
+  // GDPR (docs/privacy.md): the legal bases, the children, the rights and where to complain; who is responsible.
+  for (const words of ["article 6.1.b", "autorité parentale", "www.aepd.es", "Responsable du traitement", "24 mois"]) {
+    await expect(page.locator(".privacy")).toContainText(words);
+  }
   await page.click("text=← Retour");
   await page.locator(".settings[data-section=data]").waitFor();
 
@@ -177,6 +181,8 @@ test("an invitation link opens the sign-up form; the sign-in screen links the pr
   await page.goto("/#join=abcdefghijklmnopqrstuvwx");
   await expect(page).toHaveURL(/#sign-up$/);
   await expect(page.locator(".auth input[name=email]")).toBeVisible();
+  // The declaration an account accepts when it is created.
+  await expect(page.locator(".auth .signup-declaration")).toContainText("autorité parentale");
   await page.goto("/#sign-in");
   await page.click(".auth .privacy-link");
   await expect(page.locator(".privacy")).toBeVisible();

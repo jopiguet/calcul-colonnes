@@ -150,6 +150,9 @@ export function signInView(
     }
     const submit = el("button", "primary", at(mode === "signIn" ? "signIn" : "signUp"));
     submit.type = "submit";
+    // The declaration an account accepts when it is created (recorded with its version; docs/privacy.md).
+    const declaration = (): HTMLElement => el("p", "hint signup-declaration", at("signUpDeclaration"));
+    if (mode === "signUp") form.append(declaration());
     form.append(submit);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -172,6 +175,8 @@ export function signInView(
       // Signing up with a provider takes the invitation along (signing in ignores it).
       for (const p of options.providers) list.append(providerLink(p.id, p.name, auth.providerUrl(p.id, "login", undefined, invite ?? undefined), "continueWith"));
       parts.push(el("p", "or", at("or")), list);
+      // A provider's first sign-in creates the account: the same declaration applies.
+      if (options.registration && mode === "signIn") parts.push(declaration());
     }
     if (options.registration) {
       parts.push(

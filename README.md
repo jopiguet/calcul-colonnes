@@ -245,6 +245,7 @@ Settings are read from `.env` (see `.env.example`):
 | [Database](docs/database.md) | Schema, migrations, SQLite and PostgreSQL |
 | [API](docs/api.md) | Every endpoint with request and response examples |
 | [Deployment](docs/deployment.md) | Home server or Cloud Run, releases from GitHub Actions, Neon, security |
+| [Privacy and GDPR](docs/privacy.md) | The privacy page, legal bases, retention periods and where the code enforces them, children, users' rights |
 | [Security](docs/security.md) | The server's and the browser's defences, the client address behind a proxy, dependencies and CI, the routine for each week, release and month |
 | [Development](docs/development.md) | Code layout, conventions, adding a language, checks before a release |
 | [Changelog](CHANGELOG.md) | What changed, version by version |

@@ -23,7 +23,8 @@ export interface AuthConfig {
   proxyHops?: number;
   /** Sign-in and sign-up attempts allowed per client address in 15 minutes. */
   attemptsPerAddress: number;
-  /** Shown on the privacy page: where the app runs, and whom to ask. */
+  /** Shown on the privacy page (docs/privacy.md): who is responsible, where the app runs and with whom, whom to ask. */
+  privacyController?: string;
   privacyHosting: string;
   privacyContact: string;
 }
@@ -40,7 +41,8 @@ export function authConfigFromEnv(env: NodeJS.ProcessEnv, port: number): AuthCon
     addressHeader: env.TRUST_PROXY?.trim() === "cloudflare" ? "cf-connecting-ip" : "x-forwarded-for",
     proxyHops: Math.min(5, Math.max(1, Math.trunc(Number(env.PROXY_HOPS)) || 1)),
     attemptsPerAddress: Math.max(1, Number(env.AUTH_ATTEMPTS_PER_ADDRESS) || 100),
-    privacyHosting: env.PRIVACY_HOSTING?.trim().slice(0, 200) ?? "",
+    privacyController: env.PRIVACY_CONTROLLER?.trim().slice(0, 200) ?? "",
+    privacyHosting: env.PRIVACY_HOSTING?.trim().slice(0, 300) ?? "",
     privacyContact: env.PRIVACY_CONTACT?.trim().slice(0, 200) ?? "",
   };
 }

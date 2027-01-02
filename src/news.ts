@@ -23,6 +23,12 @@ interface News {
 /** Newest first. A release with nothing a user would notice has no entry. */
 export const NEWS: News[] = [
   {
+    version: "10.1.3",
+    fr: ["🔒 La page Confidentialité dit maintenant, pour chaque donnée, pourquoi elle est gardée, combien de temps, et comment exercer vos droits. Les avis envoyés sont effacés après 24 mois, et avec le compte."],
+    es: ["🔒 La página de Privacidad dice ahora, para cada dato, por qué se guarda, cuánto tiempo y cómo ejercer tus derechos. Las opiniones enviadas se borran a los 24 meses, y con la cuenta."],
+    en: ["🔒 The Privacy page now says, for each kind of data, why it is kept, for how long, and how to use your rights. Feedback sent is deleted after 24 months, and with the account."],
+  },
+  {
     version: "10.1.0",
     fr: [
       "👪 Chaque compte a maintenant un type : famille, amis ou investisseurs. La personne qui héberge Luma choisit ce que chaque type peut ouvrir ; le contenu tiré d'un livre n'est jamais montré aux investisseurs.",

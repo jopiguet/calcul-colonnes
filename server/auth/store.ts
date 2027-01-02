@@ -2,6 +2,17 @@ import { DEFAULT_TYPE, isAccountType, type AccountType } from "../../shared/acce
 import { createHash, randomBytes } from "node:crypto";
 import type { Database, Row } from "../db/index.ts";
 
+const DAY = 24 * 60 * 60 * 1000;
+/** Feedback is kept 24 months, then deleted (docs/privacy.md). */
+export const FEEDBACK_KEPT = 730 * DAY;
+/** A used or expired invitation, with its note, is kept 90 days, then deleted. */
+export const INVITE_KEPT = 90 * DAY;
+/**
+ * The sign-up declaration's version (src/auth-i18n.ts, signUpDeclaration): raised when its text changes, so each
+ * account records which one it accepted.
+ */
+export const DECLARATION_VERSION = "2027-01";
+
 const hashCode = (code: string): string => createHash("sha256").update(code.trim()).digest("hex");
 
 /** Accounts, sign-in methods, sessions and OAuth flows in the database. */
@@ -119,8 +130,9 @@ export class AuthStore {
     const first = (await this.accountCount()) === 0;
     // The first account runs the server.
     const rows = await this.db.query(
-      "INSERT INTO accounts (email, name, role, created_at, account_type) VALUES ($1, $2, $3, $4, $5) RETURNING *",
-      [email, name, first ? "owner" : "member", Date.now(), first ? "family" : DEFAULT_TYPE],
+      // The sign-up declaration shown with the form is recorded with its version (docs/privacy.md).
+      "INSERT INTO accounts (email, name, role, created_at, account_type, declaration, declared_at) VALUES ($1, $2, $3, $4, $5, $6, $4) RETURNING *",
+      [email, name, first ? "owner" : "member", Date.now(), first ? "family" : DEFAULT_TYPE, DECLARATION_VERSION],
     );
     const account = toAccount(rows[0]!);
     let claimed = 0;
@@ -142,8 +154,10 @@ export class AuthStore {
    * results, its sign-in methods and sessions, its shares and invitations.
    */
   async deleteAccount(id: number): Promise<void> {
-    // Players' rows go with them (ON DELETE CASCADE from users); then the account's own.
+    // Players' rows go with them (ON DELETE CASCADE from users); the feedback the account sent too (its text may
+    // name someone); then the account's own.
     await this.db.query("DELETE FROM users WHERE account_id = $1", [id]);
+    await this.db.query("DELETE FROM feedback WHERE account_id = $1", [id]);
     await this.db.query("DELETE FROM accounts WHERE id = $1", [id]);
   }
 
@@ -354,9 +368,12 @@ export class AuthStore {
     await this.db.query("DELETE FROM sessions WHERE player_id = $1", [playerId]);
   }
 
+  /** Expired sessions and flows; and the retention periods of docs/privacy.md: feedback, old invitations. */
   async deleteExpired(now = Date.now()): Promise<void> {
     await this.db.query("DELETE FROM sessions WHERE expires_at <= $1", [now]);
     await this.db.query("DELETE FROM auth_flows WHERE created_at <= $1", [now - FLOW_LIFETIME]);
+    await this.db.query("DELETE FROM feedback WHERE at < $1", [now - FEEDBACK_KEPT]);
+    await this.db.query("DELETE FROM account_invites WHERE (used_at IS NOT NULL AND used_at < $1) OR expires_at < $1", [now - INVITE_KEPT]);
   }
 
   // ------------------------------------------------------------------ flows

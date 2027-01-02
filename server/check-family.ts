@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "./app.ts";
 import type { AuthConfig } from "./auth/config.ts";
+import { AuthStore, DECLARATION_VERSION, FEEDBACK_KEPT, INVITE_KEPT } from "./auth/store.ts";
 import { AREAS, OWNER_RULES, canBank, canBook, canItem, canWorkbook, isContentKey, type AccessRules } from "../shared/access.ts";
 
 let failures = 0;
@@ -211,8 +212,16 @@ try {
   // Feedback and export.
   expect("feedback sent", (await rosa("POST", "/api/feedback", { text: "Super", page: "home" })).status, 204);
   expect("the owner reads it", ((await owner("GET", "/api/admin")).json as { feedback: { text: string; account: string }[] }).feedback.map((f) => [f.text, f.account]), [["Super", "Rosa"]]);
-  const exported = (await rosa("GET", "/api/export")).json as { account: { email: string }; players: { name: string }[]; feedback: unknown[] };
+  const exported = (await rosa("GET", "/api/export")).json as {
+    account: { email: string; declaration: string | null; account_type: string };
+    players: { name: string }[];
+    feedback: unknown[];
+    sessions: { user_agent: string | null; created_at: number }[];
+  };
   expect("export: the account and its players", [exported.account.email, exported.players.map((p) => p.name), exported.feedback.length], ["rosa@example.test", ["Léo"], 1]);
+  // GDPR (docs/privacy.md): the declaration accepted at sign-up, the type, and the devices signed in are exported.
+  expect("export: the sign-up declaration and the type", [exported.account.declaration, exported.account.account_type], [DECLARATION_VERSION, "friends"]);
+  expect("export: the sessions, without their token", [exported.sessions.length > 0, Object.keys(exported.sessions[0] ?? {}).includes("id")], [true, false]);
   expect("export: no secret", JSON.stringify(exported).includes("scrypt") || JSON.stringify(exported).includes("secret"), false);
 
   // Deletion: the owner waits for the others; a member goes with everything.
@@ -221,7 +230,20 @@ try {
   expect("member deleted", (await rosa("DELETE", "/api/auth/account", { confirm: "delete-account" })).status, 204);
   expect("signed out", (await rosa("GET", "/api/auth/session")).json, { authenticated: false });
   expect("her player and results gone", (await db.query("SELECT COUNT(*) AS n FROM users WHERE id = $1", [player.id]))[0]!.n, 0);
-  expect("her feedback kept, without her", ((await owner("GET", "/api/admin")).json as { feedback: { account: string | null }[] }).feedback.map((f) => f.account), [null]);
+  expect("her feedback deleted with her", ((await owner("GET", "/api/admin")).json as { feedback: unknown[] }).feedback.length, 0);
+
+  // Retention (docs/privacy.md): feedback after 24 months, a used or expired invitation after 90 days.
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  await db.query("INSERT INTO feedback (account_id, at, text) VALUES (NULL, $1, 'old'), (NULL, $2, 'recent')", [now - FEEDBACK_KEPT - day, now - FEEDBACK_KEPT + day]);
+  const ownerAccount = Number((await db.query("SELECT id FROM accounts WHERE role = 'owner'"))[0]!.id);
+  await db.query(
+    "INSERT INTO account_invites (id, created_by, note, created_at, expires_at, used_at) VALUES ('old-used', $1, 'x', 0, $2, $3), ('old-expired', $1, 'x', 0, $3, NULL), ('recent', $1, 'x', 0, $4, $5)",
+    [ownerAccount, now + day, now - INVITE_KEPT - day, now - INVITE_KEPT + day, now - day],
+  );
+  await new AuthStore(db).deleteExpired(now);
+  expect("retention: old feedback deleted", (await db.query("SELECT text FROM feedback ORDER BY at")).map((r) => r.text), ["recent"]);
+  expect("retention: old invitations deleted", (await db.query("SELECT id FROM account_invites WHERE id IN ('old-used', 'old-expired', 'recent') ORDER BY id")).map((r) => r.id), ["recent"]);
   expect("the owner alone may leave", (await owner("DELETE", "/api/auth/account", { confirm: "delete-account" })).status, 204);
   expect("no account left", (await db.query("SELECT COUNT(*) AS n FROM accounts"))[0]!.n, 0);
 

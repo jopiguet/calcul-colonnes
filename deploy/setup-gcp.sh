@@ -5,7 +5,7 @@
 #   PROJECT=luma-prod GITHUB_REPO=owner/calcul-colonnes deploy/setup-gcp.sh
 #
 # Optional: MIN_INSTANCES (1: one warm instance), REGISTRATION (invite for
-# friends and family), PRIVACY_HOSTING and PRIVACY_CONTACT (the privacy page),
+# friends and family), PRIVACY_CONTROLLER, PRIVACY_HOSTING and PRIVACY_CONTACT (the privacy page),
 # REGION (default europe-west1), PUBLIC_URL (default: the service's
 # run.app address, until the domain is mapped), and the sign-in providers'
 # client ids (GOOGLE_CLIENT_ID, MICROSOFT_CLIENT_ID, GITHUB_CLIENT_ID,
@@ -86,7 +86,7 @@ for provider in GOOGLE MICROSOFT GITHUB OIDC; do
     ENV_VARS="$ENV_VARS,$id_var=${!id_var}"
   fi
 done
-for var in OIDC_ISSUER OIDC_ID OIDC_NAME OIDC_SCOPES MICROSOFT_TENANT REGISTRATION SESSION_DAYS PRIVACY_HOSTING PRIVACY_CONTACT; do
+for var in OIDC_ISSUER OIDC_ID OIDC_NAME OIDC_SCOPES MICROSOFT_TENANT REGISTRATION SESSION_DAYS PRIVACY_CONTROLLER PRIVACY_HOSTING PRIVACY_CONTACT; do
   [ -n "${!var:-}" ] && ENV_VARS="$ENV_VARS,$var=${!var}"
 done
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 10.1.3
+
+Personal data: the privacy page, retention and the sign-up declaration brought in line with the GDPR. See [docs/privacy.md](docs/privacy.md).
+
+- **Privacy page** (French, Spanish, English) rewritten as a GDPR Article 13 notice: who is responsible (`PRIVACY_CONTROLLER`, new), what is stored (now also the account type, the sessions' browser names, the hosting provider's request log and the sign-in attempts' addresses), why and on what legal basis, who processes it and how transfers are covered, retention per kind of data, children, every right, and the supervisory authority (AEPD in Spain). The session cookie is stated as strictly necessary.
+- **Sign-up declaration:** the sign-up form, and the sign-in screen when a provider's first sign-in can create an account, state that whoever creates an account is an adult, has read the privacy page, and adds as players only themselves or children under their parental responsibility. Migration `045_gdpr` records the version accepted and when (`accounts.declaration`, `declared_at`).
+- **Retention:** feedback is deleted after 24 months and with the account that sent it (it was kept without its author); a used or expired invitation, with its note, after 90 days. Both run with the hourly clean-up of expired sessions.
+- **Export** (*Télécharger mes données*) adds the account type, the declaration, and the sessions (dates and browser name, never the token).
+- `.env.example`, `deploy/setup-gcp.sh` and `docs/deployment.md`: `PRIVACY_CONTROLLER`.
+- `npm run check:family`: 97 checks (the export's new fields, feedback deleted with its account, the two retention periods). `family.spec.ts`: the privacy page's sections and the declaration.
+- Docs: `docs/privacy.md` (new), authentication, database (045), deployment, README.
+
 ## 10.1.2
 
 CodeQL's first findings (GitHub code scanning on 10.1.1), all fixed. Nothing changes for users: 24,040 generated tests, every level and topic, are identical before and after.

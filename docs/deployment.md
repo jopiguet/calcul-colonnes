@@ -97,6 +97,9 @@ Set in `.env`:
 | `HOST` | *(all interfaces)* | `127.0.0.1` when only a local proxy or tunnel should connect |
 | `AUTH_ATTEMPTS_PER_ADDRESS` | `100` | Sign-in attempts per address in 15 minutes |
 | `GOOGLE_*`, `MICROSOFT_*`, `GITHUB_*`, `OIDC_*` | *(empty)* | Providers, see [Authentication › Providers](authentication.md#providers-1) |
+| `PRIVACY_CONTROLLER` | *(empty)* | On the privacy page: who is responsible, name and postal address (GDPR Art. 13). Required once anyone outside your household uses Luma. See [Privacy and GDPR](privacy.md) |
+| `PRIVACY_HOSTING` | *(empty)* | On the privacy page: where the app and its data run, with which providers |
+| `PRIVACY_CONTACT` | *(empty)* | On the privacy page: the address for data requests |
 
 For a family server: create your account, then set `REGISTRATION=closed` and
 restart. Give the children a username from the Account page.

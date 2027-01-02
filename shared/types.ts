@@ -236,7 +236,11 @@ export interface AuthOptions {
   registration: boolean;
   /** New accounts need an invitation from the owner. */
   invite?: boolean;
-  /** For the privacy page: where the server and database run, and whom to ask (PRIVACY_HOSTING, PRIVACY_CONTACT). */
+  /**
+   * For the privacy page: who is responsible (name and address), where the server and database run and with which
+   * providers, and whom to ask (PRIVACY_CONTROLLER, PRIVACY_HOSTING, PRIVACY_CONTACT).
+   */
+  controller?: string;
   hosting?: string;
   contact?: string;
   /** PUBLIC_URL: the address the app expects to be opened at. */

@@ -113,6 +113,7 @@ export function authRoutes(store: AuthStore, config: AuthConfig, providers: Map<
       registration: (await registrationOpen()) || (await inviteNeeded()),
       invite: await inviteNeeded(),
       publicUrl: config.publicUrl.origin,
+      ...(config.privacyController ? { controller: config.privacyController } : {}),
       ...(config.privacyHosting ? { hosting: config.privacyHosting } : {}),
       ...(config.privacyContact ? { contact: config.privacyContact } : {}),
     } satisfies AuthOptions),
